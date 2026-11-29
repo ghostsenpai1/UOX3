@@ -13,6 +13,7 @@
 // ABILITY references a [CLASS ABILITY #] section. Supported built-in ACTIONs
 // are RESTOREHEALTH, RESTOREMANA, RESTORESTAMINA, SPELL and PASSIVE. SCRIPT
 // dispatches to SCRIPT/FUNCTION and passes the character, ability id and VALUE.
+// ICON is the gump-art id used by the optional movable ability bar.
 // CANTAME grants access to level-gated animal taming while level mode is active.
 //=============================================================================
 
@@ -105,6 +106,100 @@ ABILITY=4001
 ABILITY=4002
 }
 
+[CLASS 5]
+{
+NAME=Druid
+DESCRIPTION=Nature caster using healing, control, summons, travel and elemental magic.
+HEALTHPERLEVEL=1
+MANAPERLEVEL=2
+STAMINAPERLEVEL=0
+PRIMARYSKILLS=ANIMALLORE,MEDITATION,MACEFIGHTING
+CORESKILLS=VETERINARY,HEALING,ANATOMY,MAGICRESISTANCE,WRESTLING,SPIRITSPEAK,FOCUS
+SUPPORTSKILLS=CAMPING,HERDING,TASTEID
+PRIMARYSTART=300
+PRIMARYCAP=100
+CORESTART=200
+CORECAP=85
+SUPPORTSTART=100
+SUPPORTCAP=60
+OTHERSTART=0
+OTHERCAP=25
+ABILITY=5001
+ABILITY=5002
+ABILITY=5003
+ABILITY=5004
+ABILITY=5005
+ABILITY=5006
+ABILITY=5007
+ABILITY=5008
+ABILITY=5009
+ABILITY=5010
+ABILITY=5011
+ABILITY=5012
+ABILITY=5013
+ABILITY=5014
+ABILITY=5015
+ABILITY=5016
+}
+
+[CLASS 6]
+{
+NAME=Cleric
+DESCRIPTION=Divine battle healer using restoration, holy protection and judgment.
+HEALTHPERLEVEL=1
+MANAPERLEVEL=2
+STAMINAPERLEVEL=0
+PRIMARYSKILLS=SPIRITSPEAK,HEALING,MACEFIGHTING
+CORESKILLS=ANATOMY,MEDITATION,MAGICRESISTANCE,CHIVALRY,WRESTLING
+SUPPORTSKILLS=FOCUS,FORENSICS,INSCRIPTION
+PRIMARYSTART=300
+PRIMARYCAP=100
+CORESTART=200
+CORECAP=85
+SUPPORTSTART=100
+SUPPORTCAP=60
+OTHERSTART=0
+OTHERCAP=25
+ABILITY=6001
+ABILITY=6002
+ABILITY=6003
+ABILITY=6004
+ABILITY=6005
+ABILITY=6006
+ABILITY=6007
+ABILITY=6008
+ABILITY=6009
+ABILITY=6010
+ABILITY=6011
+ABILITY=6012
+}
+
+[CLASS 7]
+{
+NAME=Bard
+DESCRIPTION=Musical support specialist using inspiration, peace, provocation and discord.
+HEALTHPERLEVEL=1
+MANAPERLEVEL=1
+STAMINAPERLEVEL=1
+PRIMARYSKILLS=MUSICIANSHIP,PEACEMAKING,PROVOCATION,ENTICEMENT
+CORESKILLS=MEDITATION,MAGICRESISTANCE,FENCING,ARCHERY,HEALING
+SUPPORTSKILLS=ANATOMY,FOCUS,CAMPING
+PRIMARYSTART=300
+PRIMARYCAP=100
+CORESTART=200
+CORECAP=85
+SUPPORTSTART=100
+SUPPORTCAP=60
+OTHERSTART=0
+OTHERCAP=25
+ABILITY=7001
+ABILITY=7002
+ABILITY=7003
+ABILITY=7004
+ABILITY=7005
+ABILITY=7006
+}
+
 //=============================================================================
 // Default class abilities
 //=============================================================================
@@ -116,6 +211,7 @@ DESCRIPTION=Recover 25 health by drawing on your remaining stamina.
 LEVEL=1
 ACTION=RESTOREHEALTH
 VALUE=25
+ICON=21008
 STAMINACOST=10
 COOLDOWN=45
 }
@@ -127,6 +223,7 @@ DESCRIPTION=Recover 40 stamina and return to the fight.
 LEVEL=10
 ACTION=RESTORESTAMINA
 VALUE=40
+ICON=21007
 COOLDOWN=60
 }
 
@@ -137,6 +234,7 @@ DESCRIPTION=Focus inward to recover 30 mana.
 LEVEL=1
 ACTION=RESTOREMANA
 VALUE=30
+ICON=21018
 COOLDOWN=45
 }
 
@@ -147,6 +245,7 @@ DESCRIPTION=Cast the standard Fireball spell through the normal magic system.
 LEVEL=10
 ACTION=SPELL
 VALUE=18
+ICON=2257
 COOLDOWN=3
 }
 
@@ -157,6 +256,7 @@ DESCRIPTION=Recover 35 stamina for another burst of action.
 LEVEL=1
 ACTION=RESTORESTAMINA
 VALUE=35
+ICON=21012
 COOLDOWN=45
 }
 
@@ -167,6 +267,7 @@ DESCRIPTION=Sacrifice 15 stamina to recover 20 health.
 LEVEL=10
 ACTION=RESTOREHEALTH
 VALUE=20
+ICON=21003
 STAMINACOST=15
 COOLDOWN=60
 }
@@ -178,6 +279,7 @@ DESCRIPTION=Spend 10 mana to quickly recover 20 health.
 LEVEL=1
 ACTION=RESTOREHEALTH
 VALUE=20
+ICON=2243
 MANACOST=10
 COOLDOWN=30
 }
@@ -189,5 +291,495 @@ DESCRIPTION=Recover 25 mana while preparing for the next hunt.
 LEVEL=10
 ACTION=RESTOREMANA
 VALUE=25
+ICON=21016
+COOLDOWN=45
+}
+
+//=============================================================================
+// Druid nature magic
+//=============================================================================
+
+[CLASS ABILITY 5001]
+{
+NAME=Summon Firefly
+DESCRIPTION=Call one firefly familiar to follow and defend you for two minutes.
+LEVEL=1
+ACTION=SCRIPT
+VALUE=0
+ICON=2279
+SCRIPT=2512
+FUNCTION=UseDruidAbility
+MANACOST=10
+COOLDOWN=30
+}
+
+[CLASS ABILITY 5002]
+{
+NAME=Lure Stone
+DESCRIPTION=Place a stone that draws nearby wild animals toward it for thirty seconds.
+LEVEL=8
+ACTION=SCRIPT
+VALUE=0
+ICON=2277
+SCRIPT=2512
+FUNCTION=UseDruidAbility
+MANACOST=30
+COOLDOWN=45
+}
+
+[CLASS ABILITY 5003]
+{
+NAME=Nature's Passage
+DESCRIPTION=Travel to the location marked on a rune through nature's hidden paths.
+LEVEL=8
+ACTION=SCRIPT
+VALUE=0
+ICON=2271
+SCRIPT=2512
+FUNCTION=UseDruidAbility
+MANACOST=10
+COOLDOWN=30
+}
+
+[CLASS ABILITY 5004]
+{
+NAME=Shield of Earth
+DESCRIPTION=Raise a short-lived wall of earth across the selected location.
+LEVEL=10
+ACTION=SCRIPT
+VALUE=0
+ICON=2263
+SCRIPT=2512
+FUNCTION=UseDruidAbility
+MANACOST=15
+COOLDOWN=30
+}
+
+[CLASS ABILITY 5005]
+{
+NAME=Hollow Reed
+DESCRIPTION=Strengthen a friendly target's body and agility for one minute.
+LEVEL=15
+ACTION=SCRIPT
+VALUE=0
+ICON=2256
+SCRIPT=2512
+FUNCTION=UseDruidAbility
+MANACOST=30
+COOLDOWN=45
+}
+
+[CLASS ABILITY 5006]
+{
+NAME=Pack of Beasts
+DESCRIPTION=Call one temporary pack of forest beasts to fight beside you.
+LEVEL=20
+ACTION=SCRIPT
+VALUE=0
+ICON=2279
+SCRIPT=2512
+FUNCTION=UseDruidAbility
+MANACOST=45
+COOLDOWN=90
+}
+
+[CLASS ABILITY 5007]
+{
+NAME=Spring of Life
+DESCRIPTION=Create a burst of spring water that heals nearby allies.
+LEVEL=20
+ACTION=SCRIPT
+VALUE=0
+ICON=2268
+SCRIPT=2512
+FUNCTION=UseDruidAbility
+MANACOST=30
+COOLDOWN=45
+}
+
+[CLASS ABILITY 5008]
+{
+NAME=Grasping Roots
+DESCRIPTION=Bind a hostile target in place with living roots for a short time.
+LEVEL=20
+ACTION=SCRIPT
+VALUE=0
+ICON=2277
+SCRIPT=2512
+FUNCTION=UseDruidAbility
+MANACOST=40
+COOLDOWN=30
+}
+
+[CLASS ABILITY 5009]
+{
+NAME=Stone Circle
+DESCRIPTION=Raise a temporary ring of stones around the selected location.
+LEVEL=30
+ACTION=SCRIPT
+VALUE=0
+ICON=2263
+SCRIPT=2512
+FUNCTION=UseDruidAbility
+MANACOST=45
+COOLDOWN=60
+}
+
+[CLASS ABILITY 5010]
+{
+NAME=Mushroom Gateway
+DESCRIPTION=Open a temporary gateway to the location marked on a rune.
+LEVEL=35
+ACTION=SCRIPT
+VALUE=0
+ICON=2291
+SCRIPT=2512
+FUNCTION=UseDruidAbility
+MANACOST=40
+COOLDOWN=90
+}
+
+[CLASS ABILITY 5011]
+{
+NAME=Blend with Forest
+DESCRIPTION=Blend into the forest and become invisible for a short time.
+LEVEL=38
+ACTION=SCRIPT
+VALUE=0
+ICON=2283
+SCRIPT=2512
+FUNCTION=UseDruidAbility
+MANACOST=60
+COOLDOWN=90
+}
+
+[CLASS ABILITY 5012]
+{
+NAME=Summon Treefellow
+DESCRIPTION=Call one powerful treefellow to defend you for three minutes.
+LEVEL=40
+ACTION=SCRIPT
+VALUE=0
+ICON=2299
+SCRIPT=2512
+FUNCTION=UseDruidAbility
+MANACOST=50
+COOLDOWN=120
+}
+
+[CLASS ABILITY 5013]
+{
+NAME=Swarm of Insects
+DESCRIPTION=Assail a hostile target with insects; half the damage returns after twenty seconds.
+LEVEL=43
+ACTION=SCRIPT
+VALUE=0
+ICON=2260
+SCRIPT=2512
+FUNCTION=UseDruidAbility
+MANACOST=70
+COOLDOWN=30
+}
+
+[CLASS ABILITY 5014]
+{
+NAME=Restorative Soil
+DESCRIPTION=Bless the ground so fallen allies rise and living allies recover health.
+LEVEL=45
+ACTION=SCRIPT
+VALUE=0
+ICON=2298
+SCRIPT=2512
+FUNCTION=UseDruidAbility
+MANACOST=55
+COOLDOWN=120
+}
+
+[CLASS ABILITY 5015]
+{
+NAME=Enchanted Grove
+DESCRIPTION=Grow an enchanted grove that repeatedly heals nearby allies.
+LEVEL=48
+ACTION=SCRIPT
+VALUE=0
+ICON=2293
+SCRIPT=2512
+FUNCTION=UseDruidAbility
+MANACOST=60
+COOLDOWN=120
+}
+
+[CLASS ABILITY 5016]
+{
+NAME=Volcanic Eruption
+DESCRIPTION=Erupt the selected area in flame and damage every nearby enemy.
+LEVEL=50
+ACTION=SCRIPT
+VALUE=0
+ICON=2294
+SCRIPT=2512
+FUNCTION=UseDruidAbility
+MANACOST=85
+COOLDOWN=60
+}
+
+//=============================================================================
+// Cleric divine prayers
+//=============================================================================
+
+[CLASS ABILITY 6001]
+{
+NAME=Touch of Life
+DESCRIPTION=Call on the heavens to restore a significant amount of health to an ally.
+LEVEL=1
+ACTION=SCRIPT
+VALUE=0
+ICON=2243
+SCRIPT=2513
+FUNCTION=UseClericAbility
+MANACOST=9
+COOLDOWN=6
+}
+
+[CLASS ABILITY 6002]
+{
+NAME=Purge
+DESCRIPTION=Cure an ally's poison, paralysis and harmful attribute curses.
+LEVEL=5
+ACTION=SCRIPT
+VALUE=0
+ICON=20744
+SCRIPT=2513
+FUNCTION=UseClericAbility
+MANACOST=6
+COOLDOWN=15
+}
+
+[CLASS ABILITY 6003]
+{
+NAME=Divine Focus
+DESCRIPTION=Increase the power of Cleric prayers by 50% while steadily draining mana.
+LEVEL=8
+ACTION=SCRIPT
+VALUE=0
+ICON=2276
+SCRIPT=2513
+FUNCTION=UseClericAbility
+MANACOST=4
+COOLDOWN=45
+}
+
+[CLASS ABILITY 6004]
+{
+NAME=Sacred Boon
+DESCRIPTION=Surround an ally with an aura that restores health every four seconds.
+LEVEL=12
+ACTION=SCRIPT
+VALUE=0
+ICON=20742
+SCRIPT=2513
+FUNCTION=UseClericAbility
+MANACOST=11
+COOLDOWN=40
+}
+
+[CLASS ABILITY 6005]
+{
+NAME=Dampen Spirit
+DESCRIPTION=Drain a hostile target's stamina repeatedly for twenty-five seconds.
+LEVEL=16
+ACTION=SCRIPT
+VALUE=0
+ICON=2270
+SCRIPT=2513
+FUNCTION=UseClericAbility
+MANACOST=11
+COOLDOWN=30
+}
+
+[CLASS ABILITY 6006]
+{
+NAME=Hammer of Faith
+DESCRIPTION=Create a temporary divine war hammer that only its invoking Cleric may wield.
+LEVEL=20
+ACTION=SCRIPT
+VALUE=0
+ICON=20741
+SCRIPT=2513
+FUNCTION=UseClericAbility
+MANACOST=14
+COOLDOWN=180
+}
+
+[CLASS ABILITY 6007]
+{
+NAME=Trial by Fire
+DESCRIPTION=Surround yourself with holy flame that may burn physical attackers.
+LEVEL=24
+ACTION=SCRIPT
+VALUE=0
+ICON=20736
+SCRIPT=2513
+FUNCTION=UseClericAbility
+MANACOST=9
+COOLDOWN=90
+}
+
+[CLASS ABILITY 6008]
+{
+NAME=Sacrifice
+DESCRIPTION=Toggle an aura that heals nearby party members for half the damage you suffer.
+LEVEL=28
+ACTION=SCRIPT
+VALUE=0
+ICON=20743
+SCRIPT=2513
+FUNCTION=UseClericAbility
+MANACOST=4
+COOLDOWN=5
+}
+
+[CLASS ABILITY 6009]
+{
+NAME=Banish Evil
+DESCRIPTION=Destroy weaker undead or demons outright and severely damage stronger ones.
+LEVEL=32
+ACTION=SCRIPT
+VALUE=0
+ICON=20739
+SCRIPT=2513
+FUNCTION=UseClericAbility
+MANACOST=40
+COOLDOWN=30
+}
+
+[CLASS ABILITY 6010]
+{
+NAME=Restoration
+DESCRIPTION=Resurrect a nearby fallen party member with fully restored resources.
+LEVEL=38
+ACTION=SCRIPT
+VALUE=0
+ICON=2298
+SCRIPT=2513
+FUNCTION=UseClericAbility
+MANACOST=50
+COOLDOWN=120
+}
+
+[CLASS ABILITY 6011]
+{
+NAME=Smite
+DESCRIPTION=Call down a deadly bolt of divine energy upon a hostile target.
+LEVEL=44
+ACTION=SCRIPT
+VALUE=0
+ICON=2269
+SCRIPT=2513
+FUNCTION=UseClericAbility
+MANACOST=50
+COOLDOWN=20
+}
+
+[CLASS ABILITY 6012]
+{
+NAME=Angelic Faith
+DESCRIPTION=Gain twenty Strength, Dexterity and Intelligence for two minutes.
+LEVEL=50
+ACTION=SCRIPT
+VALUE=0
+ICON=2295
+SCRIPT=2513
+FUNCTION=UseClericAbility
+MANACOST=50
+COOLDOWN=180
+}
+
+//=============================================================================
+// Bard mastery songs
+// Icons 0x945-0x94A match ClassicUO's bard mastery spell definitions.
+//=============================================================================
+
+[CLASS ABILITY 7001]
+{
+NAME=Inspire
+DESCRIPTION=Increase every nearby party member's Strength, Dexterity and Intelligence for 45 seconds.
+LEVEL=1
+ACTION=SCRIPT
+VALUE=0
+ICON=2373
+SCRIPT=2514
+FUNCTION=UseBardAbility
+MANACOST=16
+COOLDOWN=30
+}
+
+[CLASS ABILITY 7002]
+{
+NAME=Invigorate
+DESCRIPTION=Restore health, stamina and mana to nearby party members and followers.
+LEVEL=10
+ACTION=SCRIPT
+VALUE=0
+ICON=2374
+SCRIPT=2514
+FUNCTION=UseBardAbility
+MANACOST=22
+COOLDOWN=40
+}
+
+[CLASS ABILITY 7003]
+{
+NAME=Resilience
+DESCRIPTION=Cleanse an ally's poison, paralysis and curses while restoring health and stamina.
+LEVEL=18
+ACTION=SCRIPT
+VALUE=0
+ICON=2375
+SCRIPT=2514
+FUNCTION=UseBardAbility
+MANACOST=16
+COOLDOWN=30
+}
+
+[CLASS ABILITY 7004]
+{
+NAME=Perseverance
+DESCRIPTION=Give an ally a chance to completely turn aside several incoming attacks.
+LEVEL=26
+ACTION=SCRIPT
+VALUE=0
+ICON=2376
+SCRIPT=2514
+FUNCTION=UseBardAbility
+MANACOST=18
+COOLDOWN=60
+}
+
+[CLASS ABILITY 7005]
+{
+NAME=Tribulation
+DESCRIPTION=Afflict an enemy for 30 seconds, causing it to suffer 25% additional damage.
+LEVEL=36
+ACTION=SCRIPT
+VALUE=0
+ICON=2377
+SCRIPT=2514
+FUNCTION=UseBardAbility
+MANACOST=24
+COOLDOWN=45
+}
+
+[CLASS ABILITY 7006]
+{
+NAME=Despair
+DESCRIPTION=Overwhelm an enemy with eight pulses of magical damage and resource drain.
+LEVEL=46
+ACTION=SCRIPT
+VALUE=0
+ICON=2378
+SCRIPT=2514
+FUNCTION=UseBardAbility
+MANACOST=26
 COOLDOWN=45
 }

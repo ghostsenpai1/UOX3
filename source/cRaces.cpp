@@ -120,7 +120,7 @@ UI64 CLevelProfession::ExperienceForProficiency( SKILLVAL proficiency ) const
 	return static_cast<UI64>( clampedValue - startValue ) * experiencePerPoint;
 }
 
-CLevelClassAbility::CLevelClassAbility() : abilityId( 0 ), abilityName( "Unnamed Ability" ), action( "PASSIVE" ), value( 0 ),
+CLevelClassAbility::CLevelClassAbility() : abilityId( 0 ), abilityName( "Unnamed Ability" ), action( "PASSIVE" ), value( 0 ), iconId( 0 ),
 	requiredLevel( 1 ), manaCost( 0 ), staminaCost( 0 ), cooldownSeconds( 0 ), scriptId( 0 ), functionName( "UseClassAbility" )
 {
 }
@@ -141,6 +141,7 @@ bool CLevelClassAbility::Load( UI16 id )
 		else if( upperTag == "DESCRIPTION" ) description = data;
 		else if( upperTag == "ACTION" ) action = oldstrutil::upper( data );
 		else if( upperTag == "VALUE" ) value = static_cast<SI32>( std::stol( data, nullptr, 0 ));
+		else if( upperTag == "ICON" ) iconId = static_cast<UI16>( std::min<UI32>( std::stoul( data, nullptr, 0 ), std::numeric_limits<UI16>::max() ));
 		else if( upperTag == "LEVEL" ) requiredLevel = static_cast<UI16>( std::max<UI32>( 1, std::stoul( data, nullptr, 0 )));
 		else if( upperTag == "MANACOST" ) manaCost = static_cast<UI16>( std::stoul( data, nullptr, 0 ));
 		else if( upperTag == "STAMINACOST" ) staminaCost = static_cast<UI16>( std::stoul( data, nullptr, 0 ));
@@ -156,6 +157,7 @@ const std::string &CLevelClassAbility::Name() const { return abilityName; }
 const std::string &CLevelClassAbility::Description() const { return description; }
 const std::string &CLevelClassAbility::Action() const { return action; }
 SI32 CLevelClassAbility::Value() const { return value; }
+UI16 CLevelClassAbility::IconId() const { return iconId; }
 UI16 CLevelClassAbility::RequiredLevel() const { return requiredLevel; }
 UI16 CLevelClassAbility::ManaCost() const { return manaCost; }
 UI16 CLevelClassAbility::StaminaCost() const { return staminaCost; }

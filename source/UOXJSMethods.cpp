@@ -5284,7 +5284,7 @@ bool CChar_AddExperience( JSContext *cx, unsigned argc, JS::Value* vp )
 //|	Function	-	CChar_SpendLevelStatPoint()
 //|	Prototype	-	bool SpendLevelStatPoint( statId )
 //o------------------------------------------------------------------------------------------------o
-//|	Purpose		-	Spends one earned level point on strength, dexterity or intelligence
+//|	Purpose		-	Spends one earned level point on an attribute or maximum resource
 //o------------------------------------------------------------------------------------------------o
 bool CChar_SpendLevelStatPoint( JSContext *cx, unsigned argc, JS::Value* vp )
 {

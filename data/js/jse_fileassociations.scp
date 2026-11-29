@@ -124,6 +124,11 @@
 2507=server/misc/facetRuleset.js
 2508=server/misc/facetChange.js
 2509=server/level_system.js
+2510=server/level_ability_bar.js
+2511=server/level_ability_bar_config.js
+2512=server/level_druid_abilities.js
+2513=server/level_cleric_abilities.js
+2514=server/level_bard_abilities.js
 
 // Server Teleporters [2750-2999]
 2750=server/teleporter/teleporter_wind_city_entrance.js

@@ -289,7 +289,8 @@ function Get-AssignedLevel($entry)
 	$fameLevel = [math]::Ceiling($metrics.Fame / 450.0)
 	$healthLevel = [math]::Ceiling($metrics.Health / 40.0)
 	$damageLevel = [math]::Ceiling($metrics.Damage / 2.0)
-	return [int][math]::Clamp([math]::Max(1, [math]::Max($fameLevel, [math]::Max($healthLevel, $damageLevel))), 1, 50)
+	$calculatedLevel = [math]::Max($fameLevel, [math]::Max($healthLevel, $damageLevel))
+	return [int][math]::Min(50, [math]::Max(1, $calculatedLevel))
 }
 
 $changedFiles = 0

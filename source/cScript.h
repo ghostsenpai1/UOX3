@@ -311,6 +311,7 @@ public:
 
 	bool		AreaObjFunc( const char *funcName, CBaseObject *srcObject, CBaseObject *tmpObject, CSocket *s );
 	bool		CallParticularEvent( const char *eventToCall, const JS::Value *params, SI32 numParams, JS::Value *eventRetVal );
+	bool		CallParticularEvent( const char *eventToCall, CChar *character, JS::Value *eventRetVal = nullptr );
 
 	bool		ScriptRegistration( std::string scriptType );
 

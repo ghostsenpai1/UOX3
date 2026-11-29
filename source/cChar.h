@@ -191,7 +191,7 @@ private:
 		UI16		level;		// Character level used by the optional level system
 		UI08		levelClass;	// CharacterClass selected for level-system progression
 		UI64		experience;	// Total accumulated experience
-		UI16		unspentStatPoints;	// Level-up points available for STR/DEX/INT
+		UI16		unspentStatPoints;	// Level-up points available for attributes or maximum resources
 		std::vector<ProfessionProgress_st> professions;	// Level-system crafting profession progress
 
 		UI08		atrophy[INTELLECT+1];

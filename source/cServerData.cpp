@@ -442,6 +442,7 @@ const std::map<std::string, SI32> CServerData::uox3IniCaseValue
 	{"MAXPRIMARYPROFESSIONS", 429},
 	{"ALLOWALLPROFESSIONS", 430},
 	{"PROFESSIONGAINRATE", 431},
+	{"LEVELKILLXPPERLEVEL", 432},
 };
 constexpr auto MAX_TRACKINGTARGETS = 128;
 constexpr auto SKILLTOTALCAP = 7000;
@@ -738,6 +739,7 @@ auto CServerData::ResetDefaults() -> void
 	LevelSystemEnabled( false );
 	LevelCap( 50 );
 	LevelBaseExperience( 1000 );
+	LevelKillExperiencePerLevel( 20 );
 	LevelStatPointsPerLevel( 3 );
 	LevelSystemCrafting( true );
 	MaxPrimaryProfessions( 2 );
@@ -5866,6 +5868,7 @@ auto CServerData::SaveIni( const std::string &filename ) -> bool
 		ofsOutput << "LEVELSYSTEMENABLED=" << ( LevelSystemEnabled() ? 1 : 0 ) << '\n';
 		ofsOutput << "LEVELCAP=" << LevelCap() << '\n';
 		ofsOutput << "LEVELBASEEXPERIENCE=" << LevelBaseExperience() << '\n';
+		ofsOutput << "LEVELKILLXPPERLEVEL=" << LevelKillExperiencePerLevel() << '\n';
 		ofsOutput << "LEVELSTATPOINTSPERLEVEL=" << LevelStatPointsPerLevel() << '\n';
 		ofsOutput << "LEVELSYSTEMCRAFTING=" << ( LevelSystemCrafting() ? 1 : 0 ) << '\n';
 		ofsOutput << "MAXPRIMARYPROFESSIONS=" << static_cast<UI16>( MaxPrimaryProfessions() ) << '\n';
@@ -7851,6 +7854,9 @@ auto CServerData::HandleLine( const std::string& tag, const std::string& value )
 			break;
 		case 431: // PROFESSIONGAINRATE
 			ProfessionGainRate( static_cast<R32>( std::stod( value )));
+			break;
+		case 432: // LEVELKILLXPPERLEVEL
+			LevelKillExperiencePerLevel( static_cast<UI32>( std::stoul( value, nullptr, 0 )));
 			break;
 		default:
 			rValue = false;

@@ -6709,6 +6709,13 @@ auto CChar::AddExperience( UI64 amount ) -> UI16
 		}
 	}
 
+	if( levelsGained > 0 )
+	{
+		cScript *abilityBarScript = JSMapping->GetScript( static_cast<UI16>( 2510 ));
+		if( abilityBarScript != nullptr )
+			abilityBarScript->CallParticularEvent( "RestoreAbilityBar", this );
+	}
+
 	UpdateRegion();
 	return levelsGained;
 }
@@ -6718,18 +6725,73 @@ auto CChar::SpendLevelStatPoint( UI08 statId ) -> bool
 	if( !IsValidPlayer() || !cwmWorldState->ServerData()->LevelSystemEnabled() || mPlayer->unspentStatPoints == 0 )
 		return false;
 
-	const SI32 totalStats = GetStrength() + GetDexterity() + GetIntelligence();
-	if( totalStats >= cwmWorldState->ServerData()->ServerStatCapStatus() )
-		return false;
-
+	bool pointApplied = false;
 	switch( statId )
 	{
-		case 0: SetStrength( GetStrength() + 1 ); break;
-		case 1: SetDexterity( GetDexterity() + 1 ); break;
-		case 2: SetIntelligence( GetIntelligence() + 1 ); break;
+		case 0:
+		case 1:
+		case 2:
+		{
+			// Attribute points modify permanent base stats, never effective stats
+			// that may currently include a spell, item, or temporary penalty.
+			const SI32 totalStats = ActualStrength() + ActualDexterity() + ActualIntelligence();
+			if( totalStats >= cwmWorldState->ServerData()->ServerStatCapStatus() )
+				return false;
+
+			if( statId == 0 )
+			{
+				const SI16 oldValue = ActualStrength();
+				SetStrength( oldValue + 1 );
+				pointApplied = ActualStrength() == oldValue + 1;
+			}
+			else if( statId == 1 )
+			{
+				const SI16 oldValue = ActualDexterity();
+				SetDexterity( oldValue + 1 );
+				pointApplied = ActualDexterity() == oldValue + 1;
+			}
+			else
+			{
+				const SI16 oldValue = ActualIntelligence();
+				SetIntelligence( oldValue + 1 );
+				pointApplied = ActualIntelligence() == oldValue + 1;
+			}
+			break;
+		}
+		case 3:
+		case 4:
+		case 5:
+		{
+			// Resource allocations are persistent object tags. GetLevel*Bonus()
+			// applies them only while level mode is enabled, preserving classic play.
+			const std::string tagName = ( statId == 3 ? "levelHealthPoints" :
+				( statId == 4 ? "levelStaminaPoints" : "levelManaPoints" ));
+			const TAGMAPOBJECT currentTag = GetTag( tagName );
+			const SI32 currentValue = ( currentTag.m_ObjectType == TAGMAP_TYPE_INT ?
+				std::max<SI32>( 0, currentTag.m_IntValue ) : 0 );
+			if( currentValue >= std::numeric_limits<UI16>::max() )
+				return false;
+
+			TAGMAPOBJECT newTag;
+			newTag.m_ObjectType = TAGMAP_TYPE_INT;
+			newTag.m_IntValue = currentValue + 1;
+			newTag.m_Destroy = false;
+			newTag.m_StringValue = "";
+			SetTag( tagName, newTag );
+			if( statId == 3 )
+				Dirty( UT_HITPOINTS );
+			else if( statId == 4 )
+				Dirty( UT_STAMINA );
+			else
+				Dirty( UT_MANA );
+			pointApplied = true;
+			break;
+		}
 		default: return false;
 	}
 
+	if( !pointApplied )
+		return false;
 	--mPlayer->unspentStatPoints;
 	UpdateRegion();
 	return true;
@@ -6773,6 +6835,20 @@ namespace
 	{
 		const UI32 bonus = static_cast<UI32>( level > 0 ? level - 1 : 0 ) * multiplier;
 		return static_cast<UI16>( std::min<UI32>( bonus, std::numeric_limits<UI16>::max() ));
+	}
+
+	auto LevelPointAllocation( const CChar& character, const std::string& tagName ) -> UI16
+	{
+		const TAGMAPOBJECT allocationTag = character.GetTag( tagName );
+		if( allocationTag.m_ObjectType != TAGMAP_TYPE_INT || allocationTag.m_IntValue <= 0 )
+			return 0;
+		return static_cast<UI16>( std::min<SI32>( allocationTag.m_IntValue, std::numeric_limits<UI16>::max() ));
+	}
+
+	auto CombinedLevelResourceBonus( UI16 classBonus, UI16 allocatedPoints ) -> UI16
+	{
+		return static_cast<UI16>( std::min<UI32>( static_cast<UI32>( classBonus ) + allocatedPoints,
+			std::numeric_limits<UI16>::max() ));
 	}
 }
 
@@ -6987,7 +7063,8 @@ auto CChar::GetLevelHealthBonus() const -> UI16
 		return 0;
 
 	const CLevelClass *levelClass = Races->LevelClass( GetLevelClass() );
-	return ( levelClass == nullptr ? 0 : ScaledLevelBonus( GetLevel(), levelClass->HealthPerLevel() ));
+	const UI16 classBonus = ( levelClass == nullptr ? 0 : ScaledLevelBonus( GetLevel(), levelClass->HealthPerLevel() ));
+	return CombinedLevelResourceBonus( classBonus, LevelPointAllocation(( *this ), "levelHealthPoints" ));
 }
 
 auto CChar::GetLevelManaBonus() const -> UI16
@@ -6996,7 +7073,8 @@ auto CChar::GetLevelManaBonus() const -> UI16
 		return 0;
 
 	const CLevelClass *levelClass = Races->LevelClass( GetLevelClass() );
-	return ( levelClass == nullptr ? 0 : ScaledLevelBonus( GetLevel(), levelClass->ManaPerLevel() ));
+	const UI16 classBonus = ( levelClass == nullptr ? 0 : ScaledLevelBonus( GetLevel(), levelClass->ManaPerLevel() ));
+	return CombinedLevelResourceBonus( classBonus, LevelPointAllocation(( *this ), "levelManaPoints" ));
 }
 
 auto CChar::GetLevelStaminaBonus() const -> UI16
@@ -7005,7 +7083,8 @@ auto CChar::GetLevelStaminaBonus() const -> UI16
 		return 0;
 
 	const CLevelClass *levelClass = Races->LevelClass( GetLevelClass() );
-	return ( levelClass == nullptr ? 0 : ScaledLevelBonus( GetLevel(), levelClass->StaminaPerLevel() ));
+	const UI16 classBonus = ( levelClass == nullptr ? 0 : ScaledLevelBonus( GetLevel(), levelClass->StaminaPerLevel() ));
+	return CombinedLevelResourceBonus( classBonus, LevelPointAllocation(( *this ), "levelStaminaPoints" ));
 }
 
 //o------------------------------------------------------------------------------------------------o
@@ -10227,9 +10306,11 @@ void CChar::Die( CChar *attacker, bool doRepsys )
 			if( attacker->IsNpc() && ValidateObject( attacker->GetOwnerObj() ) && !attacker->GetOwnerObj()->IsNpc() )
 				experienceRecipient = attacker->GetOwnerObj();
 
-			if( ValidateObject( experienceRecipient ) && !experienceRecipient->IsNpc() && experienceRecipient != this )
+			if( ValidateObject( experienceRecipient ) && !experienceRecipient->IsNpc() && experienceRecipient != this &&
+				experienceRecipient->GetLevelClass() != CC_NONE )
 			{
-				UI64 experienceReward = static_cast<UI64>( std::max<SI32>( 1, std::max<SI32>( 0, GetFame() ) / 10 ));
+				const UI16 npcLevel = GetLevel();
+				UI64 experienceReward = static_cast<UI64>( npcLevel ) * cwmWorldState->ServerData()->LevelKillExperiencePerLevel();
 				const auto tagMap = GetTagMap();
 				const auto levelExperienceTag = tagMap.find( "levelXP" );
 				if( levelExperienceTag != tagMap.end() && levelExperienceTag->second.m_ObjectType == TAGMAP_TYPE_INT )
@@ -10244,7 +10325,7 @@ void CChar::Die( CChar *attacker, bool doRepsys )
 						for( CPartyEntry *entry : *recipientParty->MemberList() )
 						{
 							CChar *partyMember = ( entry != nullptr ? entry->Member() : nullptr );
-							if( ValidateObject( partyMember ) && !partyMember->IsNpc() && partyMember->GetSocket() != nullptr &&
+							if( ValidateObject( partyMember ) && !partyMember->IsNpc() && partyMember->GetLevelClass() != CC_NONE && partyMember->GetSocket() != nullptr &&
 								partyMember->WorldNumber() == WorldNumber() && partyMember->GetInstanceId() == GetInstanceId() &&
 								ObjInRange( partyMember, this, DIST_SAMESCREEN ))
 							{
@@ -10255,6 +10336,30 @@ void CChar::Die( CChar *attacker, bool doRepsys )
 
 					if( std::find( eligiblePlayers.begin(), eligiblePlayers.end(), experienceRecipient ) == eligiblePlayers.end() )
 						eligiblePlayers.push_back( experienceRecipient );
+
+					// Use the highest nearby party-member level for the difficulty modifier.
+					// This prevents a low-level character from receiving red-monster XP while
+					// being carried by a high-level group member.
+					UI16 highestPlayerLevel = 1;
+					for( CChar *player : eligiblePlayers )
+						highestPlayerLevel = std::max<UI16>( highestPlayerLevel, player->GetLevel() );
+
+					UI64 difficultyPercent = 100;
+					if( npcLevel > 0 )
+					{
+						const SI32 levelDifference = static_cast<SI32>( npcLevel ) - static_cast<SI32>( highestPlayerLevel );
+						if( levelDifference <= -5 )
+							difficultyPercent = 0;
+						else if( levelDifference <= -2 )
+							difficultyPercent = 50;
+						else if( levelDifference <= 2 )
+							difficultyPercent = 100;
+						else if( levelDifference <= 4 )
+							difficultyPercent = 125;
+						else
+							difficultyPercent = 150;
+					}
+					experienceReward = experienceReward * difficultyPercent / 100;
 
 					// Each additional nearby party member adds 10% group XP, capped at 50%,
 					// before the reward is divided evenly. Any remainder goes to the killer.

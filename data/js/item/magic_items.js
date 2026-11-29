@@ -82,13 +82,27 @@ function onDeath( cNpc, iCorpse )
 	if( !ValidateObject( cNpc ) || !ValidateObject( iCorpse ))
 		return false;
 
-	// Only trigger script if NPC has enough fame to actually own a magical item
+	// Level mode uses the NPC's configured level to choose loot strength. Classic
+	// mode keeps the original fame-based calculation unchanged.
 	var npcFame = cNpc.fame;
-	if( npcFame >= 1000 )
+	var levelMode = GetServerSetting( "LevelSystemEnabled" );
+	var levelLootTier = 0;
+	if( levelMode && cNpc.level > 0 && !cNpc.tamed && !ValidateObject( cNpc.owner ))
+	{
+		var levelCap = Math.max( 1, Number( GetServerSetting( "LevelCap" )) || 50 );
+		levelLootTier = Math.max( 1, Math.min( 5, Math.ceil( cNpc.level * 5 / levelCap )));
+	}
+
+	if(( levelMode && levelLootTier > 0 ) || ( !levelMode && npcFame >= 1000 ))
 	{
 		// Determine max amount of magic items that can potentially spawn for a given NPC
 		var maxItemAmount = 0;
-		if( npcFame < 3000 )
+		if( levelMode )
+		{
+			var levelTierAttempts = [1, 2, 3, 5, 7];
+			maxItemAmount = levelTierAttempts[levelLootTier - 1];
+		}
+		else if( npcFame < 3000 )
 		{
 			maxItemAmount = 1;
 		}
@@ -116,7 +130,7 @@ function onDeath( cNpc, iCorpse )
 		for( var i = 0; i < maxItemAmount; i++ )
 		{
 			// Run the chance calculator to determine chance of item being spawned
-			var spawnMagicItem = MagicLootChanceCalculator( npcFame, false );
+			var spawnMagicItem = MagicLootChanceCalculator( npcFame, false, levelLootTier );
 
 			if( spawnMagicItem )
 			{
@@ -200,10 +214,16 @@ function onCreateDFN( objMade, objType )
 
 // Run chance calculator to determine if magical loot should be generated, and if so, what tier
 var maxTierLevel = 0;
-function MagicLootChanceCalculator( fameLevel, guaranteedLoot )
+function MagicLootChanceCalculator( fameLevel, guaranteedLoot, levelTier )
 {
 	var dropRateNum = 0;
-	if( fameLevel <= tier1NPCFame )
+	if( levelTier >= 1 && levelTier <= 5 )
+	{
+		maxTierLevel = levelTier;
+		var levelTierDropRates = [tier1DropRate, tier2DropRate, tier3DropRate, tier4DropRate, tier5DropRate];
+		dropRateNum = Math.round( levelTierDropRates[levelTier - 1] / globalDropRateMod );
+	}
+	else if( fameLevel <= tier1NPCFame )
 	{
 		maxTierLevel = 1;
 		dropRateNum = Math.round( tier1DropRate / globalDropRateMod );

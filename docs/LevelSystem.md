@@ -14,6 +14,7 @@ Set these values in `data/uox.ini`, then restart the server:
 LEVELSYSTEMENABLED=1
 LEVELCAP=50
 LEVELBASEEXPERIENCE=1000
+LEVELKILLXPPERLEVEL=20
 LEVELSTATPOINTSPERLEVEL=3
 LEVELSYSTEMCRAFTING=1
 MAXPRIMARYPROFESSIONS=2
@@ -25,8 +26,12 @@ PROFESSIONGAINRATE=1.0
 - `LEVELBASEEXPERIENCE` controls the curve. Advancing from level `L` costs
   `LEVELBASEEXPERIENCE * L`; total XP for a level is
   `LEVELBASEEXPERIENCE * (L - 1) * L / 2`.
-- `LEVELSTATPOINTSPERLEVEL` grants points that players spend on Strength,
-  Dexterity, or Intelligence in the progression gump.
+- `LEVELKILLXPPERLEVEL` sets the base kill reward per NPC level. The default
+  value of `20` makes an equal-level NPC worth `NPC level * 20` XP. Set it to
+  `0` to disable automatic kill XP while retaining scripted XP awards.
+- `LEVELSTATPOINTSPERLEVEL` grants progression points that players spend on
+  permanent Strength, Dexterity, Intelligence, maximum Health, maximum
+  Stamina, or maximum Mana in the progression gump.
 - `LEVELSYSTEMCRAFTING` enables profession-owned crafting and gathering skills
   while the level system is enabled. The setting name is retained for
   compatibility with existing shard configurations.
@@ -49,11 +54,11 @@ loader. Class IDs must begin at 1 and remain contiguous because the numeric ID
 is saved on each character. Do not reorder existing classes on a live shard;
 append new classes with the next ID instead.
 
-The supplied file defines Warrior, Mage, Rogue, and Ranger. A class definition
+The supplied file defines Warrior, Mage, Rogue, Ranger, Druid, Cleric, and Bard. A class definition
 uses this format:
 
 ```dfn
-[CLASS 5]
+[CLASS 6]
 {
 NAME=Paladin
 DESCRIPTION=Armored holy warrior with healing and chivalry.
@@ -72,7 +77,7 @@ SUPPORTSTART=100
 SUPPORTCAP=60
 OTHERSTART=0
 OTHERCAP=25
-ABILITY=5001
+ABILITY=6001
 }
 ```
 
@@ -84,6 +89,18 @@ listed in Primary, Core, or Support use the Other tier.
 
 `HEALTHPERLEVEL`, `MANAPERLEVEL`, and `STAMINAPERLEVEL` add to the matching
 maximum resource for every level gained after level 1.
+
+## Attributes and maximum resources
+
+Progression points can raise either a permanent base attribute or a maximum
+resource. Strength, Dexterity, and Intelligence share the shard's normal
+`STATCAP`. The progression gump displays their permanent base values so a
+temporary spell, item bonus, or penalty cannot corrupt point allocation.
+
+Health, Stamina, and Mana allocations each add one directly to that maximum
+resource and do not consume normal stat-cap space. These allocations are saved
+as persistent character tags and are applied only while
+`LEVELSYSTEMENABLED=1`; classic skill mode ignores them without deleting them.
 
 `CANTAME=1` marks a class as an animal-taming class. The supplied Ranger has
 this flag and uses Animal Taming and Animal Lore as primary skills. While level
@@ -127,6 +144,7 @@ DESCRIPTION=Spend mana to recover 30 health.
 LEVEL=10
 ACTION=RESTOREHEALTH
 VALUE=30
+ICON=21008
 MANACOST=20
 STAMINACOST=0
 COOLDOWN=60
@@ -137,6 +155,27 @@ Players open the ability list from the progression gump. Locked abilities show
 their required level; usable abilities show a button and their resource costs.
 Cooldown expiration is stored persistently on the character, so reconnecting
 does not reset an active cooldown.
+`ICON` is an optional gump-art ID used for the ability's button on the movable
+ability bar. Abilities without an icon use the standard arrow button.
+
+The progression gump's `Ability Bar` button, or the `abilitybar` player
+command, opens a compact toolbar containing every unlocked active ability by
+default.
+The bar is movable, cannot be closed accidentally with right-click or Escape,
+and shows the ability name, description, resource cost, and cooldown in its
+tooltip. Bars containing more than eight abilities wrap onto additional rows.
+Use `abilitybar off` or the progression-gump button to close it. The
+choice is saved on the character, so an enabled bar reopens after login on any
+computer. Clicking an icon uses the same level, resource, cooldown, spell, and
+script checks as the full ability list.
+
+Use the ability list's `Bar Setup` button or `abilitybar setup` to customize the
+bar. Each unlocked active ability can be shown or hidden and moved left or
+right. The selection and order are stored per character and per class using
+ability IDs, so reordering ability sections in `classes.dfn` does not scramble
+saved bars. `Reset Defaults` restores all currently unlocked active abilities
+in DFN order. Until a player customizes a class bar, newly unlocked abilities
+appear automatically.
 The following actions are built in:
 
 - `RESTOREHEALTH`, `RESTOREMANA`, and `RESTORESTAMINA` restore `VALUE` points.
@@ -150,7 +189,7 @@ The following actions are built in:
 A scripted ability uses these additional fields:
 
 ```dfn
-[CLASS ABILITY 5002]
+[CLASS ABILITY 6002]
 {
 NAME=Divine Challenge
 DESCRIPTION=Invoke custom Paladin behavior.
@@ -168,6 +207,67 @@ The function receives `(character, abilityId, value)` and must return `true`
 when activation succeeds. Resource costs and cooldown are applied only after a
 successful return. `MANACOST` and `STAMINACOST` are additional costs; for a
 `SPELL`, the normal spell cost is still handled by the magic system.
+
+A scripted ability that opens a target cursor may return the exact string
+`DEFERRED`. After its target callback validates a real target, it must call
+`TriggerEvent(2509, "CommitDeferredClassAbility", character, abilityId)` and
+continue only when that call returns `true`. This delays resource costs and the
+cooldown until targeting succeeds, so cancelling a cursor costs nothing.
+
+### Druid nature magic
+
+The supplied Druid is class ID 5 and uses scripted abilities 5001 through
+5016. Its progression begins with a Firefly familiar and grows through animal
+lures, rune travel, earth shields, ally buffs, temporary beast summons, area
+healing, roots, stone circles, gateways, invisibility, a Treefellow summon,
+insect damage, resurrection soil, a healing grove, and Volcanic Eruption.
+
+Druids deliberately do not use `CANTAME`; the Ranger remains the dedicated
+level-mode taming class. A Druid may have one Firefly familiar, one Pack of
+Beasts, and one Treefellow summon active at a time, subject to the shard's
+normal combined control-slot or follower limit. Fireflies last 2 minutes, Pack
+beasts last 90 seconds, and Treefellows last 3 minutes. They do not persist
+through saves and carry no loot or carving resources. Nature travel uses the
+existing UOX3 Recall and Gate paths, so normal rune and travel restrictions
+still apply. All Druid callbacks and persistent field timers recheck
+`LEVELSYSTEMENABLED`, leaving classic skill-mode shards unchanged.
+
+### Cleric divine prayers
+
+The supplied Cleric is class ID 6 and uses scripted abilities 6001 through
+6012. The class progresses through Touch of Life, Purge, Divine Focus, Sacred
+Boon, Dampen Spirit, Hammer of Faith, Trial by Fire, Sacrifice, Banish Evil,
+Restoration, Smite, and Angelic Faith. These abilities translate the behavior
+of the supplied RunUO Cleric spell package into UOX3's class ability system;
+the external C# spell engine and its spellbook are not required.
+
+Divine Focus increases Cleric healing, damage, drains, and selected durations
+by 50% for up to 30 seconds, but consumes 3 mana every 2 seconds. Banish Evil
+only targets unowned undead and daemon races; creatures at least five levels
+below the Cleric are destroyed, while stronger targets take heavy holy damage.
+Hammer of Faith is temporary, cannot be saved, and may only be equipped by the
+Cleric who invoked it. Restoration works on a nearby fallen party member.
+Sacrifice and Trial by Fire use damage-event hooks that become inert whenever
+the level system is disabled or the character is no longer a Cleric.
+
+### Bard mastery songs
+
+The supplied Bard is class ID 7 and uses scripted abilities 7001 through 7006:
+Inspire, Invigorate, Resilience, Perseverance, Tribulation, and Despair. Its
+primary class skills are Musicianship, Peacemaking, Provocation, and
+`ENTICEMENT`, UOX3's legacy name for the Discordance-equivalent skill. Every
+mastery song requires the Bard's most recently played instrument to remain in
+the backpack or within three tiles.
+
+The six ability icons use gump art `0x945` through `0x94A`, matching the bard
+mastery definitions in ClassicUO's
+[`SpellsMastery.cs`](https://github.com/ClassicUO/ClassicUO/blob/main/src/ClassicUO.Client/Game/Data/SpellsMastery.cs).
+Inspire and Invigorate affect nearby party members and their followers.
+Resilience cleanses one ally, while Perseverance grants a limited number of
+35% chances to negate incoming attacks. Tribulation adds 25% to damage received
+by one hostile target for 30 seconds. Despair deals eight timed damage pulses
+and drains stamina and mana. Harmful songs cannot begin in safe regions, and
+all persistent song hooks become inert when the level system is disabled.
 
 ## Crafting and gathering professions
 
@@ -277,8 +377,8 @@ These checks apply while the level system is enabled. GMs bypass them.
 ## Experience rewards and parties
 
 Unowned, untamed NPCs award XP when killed. Pet and summon kills credit the
-owning player. By default, reward XP is `max(1, NPC fame / 10)`. Override it in
-an NPC definition with:
+owning player. By default, reward XP is `NPC level * LEVELKILLXPPERLEVEL`.
+Override the base reward in an NPC definition with:
 
 ```dfn
 CUSTOMINTTAG=levelXP 250
@@ -286,6 +386,11 @@ CUSTOMINTTAG=levelXP 250
 
 Set `levelXP` to `0` for NPCs that must never award XP. PvP and owned NPCs do
 not award level XP.
+
+The NPC's difficulty color also controls its XP multiplier. Gray enemies award
+no XP, green enemies award 50%, yellow enemies award 100%, orange enemies award
+125%, and red enemies award 150%. For a party, difficulty is measured against
+the highest-level eligible nearby member to prevent power-leveling exploits.
 
 ### NPC levels and difficulty colors
 
@@ -331,6 +436,18 @@ Nearby, online party members in the same world and instance share the reward.
 Each additional eligible member adds 10% group XP, up to a 50% bonus, before
 the result is divided evenly. Only characters with a selected class can accept
 XP.
+
+### Level-aware magic loot
+
+Unowned, untamed NPCs already using script `3300` (`item/magic_items.js`) use
+their NPC level instead of fame to choose magic-item drop strength while the
+level system is enabled. The configured level cap is divided into five equal
+bands; with the default cap of 50 these are levels 1-10, 11-20, 21-30, 31-40,
+and 41-50. Higher bands get more drop attempts and can create stronger magic
+items. Existing NPC `LOOT`/`PACKITEM` tables are not changed or replaced.
+
+With `LEVELSYSTEMENABLED=0`, script `3300` returns to its original fame-based
+drop chances and tiers, so classic UO loot behavior is preserved.
 
 ## Level-gated spells
 
@@ -389,9 +506,10 @@ GM-level commands are:
 - `forgetprofession <id|name>` - remove one profession and all of its progress.
 - `resetprofessions` - remove every profession and all profession progress.
 
-Resetting progression intentionally does not subtract attributes already spent;
-this avoids destructive character migration. A shard that wants full respecs
-can add its own stat-reset policy to the GM command script.
+Resetting progression intentionally does not subtract attributes or maximum
+resources already purchased; this avoids destructive character migration. A
+shard that wants full respecs can add its own point-reset policy to the GM
+command script.
 
 ## Script integration
 
@@ -399,6 +517,10 @@ Characters expose `level`, `experience`, `unspentStatPoints`, and the read-only
 `levelClass` property. Relevant methods are `AddExperience`,
 `SpendLevelStatPoint`, `SetLevelClass`, `SetLevelProgress`, and
 `ResetLevelProgress`.
+
+`SpendLevelStatPoint(statId)` uses IDs `0` through `5` for Strength,
+Dexterity, Intelligence, maximum Health, maximum Stamina, and maximum Mana,
+respectively. A point is deducted only after the permanent change succeeds.
 
 Scripts can enumerate definitions with `GetLevelClassCount()` and read them
 with `GetLevelClassProperty(classId, propertyName)`. Supported property names

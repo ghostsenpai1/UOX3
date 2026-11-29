@@ -5,6 +5,7 @@ function CommandRegistration()
 {
 	RegisterCommand( "levelinfo", 0, true );
 	RegisterCommand( "abilities", 0, true );
+	RegisterCommand( "abilitybar", 0, true );
 	RegisterCommand( "professions", 0, true );
 	RegisterCommand( "addxp", 8, true );
 	RegisterCommand( "setlevel", 8, true );
@@ -13,6 +14,33 @@ function CommandRegistration()
 	RegisterCommand( "setprofession", 8, true );
 	RegisterCommand( "forgetprofession", 8, true );
 	RegisterCommand( "resetprofessions", 8, true );
+}
+
+function command_ABILITYBAR( socket, cmdString )
+{
+	if( !GetServerSetting( "LevelSystemEnabled" ))
+	{
+		socket.SysMessage( "The level system is disabled." );
+		return;
+	}
+	const pUser = socket.currentChar;
+	if( !ValidateObject( pUser ) || pUser.levelClass == 0 )
+	{
+		socket.SysMessage( "Choose a class before opening the ability bar." );
+		return;
+	}
+
+	const mode = String( cmdString || "" ).trim().toLowerCase();
+	if( mode == "setup" || mode == "config" || mode == "configure" )
+		TriggerEvent( 2511, "DisplayAbilityBarConfig", pUser, 0 );
+	else if( mode == "on" || mode == "show" )
+		TriggerEvent( 2510, "SetAbilityBarEnabled", pUser, true );
+	else if( mode == "off" || mode == "hide" )
+		TriggerEvent( 2510, "SetAbilityBarEnabled", pUser, false );
+	else if( mode.length == 0 || mode == "toggle" )
+		TriggerEvent( 2510, "ToggleAbilityBar", pUser );
+	else
+		socket.SysMessage( "Usage: abilitybar [on|off|setup]" );
 }
 
 function command_PROFESSIONS( socket, cmdString )
@@ -90,6 +118,7 @@ function onCallback1( socket, target )
 		return;
 	if( target.SetLevelProgress( socket.tempInt ))
 	{
+		TriggerEvent( 2510, "RestoreAbilityBar", target );
 		socket.SysMessage( target.name + " is now level " + target.level + "." );
 		ShowTargetProgress( target );
 	}
@@ -108,6 +137,7 @@ function onCallback2( socket, target )
 		return;
 	const clearedClass = socket.tempInt == 1;
 	target.ResetLevelProgress( clearedClass );
+	TriggerEvent( 2510, clearedClass ? "SuspendAbilityBar" : "RestoreAbilityBar", target );
 	socket.SysMessage( "Reset level progression for " + target.name + ( clearedClass ? " and cleared the class." : "." ));
 	ShowTargetProgress( target );
 }
@@ -131,6 +161,7 @@ function onCallback3( socket, target )
 	const classId = socket.tempInt;
 	if( target.SetLevelClass( classId, true ))
 	{
+		TriggerEvent( 2510, classId == 0 ? "SuspendAbilityBar" : "RestoreAbilityBar", target );
 		const className = classId == 0 ? "Unselected" : String( GetLevelClassProperty( classId, "NAME" ));
 		socket.SysMessage( target.name + " is now class " + className + "." );
 		ShowTargetProgress( target );

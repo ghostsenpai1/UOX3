@@ -2704,6 +2704,7 @@ bool SE_GetLevelClassAbilityProperty( JSContext *cx, unsigned int argc, JS::Valu
 	else if( propertyName == "FUNCTION" ) stringValue = ability->FunctionName();
 	else if( propertyName == "ID" ) { args.rval().setInt32( ability->Id() ); return true; }
 	else if( propertyName == "VALUE" ) { args.rval().setInt32( ability->Value() ); return true; }
+	else if( propertyName == "ICON" ) { args.rval().setInt32( ability->IconId() ); return true; }
 	else if( propertyName == "LEVEL" ) { args.rval().setInt32( ability->RequiredLevel() ); return true; }
 	else if( propertyName == "MANACOST" ) { args.rval().setInt32( ability->ManaCost() ); return true; }
 	else if( propertyName == "STAMINACOST" ) { args.rval().setInt32( ability->StaminaCost() ); return true; }
@@ -5990,6 +5991,9 @@ bool SE_GetServerSetting( JSContext *cx, unsigned int argc, JS::Value *vp )
 				break;
 			case 431:	// PROFESSIONGAINRATE
 				args.rval().setNumber( cwmWorldState->ServerData()->ProfessionGainRate() );
+				break;
+			case 432:	// LEVELKILLXPPERLEVEL
+				args.rval().setNumber( cwmWorldState->ServerData()->LevelKillExperiencePerLevel() );
 				break;
 			default:
 				ScriptError( cx, "GetServerSetting: Invalid server setting name provided" );

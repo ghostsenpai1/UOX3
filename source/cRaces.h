@@ -42,6 +42,7 @@ private:
 	std::string description;
 	std::string action;
 	SI32 value;
+	UI16 iconId;
 	UI16 requiredLevel;
 	UI16 manaCost;
 	UI16 staminaCost;
@@ -57,6 +58,7 @@ public:
 	const std::string &Description() const;
 	const std::string &Action() const;
 	SI32 Value() const;
+	UI16 IconId() const;
 	UI16 RequiredLevel() const;
 	UI16 ManaCost() const;
 	UI16 StaminaCost() const;

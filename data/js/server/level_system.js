@@ -2,6 +2,7 @@
 // @ts-check
 
 const levelGumpScriptId = 2509;
+const abilityBarScriptId = 2510;
 const classesPerPage = 4;
 const abilitiesPerPage = 4;
 const professionsPerPage = 4;
@@ -35,6 +36,7 @@ function GetClassAbilityProfile( classId, abilityIndex )
 		description: String( GetLevelClassAbilityProperty( classId, abilityIndex, "DESCRIPTION" ) || "" ),
 		action: String( GetLevelClassAbilityProperty( classId, abilityIndex, "ACTION" ) || "PASSIVE" ).toUpperCase(),
 		value: Number( GetLevelClassAbilityProperty( classId, abilityIndex, "VALUE" ) || 0 ),
+		icon: Number( GetLevelClassAbilityProperty( classId, abilityIndex, "ICON" ) || 0 ),
 		level: Number( GetLevelClassAbilityProperty( classId, abilityIndex, "LEVEL" ) || 1 ),
 		manaCost: Number( GetLevelClassAbilityProperty( classId, abilityIndex, "MANACOST" ) || 0 ),
 		staminaCost: Number( GetLevelClassAbilityProperty( classId, abilityIndex, "STAMINACOST" ) || 0 ),
@@ -74,8 +76,17 @@ function onSkillGump( pUser )
 /** Called by the global login script after the class-system trigger is attached. */
 function ShowLevelSystemOnLogin( pUser )
 {
-	if( GetServerSetting( "LevelSystemEnabled" ) && ValidateObject( pUser ) && pUser.levelClass == 0 )
+	if( !GetServerSetting( "LevelSystemEnabled" ) || !ValidateObject( pUser ))
+		return;
+	if( pUser.levelClass == 0 )
+	{
+		TriggerEvent( abilityBarScriptId, "SuspendAbilityBar", pUser );
 		DisplayClassSelectionGump( pUser, 0 );
+	}
+	else
+	{
+		TriggerEvent( abilityBarScriptId, "RestoreAbilityBar", pUser );
+	}
 }
 
 /** @param {Character} pUser */
@@ -180,8 +191,16 @@ function DisplayLevelGump( pUser )
 	const resourceTop = profileContentHeight + 4;
 	const profileBottom = resourceTop + 28;
 	const attributesTop = profileBottom + 13;
-	const footerTop = attributesTop + 157;
+	const attributesHeight = 105;
+	const resourcesTop = attributesTop + attributesHeight + 8;
+	const resourcesHeight = 105;
+	const actionsTop = resourcesTop + resourcesHeight + 8;
+	const actionsHeight = 44;
+	const footerTop = actionsTop + actionsHeight + 12;
 	const gumpHeight = footerTop + 46;
+	const hasPoints = pUser.unspentStatPoints > 0;
+	const permanentStatTotal = pUser.actualStrength + pUser.actualDexterity + pUser.actualIntelligence;
+	const canIncreaseAttribute = hasPoints && permanentStatTotal < Number( GetServerSetting( "StatCap" ));
 
 	pSocket.CloseGump( levelGumpScriptId + 0xffff, 0 );
 	const levelGump = new Gump();
@@ -192,7 +211,7 @@ function DisplayLevelGump( pUser )
 	levelGump.AddHTMLGump( 20, 16, 510, 30, false, false, "<CENTER><BASEFONT COLOR=#E8C96B>" + profile.name + " Progression</BASEFONT></CENTER>" );
 	levelGump.AddText( 30, 55, 1152, "Level" );
 	levelGump.AddText( 125, 55, 88, level + " / " + levelCap );
-	levelGump.AddText( 290, 55, 1152, "Attribute Points" );
+	levelGump.AddText( 290, 55, 1152, "Progression Points" );
 	levelGump.AddText( 445, 55, 88, pUser.unspentStatPoints.toString() );
 	levelGump.AddText( 30, 80, 1152, "Total Experience" );
 	levelGump.AddText( 175, 80, 88, totalExperience.toString() );
@@ -209,17 +228,27 @@ function DisplayLevelGump( pUser )
 	}
 	levelGump.AddText( 40, resourceTop, 0, resourceGrowth );
 
-	levelGump.AddBackground( 25, attributesTop, 510, 145, 3000 );
+	levelGump.AddBackground( 25, attributesTop, 510, attributesHeight, 3000 );
 	levelGump.AddText( 40, attributesTop + 8, 68, "Attributes" );
-	AddStatRow( levelGump, 40, attributesTop + 40, "Strength", pUser.strength, 1, pUser.unspentStatPoints > 0 );
-	AddStatRow( levelGump, 40, attributesTop + 70, "Dexterity", pUser.dexterity, 2, pUser.unspentStatPoints > 0 );
-	AddStatRow( levelGump, 290, attributesTop + 40, "Intelligence", pUser.intelligence, 3, pUser.unspentStatPoints > 0 );
-	levelGump.AddButton( 40, attributesTop + 105, 4005, 4007, 1, 0, 50 );
-	levelGump.AddText( 72, attributesTop + 105, 0, "Class Abilities" );
+	AddStatRow( levelGump, 40, attributesTop + 38, "Strength", pUser.actualStrength, 1, canIncreaseAttribute );
+	AddStatRow( levelGump, 40, attributesTop + 68, "Dexterity", pUser.actualDexterity, 2, canIncreaseAttribute );
+	AddStatRow( levelGump, 290, attributesTop + 38, "Intelligence", pUser.actualIntelligence, 3, canIncreaseAttribute );
+
+	levelGump.AddBackground( 25, resourcesTop, 510, resourcesHeight, 3000 );
+	levelGump.AddText( 40, resourcesTop + 8, 68, "Maximum Resources (+1 per point)" );
+	AddStatRow( levelGump, 40, resourcesTop + 38, "Health", pUser.maxhp, 4, hasPoints );
+	AddStatRow( levelGump, 40, resourcesTop + 68, "Stamina", pUser.maxstamina, 5, hasPoints );
+	AddStatRow( levelGump, 290, resourcesTop + 38, "Mana", pUser.maxmana, 6, hasPoints );
+
+	levelGump.AddBackground( 25, actionsTop, 510, actionsHeight, 3000 );
+	levelGump.AddButton( 40, actionsTop + 10, 4005, 4007, 1, 0, 50 );
+	levelGump.AddText( 72, actionsTop + 10, 0, "Class Abilities" );
+	levelGump.AddButton( 205, actionsTop + 10, 4005, 4007, 1, 0, 52 );
+	levelGump.AddText( 237, actionsTop + 10, 0, pUser.GetTag( "levelAbilityBarEnabled" ) ? "Hide Ability Bar" : "Ability Bar" );
 	if( GetServerSetting( "LevelSystemCrafting" ))
 	{
-		levelGump.AddButton( 290, attributesTop + 105, 4005, 4007, 1, 0, 51 );
-		levelGump.AddText( 322, attributesTop + 105, 0, "Professions" );
+		levelGump.AddButton( 390, actionsTop + 10, 4005, 4007, 1, 0, 51 );
+		levelGump.AddText( 422, actionsTop + 10, 0, "Professions" );
 	}
 	levelGump.AddHTMLGump( 25, footerTop, 510, 24, false, false, "<CENTER><BASEFONT COLOR=#C0C0C0>Non-profession Other skills cap at " + profile.otherCap + "% for this class.</BASEFONT></CENTER>" );
 	levelGump.Send( pSocket );
@@ -284,6 +313,8 @@ function DisplayClassAbilityGump( pUser, page )
 
 	abilityGump.AddButton( 230, 449, 4014, 4016, 1, 0, 60 );
 	abilityGump.AddText( 262, 450, 1152, "Back" );
+	abilityGump.AddButton( 325, 449, 4005, 4007, 1, 0, 61 );
+	abilityGump.AddText( 357, 450, 1152, "Bar Setup" );
 	if( page > 0 )
 	{
 		abilityGump.AddButton( 30, 449, 4014, 4016, 1, 0, 9101 );
@@ -482,7 +513,14 @@ function ActivateClassAbility( pUser, abilityIndex )
 			break;
 		case "SCRIPT":
 			if( ability.scriptId > 0 && ability.functionName.length > 0 )
-				succeeded = TriggerEvent( ability.scriptId, ability.functionName, pUser, ability.id, ability.value ) === true;
+			{
+				const scriptResult = TriggerEvent( ability.scriptId, ability.functionName, pUser, ability.id, ability.value );
+				// Targeted scripted abilities can defer their cost and cooldown until
+				// their target callback succeeds. The callback commits by ability id.
+				if( scriptResult === "DEFERRED" )
+					return true;
+				succeeded = scriptResult === true;
+			}
 			break;
 		case "PASSIVE":
 			pUser.socket.SysMessage( ability.name + " is a passive ability." );
@@ -508,6 +546,64 @@ function ActivateClassAbility( pUser, abilityIndex )
 	if( ability.cooldown > 0 )
 		pUser.SetTag( "levelAbilityCooldown_" + ability.id, ( GetCurrentClock() + ability.cooldown * 1000 ).toString() );
 	pUser.socket.SysMessage( "You use " + ability.name + "." );
+	if( pUser.GetTag( "levelAbilityBarEnabled" ))
+		TriggerEvent( abilityBarScriptId, "DisplayAbilityBar", pUser );
+	return true;
+}
+
+/**
+ * Complete a targeted SCRIPT ability after its callback has validated a target.
+ * The initial activation already checked these values, but they are rechecked
+ * because mana, stamina, class, level, or cooldown may change while targeting.
+ */
+function CommitDeferredClassAbility( pUser, abilityId )
+{
+	if( !GetServerSetting( "LevelSystemEnabled" ) || !ValidateObject( pUser ) || pUser.socket == null ||
+		pUser.levelClass == 0 || pUser.dead )
+		return false;
+
+	let ability = null;
+	const abilityCount = GetLevelClassAbilityCount( pUser.levelClass );
+	for( let abilityIndex = 0; abilityIndex < abilityCount; ++abilityIndex )
+	{
+		const candidate = GetClassAbilityProfile( pUser.levelClass, abilityIndex );
+		if( candidate.id == abilityId )
+		{
+			ability = candidate;
+			break;
+		}
+	}
+	if( ability == null || ability.action != "SCRIPT" || pUser.level < ability.level )
+		return false;
+
+	const cooldownRemaining = GetClassAbilityCooldownRemaining( pUser, ability );
+	if( cooldownRemaining > 0 )
+	{
+		pUser.socket.SysMessage( ability.name + " is available in " + cooldownRemaining + " second(s)." );
+		return false;
+	}
+	if( pUser.mana < ability.manaCost )
+	{
+		pUser.socket.SysMessage( "You need " + ability.manaCost + " mana to use " + ability.name + "." );
+		return false;
+	}
+	if( pUser.stamina < ability.staminaCost )
+	{
+		pUser.socket.SysMessage( "You need " + ability.staminaCost + " stamina to use " + ability.name + "." );
+		return false;
+	}
+
+	pUser.mana -= ability.manaCost;
+	pUser.stamina -= ability.staminaCost;
+	if( ability.manaCost > 0 )
+		pUser.UpdateStats( 1 );
+	if( ability.staminaCost > 0 )
+		pUser.UpdateStats( 2 );
+	if( ability.cooldown > 0 )
+		pUser.SetTag( "levelAbilityCooldown_" + ability.id, ( GetCurrentClock() + ability.cooldown * 1000 ).toString() );
+	pUser.socket.SysMessage( "You use " + ability.name + "." );
+	if( pUser.GetTag( "levelAbilityBarEnabled" ))
+		TriggerEvent( abilityBarScriptId, "DisplayAbilityBar", pUser );
 	return true;
 }
 
@@ -530,9 +626,20 @@ function onGumpPress( pSocket, buttonId, gumpData )
 		DisplayProfessionGump( pUser, 0 );
 		return;
 	}
+	if( buttonId == 52 )
+	{
+		TriggerEvent( abilityBarScriptId, "ToggleAbilityBar", pUser );
+		DisplayLevelGump( pUser );
+		return;
+	}
 	if( buttonId == 60 )
 	{
 		DisplayLevelGump( pUser );
+		return;
+	}
+	if( buttonId == 61 )
+	{
+		TriggerEvent( 2511, "DisplayAbilityBarConfig", pUser, 0 );
 		return;
 	}
 	if( buttonId == 9101 || buttonId == 9102 )
@@ -580,6 +687,7 @@ function onGumpPress( pSocket, buttonId, gumpData )
 		if( pUser.SetLevelClass( classId ))
 		{
 			pSocket.SysMessage( "You are now a " + profile.name + "." );
+			TriggerEvent( abilityBarScriptId, "RestoreAbilityBar", pUser );
 			DisplayLevelGump( pUser );
 		}
 		else
@@ -590,10 +698,10 @@ function onGumpPress( pSocket, buttonId, gumpData )
 		return;
 	}
 
-	if( buttonId >= 1 && buttonId <= 3 )
+	if( buttonId >= 1 && buttonId <= 6 )
 	{
 		if( !pUser.SpendLevelStatPoint( buttonId - 1 ))
-			pSocket.SysMessage( "That attribute cannot be increased." );
+			pSocket.SysMessage( buttonId <= 3 ? "That attribute cannot be increased." : "That maximum resource cannot be increased." );
 		DisplayLevelGump( pUser );
 	}
 }

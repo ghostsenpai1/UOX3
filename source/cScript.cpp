@@ -3554,6 +3554,20 @@ bool cScript::CallParticularEvent( const char *eventToCall, const JS::Value *par
 }
 
 //o------------------------------------------------------------------------------------------------o
+//| Purpose - Calls a custom event with a character wrapped in the target script's JS runtime.
+//o------------------------------------------------------------------------------------------------o
+bool cScript::CallParticularEvent( const char *eventToCall, CChar *character, JS::Value *eventRetVal )
+{
+	if( !ValidateObject( character ))
+		return false;
+
+	JS::RootedValue param( targContext );
+	JS::RootedObject charObj( targContext, JSEngine->AcquireObject( IUE_CHAR, character, runTime ));
+	param.set( JS::ObjectOrNullValue( charObj ));
+	return CallParticularEvent( eventToCall, param.address(), 1, eventRetVal );
+}
+
+//o------------------------------------------------------------------------------------------------o
 //|	Function	-	cScript::OnSpellCast()
 //o------------------------------------------------------------------------------------------------o
 //|	Purpose		-	Triggers when character with event attached casts a spell

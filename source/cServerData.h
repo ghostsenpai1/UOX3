@@ -280,6 +280,7 @@ private:
 	bool		levelSystemEnabled;			//	Use level/experience progression instead of player skill advancement
 	UI16		levelCap;						//	Maximum player level when the level system is enabled
 	UI32		levelBaseExperience;			//	Base experience used by the level curve
+	UI32		levelKillExperiencePerLevel;	//	Base kill experience awarded per NPC level
 	UI16		levelStatPointsPerLevel;		//	Unspent stat points awarded for each level gained
 	bool		levelSystemCrafting;			//	Use profession progression for crafting while level mode is enabled
 	UI08		maxPrimaryProfessions;		//	Maximum professions a player may learn
@@ -615,6 +616,8 @@ public:
 	auto		LevelCap() const -> UI16 { return levelCap; }
 	auto		LevelBaseExperience( UI32 value ) -> void { levelBaseExperience = ( value == 0 ? 1 : value ); }
 	auto		LevelBaseExperience() const -> UI32 { return levelBaseExperience; }
+	auto		LevelKillExperiencePerLevel( UI32 value ) -> void { levelKillExperiencePerLevel = value; }
+	auto		LevelKillExperiencePerLevel() const -> UI32 { return levelKillExperiencePerLevel; }
 	auto		LevelStatPointsPerLevel( UI16 value ) -> void { levelStatPointsPerLevel = value; }
 	auto		LevelStatPointsPerLevel() const -> UI16 { return levelStatPointsPerLevel; }
 	auto		LevelSystemCrafting( bool value ) -> void { levelSystemCrafting = value; }
