@@ -134,6 +134,8 @@ static JSFunctionSpec my_functions[] =
 	JS_FN( "GetLevelClassAbilityProperty", SE_GetLevelClassAbilityProperty, 3, JSPROP_ENUMERATE ),
 	JS_FN( "GetLevelProfessionCount",	SE_GetLevelProfessionCount,	0, JSPROP_ENUMERATE ),
 	JS_FN( "GetLevelProfessionProperty", SE_GetLevelProfessionProperty, 2, JSPROP_ENUMERATE ),
+	JS_FN( "GetSpellCount",				SE_GetSpellCount,			0, JSPROP_ENUMERATE ),
+	JS_FN( "GetSpellProperty",			SE_GetSpellProperty,		2, JSPROP_ENUMERATE ),
 	JS_FN( "WorldBrightLevel",			SE_WorldBrightLevel,		0, JSPROP_ENUMERATE ),
 	JS_FN( "WorldDarkLevel",				SE_WorldDarkLevel,			0, JSPROP_ENUMERATE ),
 	JS_FN( "WorldDungeonLevel",			SE_WorldDungeonLevel,		0, JSPROP_ENUMERATE ),

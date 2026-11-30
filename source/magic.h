@@ -106,6 +106,7 @@ private:
 	R64			damageDelay;	// Minimum delay between targeting of a damage spell and the application of damage
 	R64			recoveryDelay;	// Minimum delay between the end of one spellcast and the start of another
 	UI16		action;
+	std::string name;
 	std::string mantra;
 	std::string strToSay;	// string visualized with targ. system
 	bool		enabled;
@@ -125,7 +126,7 @@ private:
 	SI16		baseDmg;
 	std::vector<SpellReagent> reagents;
 public:
-	CSpellInfo() : mana( 0 ), stamina( 0 ), health( 0 ), delay( 0 ), damageDelay( 0 ), recoveryDelay( 1.0f ), action( 0 ), mantra( "" ), strToSay( "" ), enabled( false ),
+	CSpellInfo() : mana( 0 ), stamina( 0 ), health( 0 ), delay( 0 ), damageDelay( 0 ), recoveryDelay( 1.0f ), action( 0 ), name( "" ), mantra( "" ), strToSay( "" ), enabled( false ),
 	circle( 1 ), castingSkill( MAGERY ), requiredLevel( 0 ), flags( 0 ), effect( INVALIDID ), hiskill( 0 ), loskill( 0 ), sclo( 0 ), schi( 0 ), tithing( 0 ), jsScript( 0 ), baseDmg( 0 )
 	{
 	}
@@ -133,6 +134,10 @@ public:
 	UI16 Action( void ) const
 	{
 		return action;
+	}
+	const std::string& Name( void ) const
+	{
+		return name;
 	}
 	R64 Delay( void ) const
 	{
@@ -162,6 +167,10 @@ public:
 	void Action( UI16 newVal )
 	{
 		action = newVal;
+	}
+	void Name( const std::string& newVal )
+	{
+		name = newVal;
 	}
 	void Delay( R64 newVal )
 	{

@@ -36,7 +36,13 @@ SUPPORTCAP=60
 OTHERSTART=0
 OTHERCAP=25
 ABILITY=1001
+ABILITY=1003
 ABILITY=1002
+ABILITY=1004
+ABILITY=1005
+ABILITY=1006
+ABILITY=1007
+ABILITY=1008
 }
 
 [CLASS 2]
@@ -58,7 +64,13 @@ SUPPORTCAP=60
 OTHERSTART=0
 OTHERCAP=25
 ABILITY=2001
+ABILITY=2003
 ABILITY=2002
+ABILITY=2004
+ABILITY=2005
+ABILITY=2006
+ABILITY=2007
+ABILITY=2008
 }
 
 [CLASS 3]
@@ -80,7 +92,13 @@ SUPPORTCAP=60
 OTHERSTART=0
 OTHERCAP=25
 ABILITY=3001
+ABILITY=3003
 ABILITY=3002
+ABILITY=3004
+ABILITY=3005
+ABILITY=3006
+ABILITY=3007
+ABILITY=3008
 }
 
 [CLASS 4]
@@ -103,7 +121,13 @@ SUPPORTCAP=60
 OTHERSTART=0
 OTHERCAP=25
 ABILITY=4001
+ABILITY=4003
 ABILITY=4002
+ABILITY=4004
+ABILITY=4005
+ABILITY=4006
+ABILITY=4007
+ABILITY=4008
 }
 
 [CLASS 5]
@@ -293,6 +317,342 @@ ACTION=RESTOREMANA
 VALUE=25
 ICON=21016
 COOLDOWN=45
+}
+
+//=============================================================================
+// Warrior combat kit
+//=============================================================================
+
+[CLASS ABILITY 1003]
+{
+NAME=Challenge
+DESCRIPTION=Force an uncontrolled hostile creature to turn its attention toward you.
+LEVEL=5
+ACTION=SCRIPT
+VALUE=0
+ICON=21007
+SCRIPT=2515
+FUNCTION=UseCoreClassAbility
+STAMINACOST=8
+COOLDOWN=15
+}
+
+[CLASS ABILITY 1004]
+{
+NAME=Shield Wall
+DESCRIPTION=Gain several 40% chances to completely block incoming attacks for 30 seconds.
+LEVEL=18
+ACTION=SCRIPT
+VALUE=0
+ICON=21014
+SCRIPT=2515
+FUNCTION=UseCoreClassAbility
+STAMINACOST=20
+COOLDOWN=60
+}
+
+[CLASS ABILITY 1005]
+{
+NAME=Battle Hardened
+DESCRIPTION=Passive: below 35% health, gain a 15% chance to turn aside incoming damage.
+LEVEL=25
+ACTION=PASSIVE
+VALUE=0
+ICON=21009
+}
+
+[CLASS ABILITY 1006]
+{
+NAME=Cleaving Strike
+DESCRIPTION=Deliver a powerful physical strike to a hostile target within two tiles.
+LEVEL=32
+ACTION=SCRIPT
+VALUE=0
+ICON=20993
+SCRIPT=2515
+FUNCTION=UseCoreClassAbility
+STAMINACOST=18
+COOLDOWN=12
+}
+
+[CLASS ABILITY 1007]
+{
+NAME=Last Stand
+DESCRIPTION=Below 40% health, recover 35% maximum health and block the next incoming attack.
+LEVEL=42
+ACTION=SCRIPT
+VALUE=0
+ICON=21008
+SCRIPT=2515
+FUNCTION=UseCoreClassAbility
+STAMINACOST=20
+COOLDOWN=120
+}
+
+[CLASS ABILITY 1008]
+{
+NAME=Avatar of War
+DESCRIPTION=Restore health and stamina and increase every attribute for one minute.
+LEVEL=50
+ACTION=SCRIPT
+VALUE=0
+ICON=21011
+SCRIPT=2515
+FUNCTION=UseCoreClassAbility
+COOLDOWN=180
+}
+
+//=============================================================================
+// Mage arcane kit
+//=============================================================================
+
+[CLASS ABILITY 2003]
+{
+NAME=Mana Shield
+DESCRIPTION=For 20 seconds, spend half the incoming damage in mana to negate the entire hit.
+LEVEL=5
+ACTION=SCRIPT
+VALUE=0
+ICON=2276
+SCRIPT=2515
+FUNCTION=UseCoreClassAbility
+MANACOST=15
+COOLDOWN=60
+}
+
+[CLASS ABILITY 2004]
+{
+NAME=Frost Nova
+DESCRIPTION=Damage and briefly paralyze hostile creatures surrounding you.
+LEVEL=18
+ACTION=SCRIPT
+VALUE=0
+ICON=2267
+SCRIPT=2515
+FUNCTION=UseCoreClassAbility
+MANACOST=25
+COOLDOWN=30
+}
+
+[CLASS ABILITY 2005]
+{
+NAME=Arcane Attunement
+DESCRIPTION=Passive: damage taken has a 20% chance to restore a small amount of mana.
+LEVEL=25
+ACTION=PASSIVE
+VALUE=0
+ICON=21018
+}
+
+[CLASS ABILITY 2006]
+{
+NAME=Chain Arc
+DESCRIPTION=Strike one enemy with arcane lightning that leaps to other nearby enemies.
+LEVEL=32
+ACTION=SCRIPT
+VALUE=0
+ICON=2269
+SCRIPT=2515
+FUNCTION=UseCoreClassAbility
+MANACOST=30
+COOLDOWN=18
+}
+
+[CLASS ABILITY 2007]
+{
+NAME=Time Ward
+DESCRIPTION=Distort time for 30 seconds so the next three incoming attacks miss entirely.
+LEVEL=42
+ACTION=SCRIPT
+VALUE=0
+ICON=2295
+SCRIPT=2515
+FUNCTION=UseCoreClassAbility
+MANACOST=40
+COOLDOWN=120
+}
+
+[CLASS ABILITY 2008]
+{
+NAME=Arcane Storm
+DESCRIPTION=Create five waves of magical damage against hostile creatures around you.
+LEVEL=50
+ACTION=SCRIPT
+VALUE=0
+ICON=2294
+SCRIPT=2515
+FUNCTION=UseCoreClassAbility
+MANACOST=65
+COOLDOWN=90
+}
+
+//=============================================================================
+// Rogue shadow kit
+//=============================================================================
+
+[CLASS ABILITY 3003]
+{
+NAME=Smoke Bomb
+DESCRIPTION=Vanish from sight for twelve seconds without making a skill check.
+LEVEL=5
+ACTION=SCRIPT
+VALUE=0
+ICON=21003
+SCRIPT=2515
+FUNCTION=UseCoreClassAbility
+STAMINACOST=10
+COOLDOWN=30
+}
+
+[CLASS ABILITY 3004]
+{
+NAME=Backstab
+DESCRIPTION=While hidden, deliver a devastating attack to a hostile target within two tiles.
+LEVEL=18
+ACTION=SCRIPT
+VALUE=0
+ICON=20997
+SCRIPT=2515
+FUNCTION=UseCoreClassAbility
+STAMINACOST=20
+COOLDOWN=15
+}
+
+[CLASS ABILITY 3005]
+{
+NAME=Evasion
+DESCRIPTION=Passive: gain a 12% chance to evade incoming damage completely.
+LEVEL=25
+ACTION=PASSIVE
+VALUE=0
+ICON=21011
+}
+
+[CLASS ABILITY 3006]
+{
+NAME=Crippling Poison
+DESCRIPTION=Poison a nearby enemy while damaging it and draining its stamina.
+LEVEL=32
+ACTION=SCRIPT
+VALUE=0
+ICON=2260
+SCRIPT=2515
+FUNCTION=UseCoreClassAbility
+STAMINACOST=18
+COOLDOWN=30
+}
+
+[CLASS ABILITY 3007]
+{
+NAME=Fan of Knives
+DESCRIPTION=Strike every hostile creature within four tiles with a burst of thrown blades.
+LEVEL=42
+ACTION=SCRIPT
+VALUE=0
+ICON=21012
+SCRIPT=2515
+FUNCTION=UseCoreClassAbility
+STAMINACOST=30
+COOLDOWN=45
+}
+
+[CLASS ABILITY 3008]
+{
+NAME=Death Mark
+DESCRIPTION=Mark a nearby enemy; after five seconds the mark erupts for heavy poison damage.
+LEVEL=50
+ACTION=SCRIPT
+VALUE=0
+ICON=2290
+SCRIPT=2515
+FUNCTION=UseCoreClassAbility
+STAMINACOST=25
+COOLDOWN=60
+}
+
+//=============================================================================
+// Ranger hunting kit
+//=============================================================================
+
+[CLASS ABILITY 4003]
+{
+NAME=Mark Quarry
+DESCRIPTION=Mark one enemy for 30 seconds, adding 20% damage to your attacks against it.
+LEVEL=5
+ACTION=SCRIPT
+VALUE=0
+ICON=21016
+SCRIPT=2515
+FUNCTION=UseCoreClassAbility
+MANACOST=8
+COOLDOWN=30
+}
+
+[CLASS ABILITY 4004]
+{
+NAME=Mend Companion
+DESCRIPTION=Cure and restore health to one of your living animal companions.
+LEVEL=18
+ACTION=SCRIPT
+VALUE=0
+ICON=2243
+SCRIPT=2515
+FUNCTION=UseCoreClassAbility
+MANACOST=15
+COOLDOWN=20
+}
+
+[CLASS ABILITY 4005]
+{
+NAME=Hunter's Instinct
+DESCRIPTION=Passive: damage taken has a 20% chance to restore five stamina.
+LEVEL=25
+ACTION=PASSIVE
+VALUE=0
+ICON=21012
+}
+
+[CLASS ABILITY 4006]
+{
+NAME=Snare
+DESCRIPTION=Damage and immobilize a hostile target with a well-placed hunting snare.
+LEVEL=32
+ACTION=SCRIPT
+VALUE=0
+ICON=2277
+SCRIPT=2515
+FUNCTION=UseCoreClassAbility
+MANACOST=15
+STAMINACOST=10
+COOLDOWN=30
+}
+
+[CLASS ABILITY 4007]
+{
+NAME=Volley
+DESCRIPTION=Strike a hostile target and nearby enemies with a rain of arrows.
+LEVEL=42
+ACTION=SCRIPT
+VALUE=0
+ICON=20994
+SCRIPT=2515
+FUNCTION=UseCoreClassAbility
+STAMINACOST=25
+COOLDOWN=30
+}
+
+[CLASS ABILITY 4008]
+{
+NAME=Call Alpha
+DESCRIPTION=Call a temporary alpha wolf companion to fight beside you for two minutes.
+LEVEL=50
+ACTION=SCRIPT
+VALUE=0
+ICON=2279
+SCRIPT=2515
+FUNCTION=UseCoreClassAbility
+MANACOST=40
+COOLDOWN=120
 }
 
 //=============================================================================

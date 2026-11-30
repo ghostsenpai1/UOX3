@@ -716,10 +716,12 @@ function GetQuestRewards( quest )
 {
 	// List rewards
 	var rewards = "";
+	var hasRewards = false;
 
 	if( quest.rewards && quest.rewards.length > 0 )
 	{
 		rewards += "<b>Rewards:</b><br>";
+		hasRewards = true;
 		for( var k = 0; k < quest.rewards.length; k++ )
 		{
 			var reward = quest.rewards[k];
@@ -727,7 +729,68 @@ function GetQuestRewards( quest )
 			rewards += "- " + reward.amount + " " + rewardName + "<br>";
 		}
 	}
-	else
+
+	if( GetServerSetting( "LevelSystemEnabled" ))
+	{
+		var completionXPDescription = "";
+		if( typeof quest.levelXP != "undefined" )
+		{
+			if( parseInt( quest.levelXP, 10 ) > 0 )
+			{
+				completionXPDescription = parseInt( quest.levelXP, 10 ) + " level experience";
+			}
+		}
+		else if( typeof quest.levelXPPercent != "undefined" )
+		{
+			if( parseFloat( quest.levelXPPercent ) > 0 )
+			{
+				completionXPDescription = parseFloat( quest.levelXPPercent ) + "% of the next level";
+			}
+		}
+		else
+		{
+			completionXPDescription = "Level-scaled experience";
+		}
+
+		var objectiveXPEnabled = true;
+		if( typeof quest.objectiveXP != "undefined" )
+		{
+			objectiveXPEnabled = ( parseInt( quest.objectiveXP, 10 ) > 0 );
+		}
+		else if( typeof quest.objectiveXPPercent != "undefined" )
+		{
+			objectiveXPEnabled = ( parseFloat( quest.objectiveXPPercent ) > 0 );
+		}
+		var hasQuestObjectives =
+			( quest.targetItems && quest.targetItems.length > 0 ) ||
+			( quest.targetItemGroups && quest.targetItemGroups.length > 0 ) ||
+			( quest.targetKills && quest.targetKills.length > 0 ) ||
+			( quest.targetKillGroups && quest.targetKillGroups.length > 0 ) ||
+			( quest.targetTames && quest.targetTames.length > 0 ) ||
+			quest.type == "skillgain" || quest.type == "delivery" || quest.type == "escort" ||
+			( quest.race && quest.race.enabled );
+		objectiveXPEnabled = objectiveXPEnabled && hasQuestObjectives;
+
+		if( completionXPDescription != "" || objectiveXPEnabled )
+		{
+			if( !hasRewards )
+			{
+				rewards += "<b>Rewards:</b><br>";
+				hasRewards = true;
+			}
+			if( completionXPDescription != "" )
+			{
+				rewards += "- " + completionXPDescription + "<br>";
+			}
+		}
+
+		if( objectiveXPEnabled )
+		{
+			rewards += "- Objective milestone experience<br>";
+		}
+	}
+
+	if( !hasRewards )
 	{
 		rewards = "No rewards specified.";
 	}
@@ -1229,6 +1292,8 @@ function ProcessDeliveryQuest( player, questNpc, deliveryQuestID )
 		if( questProgressArray[progressIndex].questID == deliveryQuestID && questProgressArray[progressIndex].serial == player.serial )
 		{
 			questProgressArray[progressIndex].completed = true;
+			TriggerEvent( 5800, "AwardNewQuestObjectiveExperience", player, quest,
+				questProgressArray[progressIndex] );
 			break;
 		}
 	}

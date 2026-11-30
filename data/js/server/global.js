@@ -6,6 +6,8 @@ const questSystemEnabled = GetServerSetting( "QuestSystemEnabled" );
 const loginQuestEnabled = GetServerSetting( "LoginQuestEnabled" );
 const levelSystemEnabled = GetServerSetting( "LevelSystemEnabled" );
 const levelSystemScriptId = 2509;
+const coreClassAbilityScriptId = 2515;
+const levelNonCombatXPScriptId = 2516;
 
 /** @type { ( sockPlayer: Socket, pPlayer: Character ) => boolean } */
 function onLogin( socket, pChar )
@@ -168,6 +170,14 @@ function ConfigurePlayerLevelSystem( pChar )
 		{
 			pChar.AddScriptTrigger( levelSystemScriptId );
 		}
+		if( !pChar.HasScriptTrigger( coreClassAbilityScriptId ))
+		{
+			pChar.AddScriptTrigger( coreClassAbilityScriptId );
+		}
+		if( !pChar.HasScriptTrigger( levelNonCombatXPScriptId ))
+		{
+			pChar.AddScriptTrigger( levelNonCombatXPScriptId );
+		}
 		pChar.noSkillTitles = true;
 	}
 	else
@@ -175,6 +185,14 @@ function ConfigurePlayerLevelSystem( pChar )
 		if( pChar.HasScriptTrigger( levelSystemScriptId ))
 		{
 			pChar.RemoveScriptTrigger( levelSystemScriptId );
+		}
+		if( pChar.HasScriptTrigger( coreClassAbilityScriptId ))
+		{
+			pChar.RemoveScriptTrigger( coreClassAbilityScriptId );
+		}
+		if( pChar.HasScriptTrigger( levelNonCombatXPScriptId ))
+		{
+			pChar.RemoveScriptTrigger( levelNonCombatXPScriptId );
 		}
 		pChar.noSkillTitles = false;
 	}

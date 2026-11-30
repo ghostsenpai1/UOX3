@@ -6,6 +6,7 @@ const abilityBarScriptId = 2510;
 const classesPerPage = 4;
 const abilitiesPerPage = 4;
 const professionsPerPage = 4;
+const spellsPerPage = 6;
 
 /** Load display and progression data from dfndata/race/classes.dfn. */
 function GetClassProfile( classId )
@@ -62,6 +63,82 @@ function GetProfessionProfile( professionId )
 		experiencePerPoint: Number( GetLevelProfessionProperty( professionId, "EXPERIENCEPERPOINT" ) || 100 ),
 		maxExperience: Number( GetLevelProfessionProperty( professionId, "MAXEXPERIENCE" ) || 0 )
 	};
+}
+
+/** Load progression metadata for one spell cached from spells.dfn. */
+function GetSpellProfile( spellId )
+{
+	return {
+		id: spellId,
+		name: String( GetSpellProperty( spellId, "NAME" ) || ( "Spell " + spellId )),
+		skill: String( GetSpellProperty( spellId, "SKILL" ) || "MAGERY" ).toUpperCase(),
+		level: Number( GetSpellProperty( spellId, "LEVEL" ) || 0 ),
+		circle: Number( GetSpellProperty( spellId, "CIRCLE" ) || 0 ),
+		mana: Number( GetSpellProperty( spellId, "MANA" ) || 0 ),
+		lowSkill: Number( GetSpellProperty( spellId, "LOSKILL" ) || 0 ),
+		highSkill: Number( GetSpellProperty( spellId, "HISKILL" ) || 0 ),
+		enabled: Boolean( GetSpellProperty( spellId, "ENABLED" ))
+	};
+}
+
+function GetClassSkillNames( classId )
+{
+	const profile = GetClassProfile( classId );
+	const combined = profile.primary + "," + profile.core + "," + profile.support;
+	const skills = combined.split( "," );
+	for( let skillIndex = 0; skillIndex < skills.length; ++skillIndex )
+		skills[skillIndex] = skills[skillIndex].trim().toUpperCase();
+	return skills;
+}
+
+/** Return all level-gated spells whose casting skill belongs to this class. */
+function GetClassSpellCatalog( classId )
+{
+	const allowedSkills = GetClassSkillNames( classId );
+	const spells = [];
+	const spellCount = GetSpellCount();
+	for( let spellId = 1; spellId <= spellCount; ++spellId )
+	{
+		const requiredLevel = Number( GetSpellProperty( spellId, "LEVEL" ) || 0 );
+		if( requiredLevel <= 0 )
+			continue;
+		const castingSkill = String( GetSpellProperty( spellId, "SKILL" ) || "" ).toUpperCase();
+		if( allowedSkills.indexOf( castingSkill ) < 0 )
+			continue;
+		const spell = GetSpellProfile( spellId );
+		if( spell.enabled && spell.name.length > 0 )
+			spells.push( spell );
+	}
+	spells.sort( function( left, right )
+	{
+		if( left.skill != right.skill ) return left.id - right.id;
+		if( left.level != right.level ) return left.level - right.level;
+		return left.id - right.id;
+	});
+	return spells;
+}
+
+function GetSpellSchools( catalog )
+{
+	const schools = [];
+	for( let spellIndex = 0; spellIndex < catalog.length; ++spellIndex )
+	{
+		if( schools.indexOf( catalog[spellIndex].skill ) < 0 )
+			schools.push( catalog[spellIndex].skill );
+	}
+	return schools;
+}
+
+function FormatSpellSchoolName( school )
+{
+	if( school == "SPELLWEAVING" ) return "Spellweaving";
+	if( school == "NINJITSU" ) return "Ninjitsu";
+	if( school == "BUSHIDO" ) return "Bushido";
+	if( school == "CHIVALRY" ) return "Chivalry";
+	if( school == "NECROMANCY" ) return "Necromancy";
+	if( school == "MYSTICISM" ) return "Mysticism";
+	if( school == "MAGERY" ) return "Magery";
+	return school.charAt( 0 ) + school.slice( 1 ).toLowerCase();
 }
 
 /** Replace the OSI skill window with the level progression window. */
@@ -169,6 +246,7 @@ function DisplayLevelGump( pUser )
 	const levelProgress = Math.max( 0, totalExperience - levelStartExperience );
 	const progressPercent = level >= levelCap ? 100 : Math.min( 100, Math.floor(( levelProgress / levelCost ) * 100 ));
 	const profile = GetClassProfile( pUser.levelClass );
+	const hasSpellProgression = GetClassSpellCatalog( pUser.levelClass ).length > 0;
 	const resourceGrowth = "+" + profile.healthPerLevel + " health, +" + profile.manaPerLevel + " mana, +" + profile.staminaPerLevel + " stamina per level";
 	const descriptionHeight = EstimateWrappedHeight( profile.description, 68, 18, 30 );
 	const skillRows = [
@@ -195,7 +273,7 @@ function DisplayLevelGump( pUser )
 	const resourcesTop = attributesTop + attributesHeight + 8;
 	const resourcesHeight = 105;
 	const actionsTop = resourcesTop + resourcesHeight + 8;
-	const actionsHeight = 44;
+	const actionsHeight = hasSpellProgression ? 76 : 44;
 	const footerTop = actionsTop + actionsHeight + 12;
 	const gumpHeight = footerTop + 46;
 	const hasPoints = pUser.unspentStatPoints > 0;
@@ -249,6 +327,11 @@ function DisplayLevelGump( pUser )
 	{
 		levelGump.AddButton( 390, actionsTop + 10, 4005, 4007, 1, 0, 51 );
 		levelGump.AddText( 422, actionsTop + 10, 0, "Professions" );
+	}
+	if( hasSpellProgression )
+	{
+		levelGump.AddButton( 40, actionsTop + 42, 4005, 4007, 1, 0, 53 );
+		levelGump.AddText( 72, actionsTop + 42, 0, "Spell Progression" );
 	}
 	levelGump.AddHTMLGump( 25, footerTop, 510, 24, false, false, "<CENTER><BASEFONT COLOR=#C0C0C0>Non-profession Other skills cap at " + profile.otherCap + "% for this class.</BASEFONT></CENTER>" );
 	levelGump.Send( pSocket );
@@ -448,6 +531,98 @@ function DisplayProfessionGump( pUser, page )
 	professionGump.Free();
 }
 
+/** Display known, available and upcoming spells for one class spell school. */
+function DisplaySpellProgressionGump( pUser, schoolIndex, page )
+{
+	if( !ValidateObject( pUser ) || pUser.socket == null || pUser.levelClass == 0 )
+		return;
+	const pSocket = pUser.socket;
+	const profile = GetClassProfile( pUser.levelClass );
+	const catalog = GetClassSpellCatalog( pUser.levelClass );
+	const schools = GetSpellSchools( catalog );
+	if( schools.length == 0 )
+	{
+		pSocket.SysMessage( "Your class has no level-gated spell schools." );
+		DisplayLevelGump( pUser );
+		return;
+	}
+
+	schoolIndex = Math.max( 0, Math.min( schoolIndex, schools.length - 1 ));
+	const school = schools[schoolIndex];
+	const schoolSpells = [];
+	for( let spellIndex = 0; spellIndex < catalog.length; ++spellIndex )
+	{
+		if( catalog[spellIndex].skill == school )
+			schoolSpells.push( catalog[spellIndex] );
+	}
+	const pageCount = Math.max( 1, Math.ceil( schoolSpells.length / spellsPerPage ));
+	page = Math.max( 0, Math.min( page, pageCount - 1 ));
+	pUser.SetTempTag( "levelSpellSchool", schoolIndex );
+	pUser.SetTempTag( "levelSpellPage", page );
+	pSocket.CloseGump( levelGumpScriptId + 0xffff, 0 );
+
+	const spellGump = new Gump();
+	spellGump.AddPage( 0 );
+	spellGump.AddBackground( 0, 0, 560, 500, 5054 );
+	spellGump.AddCheckerTrans( 12, 12, 536, 476 );
+	spellGump.AddButton( 522, 12, 4017, 4018, 1, 0, 0 );
+	spellGump.AddHTMLGump( 20, 16, 510, 30, false, false,
+		"<CENTER><BASEFONT COLOR=#E8C96B>" + profile.name + " Spells - " + FormatSpellSchoolName( school ) + "</BASEFONT></CENTER>" );
+	spellGump.AddHTMLGump( 30, 45, 500, 24, false, false,
+		"<CENTER><BASEFONT COLOR=#C0C0C0>Known means the spell is present in a carried spellbook.</BASEFONT></CENTER>" );
+
+	const firstSpell = page * spellsPerPage;
+	const lastSpell = Math.min( schoolSpells.length, firstSpell + spellsPerPage );
+	let y = 72;
+	for( let spellIndex = firstSpell; spellIndex < lastSpell; ++spellIndex )
+	{
+		const spell = schoolSpells[spellIndex];
+		const unlocked = pUser.level >= spell.level;
+		const known = pUser.HasSpell( spell.id );
+		let status = "Unlocks at level " + spell.level;
+		let statusHue = 33;
+		if( unlocked && known )
+		{
+			status = "Known";
+			statusHue = 68;
+		}
+		else if( unlocked )
+		{
+			status = "Unlocked - missing scroll";
+			statusHue = 88;
+		}
+
+		spellGump.AddBackground( 25, y, 510, 56, 3000 );
+		spellGump.AddText( 40, y + 6, unlocked ? 68 : 33, spell.name );
+		spellGump.AddText( 335, y + 6, statusHue, status );
+		const skillRange = ( spell.lowSkill / 10 ).toFixed( 1 ) + "-" + ( spell.highSkill / 10 ).toFixed( 1 );
+		spellGump.AddText( 40, y + 31, 0, "Level " + spell.level + "  |  " + spell.mana + " mana  |  " + FormatSpellSchoolName( school ) + " " + skillRange );
+		y += 61;
+	}
+
+	spellGump.AddButton( 230, 459, 4014, 4016, 1, 0, 60 );
+	spellGump.AddText( 262, 460, 1152, "Back" );
+	if( page > 0 )
+	{
+		spellGump.AddButton( 25, 459, 4014, 4016, 1, 0, 9301 );
+		spellGump.AddText( 57, 460, 1152, "Previous" );
+	}
+	if( page + 1 < pageCount )
+	{
+		spellGump.AddButton( 455, 459, 4005, 4007, 1, 0, 9302 );
+		spellGump.AddText( 487, 460, 1152, "Next" );
+	}
+	if( schools.length > 1 )
+	{
+		spellGump.AddButton( 125, 459, 4014, 4016, 1, 0, 9303 );
+		spellGump.AddText( 157, 460, 1152, "School" );
+		spellGump.AddButton( 350, 459, 4005, 4007, 1, 0, 9304 );
+		spellGump.AddText( 382, 460, 1152, "School" );
+	}
+	spellGump.Send( pSocket );
+	spellGump.Free();
+}
+
 /** Validate and dispatch one unlocked class ability. */
 function ActivateClassAbility( pUser, abilityIndex )
 {
@@ -632,6 +807,11 @@ function onGumpPress( pSocket, buttonId, gumpData )
 		DisplayLevelGump( pUser );
 		return;
 	}
+	if( buttonId == 53 )
+	{
+		DisplaySpellProgressionGump( pUser, 0, 0 );
+		return;
+	}
 	if( buttonId == 60 )
 	{
 		DisplayLevelGump( pUser );
@@ -652,6 +832,23 @@ function onGumpPress( pSocket, buttonId, gumpData )
 	{
 		const currentPage = Number( pUser.GetTempTag( "levelProfessionPage" ) || 0 );
 		DisplayProfessionGump( pUser, currentPage + ( buttonId == 9201 ? -1 : 1 ));
+		return;
+	}
+	if( buttonId == 9301 || buttonId == 9302 )
+	{
+		const schoolIndex = Number( pUser.GetTempTag( "levelSpellSchool" ) || 0 );
+		const currentPage = Number( pUser.GetTempTag( "levelSpellPage" ) || 0 );
+		DisplaySpellProgressionGump( pUser, schoolIndex, currentPage + ( buttonId == 9301 ? -1 : 1 ));
+		return;
+	}
+	if( buttonId == 9303 || buttonId == 9304 )
+	{
+		const catalog = GetClassSpellCatalog( pUser.levelClass );
+		const schools = GetSpellSchools( catalog );
+		let schoolIndex = Number( pUser.GetTempTag( "levelSpellSchool" ) || 0 );
+		if( schools.length > 0 )
+			schoolIndex = ( schoolIndex + ( buttonId == 9303 ? schools.length - 1 : 1 )) % schools.length;
+		DisplaySpellProgressionGump( pUser, schoolIndex, 0 );
 		return;
 	}
 	if( buttonId >= 20001 && buttonId <= 20255 )

@@ -1,7 +1,7 @@
 /// <reference path="../../../definitions.d.ts" />
 // @ts-check
 
-var questVersion = 1;
+var questVersion = 2;
 var playerSettingsVersion = 1;
 
 /** @type { ( player: Character, questID: number, questGiver?: Character | null ) => void } */
@@ -205,6 +205,7 @@ function StartQuest( player, questID, questGiver )
 		lastAccepted: Date.now(),
 		tamedCreatures: tamedCreatures,
 		tamedCreatureSerials: tamedCreatureSerials,
+		awardedLevelXPObjectives: {},
 		completed: false,
 		questTurnIn: false,
 		nextQuestID: quest.nextQuestID || null
@@ -730,6 +731,131 @@ function AreAllQuestObjectivesComplete( quest, questEntry )
 	return true;
 }
 
+/** Award each newly completed objective exactly once and persist that state with the quest. */
+/** @type { ( player: Character, quest: any, questEntry: any ) => number } */
+function AwardNewQuestObjectiveExperience( player, quest, questEntry )
+{
+	if( !GetServerSetting( "LevelSystemEnabled" ) || !ValidateObject( player ) || !quest || !questEntry ||
+		player.levelClass <= 0 || player.level >= GetServerSetting( "LevelCap" ))
+	{
+		return 0;
+	}
+
+	if( !questEntry.awardedLevelXPObjectives )
+	{
+		questEntry.awardedLevelXPObjectives = {};
+	}
+
+	var amountAwarded = 0;
+	var awardedObjectives = questEntry.awardedLevelXPObjectives;
+
+	function AwardObjective( objectiveKey, objectiveComplete, escortWaypoint )
+	{
+		if( !objectiveComplete || awardedObjectives[objectiveKey] )
+		{
+			return;
+		}
+
+		// Store first so duplicate progress events cannot award the same milestone twice.
+		awardedObjectives[objectiveKey] = true;
+		var rewardAmount = 0;
+		if( escortWaypoint )
+		{
+			rewardAmount = TriggerEvent( 2516, "AwardEscortWaypointExperience", player,
+				quest.escortWaypointXP, quest.escortWaypointXPPercent ) || 0;
+		}
+		else
+		{
+			rewardAmount = TriggerEvent( 2516, "AwardQuestObjectiveExperience", player,
+				quest.objectiveXP, quest.objectiveXPPercent ) || 0;
+		}
+		amountAwarded += parseInt( rewardAmount, 10 ) || 0;
+	}
+
+	if( quest.targetItems )
+	{
+		for( var itemIndex = 0; itemIndex < quest.targetItems.length; itemIndex++ )
+		{
+			var itemTarget = quest.targetItems[itemIndex];
+			var itemProgress = itemTarget && questEntry.collectedItems ?
+				( questEntry.collectedItems[String( itemTarget.sectionID )] || 0 ) : 0;
+			AwardObjective( "item:" + itemIndex, itemTarget && itemProgress >= itemTarget.amount, false );
+		}
+	}
+
+	if( quest.targetItemGroups )
+	{
+		for( var itemGroupIndex = 0; itemGroupIndex < quest.targetItemGroups.length; itemGroupIndex++ )
+		{
+			var itemGroup = quest.targetItemGroups[itemGroupIndex];
+			var itemGroupProgress = itemGroup && questEntry.collectedItemGroups ?
+				( questEntry.collectedItemGroups[String( itemGroup.groupID )] || 0 ) : 0;
+			AwardObjective( "itemgroup:" + itemGroupIndex,
+				itemGroup && itemGroupProgress >= itemGroup.amount, false );
+		}
+	}
+
+	if( quest.targetKills )
+	{
+		for( var killIndex = 0; killIndex < quest.targetKills.length; killIndex++ )
+		{
+			var killTarget = quest.targetKills[killIndex];
+			var killProgress = killTarget && questEntry.harvestKills ?
+				( questEntry.harvestKills[String( killTarget.npcID )] || 0 ) : 0;
+			AwardObjective( "kill:" + killIndex, killTarget && killProgress >= killTarget.amount, false );
+		}
+	}
+
+	if( quest.targetKillGroups )
+	{
+		for( var killGroupIndex = 0; killGroupIndex < quest.targetKillGroups.length; killGroupIndex++ )
+		{
+			var killGroup = quest.targetKillGroups[killGroupIndex];
+			var killGroupProgress = killGroup && questEntry.harvestKillGroups ?
+				( questEntry.harvestKillGroups[String( killGroup.groupID )] || 0 ) : 0;
+			AwardObjective( "killgroup:" + killGroupIndex,
+				killGroup && killGroupProgress >= killGroup.amount, false );
+		}
+	}
+
+	if( quest.targetTames )
+	{
+		for( var tameIndex = 0; tameIndex < quest.targetTames.length; tameIndex++ )
+		{
+			var tameTarget = quest.targetTames[tameIndex];
+			var tameProgress = tameTarget && questEntry.tamedCreatures ?
+				( questEntry.tamedCreatures[String( tameTarget.npcID )] || 0 ) : 0;
+			AwardObjective( "tame:" + tameIndex, tameTarget && tameProgress >= tameTarget.amount, false );
+		}
+	}
+
+	if( quest.type == "skillgain" )
+	{
+		AwardObjective( "skillgain", questEntry.skillProgress >= quest.maxSkillPoints, false );
+	}
+
+	if( quest.type == "delivery" )
+	{
+		AwardObjective( "delivery", questEntry.completed === true, false );
+	}
+
+	if( quest.type == "escort" )
+	{
+		var escortStage = parseInt( questEntry.escortStage, 10 ) || 0;
+		for( var escortIndex = 0; escortIndex < escortStage; escortIndex++ )
+		{
+			AwardObjective( "escort:" + escortIndex, true, true );
+		}
+	}
+
+	if( quest.race && quest.race.enabled )
+	{
+		AwardObjective( "race", questEntry.raceCompleted === true && questEntry.raceWinner == "player", false );
+	}
+
+	return amountAwarded;
+}
+
 /** @type { ( player: Character, questID: number, identifier: number | string, progressValue: number, type: string ) => any[] } */
 function UpdateQuestProgress( player, questID, identifier, progressValue, type )
 {
@@ -987,6 +1113,8 @@ function UpdateQuestProgress( player, questID, identifier, progressValue, type )
 			}
 		}
 
+		AwardNewQuestObjectiveExperience( player, quest, questEntry );
+
 		var allObjectivesCompleted = AreAllQuestObjectivesComplete( quest, questEntry );
 
 		if( quest.type == "skillgain" )
@@ -1130,6 +1258,9 @@ function CompleteQuest( player, questID )
 		{
 			QuestRewards( player, quest, socket );
 		}
+
+		TriggerEvent( 2516, "AwardQuestCompletionExperience", player, quest.type,
+			quest.levelXP, quest.levelXPPercent );
 
 		// Archive the completed quest
 		ArchiveCompletedQuest( player, questEntry );
@@ -1637,6 +1768,8 @@ function EscortReachedRegion( player, questID, regionID )
 		{
 			socket.SysMessage( "Escort progress updated: region " + enteredRegionID );
 		}
+
+		AwardNewQuestObjectiveExperience( player, quest, questEntry );
 
 		var escortNPC = null;
 		var escortNPCSerial = parseInt( questEntry.escortNPCSerial, 10 );
@@ -2657,6 +2790,8 @@ function RacePlayerReachedFinish( player, questID )
 		{
 			socket.SysMessage( "You won the race." );
 		}
+
+		AwardNewQuestObjectiveExperience( player, quest, questEntry );
 
 		var raceNPCSerial = parseInt( questEntry.raceNPCSerial, 10 );
 		if( !isNaN( raceNPCSerial ) && raceNPCSerial > 0 )
@@ -4410,6 +4545,7 @@ function ArchiveCompletedQuest( player, completedQuest )
 		harvestKillGroups: completedQuest.harvestKillGroups || {},
 		tamedCreatures: completedQuest.tamedCreatures || {},
 		tamedCreatureSerials: completedQuest.tamedCreatureSerials || {},
+		awardedLevelXPObjectives: completedQuest.awardedLevelXPObjectives || {},
 		escortNPCSerial: completedQuest.escortNPCSerial || 0,
 		escortUsesQuestGiver: completedQuest.escortUsesQuestGiver ? true : false,
 		escortStage: completedQuest.escortStage || 0,
@@ -4738,6 +4874,7 @@ function WriteQuestProgress( player, questProgressArray )
 			collectedItemGroups: progressEntry.collectedItemGroups || {},
 			tamedCreatures: progressEntry.tamedCreatures || {},
 			tamedCreatureSerials: progressEntry.tamedCreatureSerials || {},
+			awardedLevelXPObjectives: progressEntry.awardedLevelXPObjectives || {},
 
 			escortNPCSerial: progressEntry.escortNPCSerial || 0,
 			escortUsesQuestGiver: progressEntry.escortUsesQuestGiver ? true : false,
@@ -4884,6 +5021,7 @@ function ReadQuestProgress( player )
 				collectedItemGroups: savedEntry.collectedItemGroups || {},
 				tamedCreatures: savedEntry.tamedCreatures || {},
 				tamedCreatureSerials: savedEntry.tamedCreatureSerials || {},
+				awardedLevelXPObjectives: savedEntry.awardedLevelXPObjectives || {},
 
 				escortNPCSerial: parseInt( savedEntry.escortNPCSerial, 10 ) || 0,
 				escortUsesQuestGiver: savedEntry.escortUsesQuestGiver ? true : false,

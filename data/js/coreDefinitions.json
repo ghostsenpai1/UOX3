@@ -793,6 +793,21 @@
       "returns": "string | number | boolean | null"
     },
     {
+      "name": "GetSpellCount",
+      "cppName": "SE_GetSpellCount",
+      "params": { "num": 0, "list": [] },
+      "returns": "number"
+    },
+    {
+      "name": "GetSpellProperty",
+      "cppName": "SE_GetSpellProperty",
+      "params": { "num": 2, "list": [
+        { "name": "spellId", "type": "number", "required": true },
+        { "name": "propertyName", "type": "string", "required": true }
+      ] },
+      "returns": "string | number | boolean | null"
+    },
+    {
       "name": "WorldBrightLevel",
       "cppName": "SE_WorldBrightLevel",
       "params": {

@@ -5381,6 +5381,10 @@ void CMagic::LoadScript( void )
 								}
 								break;
 							case 'N':
+								if( UTag == "NAME" )
+								{
+									spells[i].Name( data );
+								}
 								break;
 							case 'P':
 								break;

@@ -7049,6 +7049,11 @@ auto CChar::AddProfessionExperience( UI08 skillId, UI16 minSkill, UI16 maxSkill 
 		else
 			mPlayer->socket->SysMessage( "Your " + definition->Name() + " proficiency increases to " + displayedValue + "." );
 	}
+
+	// Successful profession progress also advances the character level. Because
+	// actualAward becomes zero for recipes outside their useful difficulty range
+	// or for a mastered profession, trivial crafting/gathering cannot be farmed.
+	AddExperience( std::max<UI64>( 1, actualAward / 10 ));
 	return actualAward;
 }
 

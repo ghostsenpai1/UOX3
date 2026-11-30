@@ -1060,6 +1060,16 @@ void MsgBoardQuestEscortArrive( CSocket *mSock, CChar *mNPC )
 	std::string mNPCTitle = GetNpcDictTitle( mNPC, mSock );
 	mSock->SysMessage( 740, questReward, mNPC->GetName().c_str(), mNPCTitle.c_str() ); // You have just received %d gold coins from %s %s.
 
+	// In level mode, completing a legacy message-board escort grants 25% of the
+	// experience needed for the player's current level. AddExperience performs
+	// the remaining class, cap, and level-system checks.
+	if( cwmWorldState->ServerData()->LevelSystemEnabled() )
+	{
+		const UI64 experienceStep = static_cast<UI64>( cwmWorldState->ServerData()->LevelBaseExperience() ) *
+			std::max<UI16>( 1, mChar->GetLevel() );
+		mChar->AddExperience( std::max<UI64>( 1, experienceStep / 4 ));
+	}
+
 	// Take the NPC out of quest mode
 	mNPC->SetNpcWander( WT_FREE );         // Wander freely
 	mNPC->SetFTarg( nullptr );			 // Reset follow target

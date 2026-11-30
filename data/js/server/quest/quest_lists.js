@@ -284,6 +284,7 @@ function ValidateQuestObject( quest, fileName )
 	WarnUnknownTopLevelKeys( quest, fileName );
 	ValidateRequiredQuestFields( quest, fileName );
 	ValidateQuestFlags( quest, fileName );
+	ValidateLevelExperienceFields( quest, fileName );
 	ValidateQuestObjectives( quest, fileName );
 	ValidateKillTargets( quest, fileName );
 	ValidateQuestRewards( quest, fileName );
@@ -348,6 +349,12 @@ function WarnUnknownTopLevelKeys( quest, fileName )
 		"guidedWalk": true,
 		"race": true,
 		"targetTames": true,
+		"levelXP": true,
+		"levelXPPercent": true,
+		"objectiveXP": true,
+		"objectiveXPPercent": true,
+		"escortWaypointXP": true,
+		"escortWaypointXPPercent": true,
 		"sourceFile": true
 	};
 
@@ -405,6 +412,31 @@ function ValidateQuestFlags( quest, fileName )
 	if( typeof quest.questTurnIn != "undefined" && !IsSimpleValue( quest.questTurnIn ) )
 	{
 		Console.Warning( "Quest system: Invalid questTurnIn value in file " + fileName );
+	}
+}
+
+/** @type { ( quest: object, fileName: string ) => void } */
+function ValidateLevelExperienceFields( quest, fileName )
+{
+	var experienceFields = [
+		"levelXP", "levelXPPercent", "objectiveXP", "objectiveXPPercent",
+		"escortWaypointXP", "escortWaypointXPPercent"
+	];
+
+	for( var fieldIndex = 0; fieldIndex < experienceFields.length; fieldIndex++ )
+	{
+		var fieldName = experienceFields[fieldIndex];
+		if( typeof quest[fieldName] == "undefined" )
+		{
+			continue;
+		}
+
+		var fieldValue = parseFloat( quest[fieldName] );
+		if( isNaN( fieldValue ) || fieldValue < 0 )
+		{
+			Console.Warning( "Quest system: " + fieldName +
+				" must be a non-negative number in file " + fileName );
+		}
 	}
 }
 

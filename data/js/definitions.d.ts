@@ -1625,6 +1625,8 @@ declare global {
   function GetLevelClassProperty( classId: number, propertyName: string ): string | number | boolean | null;
   function GetLevelProfessionCount(): number;
   function GetLevelProfessionProperty( professionId: number, propertyName: string ): string | number | boolean | null;
+  function GetSpellCount(): number;
+  function GetSpellProperty( spellId: number, propertyName: string ): string | number | boolean | null;
   function GetMapElevation( x: number, y: number, world: number ): number;
   function GetMinute(): number;
   function GetMoongateFacetStatus( moongateFacet: number ): number;

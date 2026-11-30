@@ -2775,6 +2775,64 @@ bool SE_GetLevelProfessionProperty( JSContext *cx, unsigned int argc, JS::Value 
 }
 
 //o------------------------------------------------------------------------------------------------o
+//| Function	- SE_GetSpellCount()
+//o------------------------------------------------------------------------------------------------o
+//| Purpose	- Returns the highest cached spell id available to scripts
+//o------------------------------------------------------------------------------------------------o
+bool SE_GetSpellCount( JSContext *cx, unsigned int argc, JS::Value *vp )
+{
+	if( argc != 0 )
+	{
+		ScriptError( cx, "GetSpellCount: Invalid number of arguments (takes 0)" );
+		return false;
+	}
+	auto args = JS::CallArgsFromVp( argc, vp );
+	args.rval().setInt32( Magic == nullptr || Magic->spells.empty() ? 0 : static_cast<SI32>( Magic->spells.size() - 1 ));
+	return true;
+}
+
+//o------------------------------------------------------------------------------------------------o
+//| Function	- SE_GetSpellProperty()
+//o------------------------------------------------------------------------------------------------o
+//| Purpose	- Returns progression and display metadata for one cached spell
+//o------------------------------------------------------------------------------------------------o
+bool SE_GetSpellProperty( JSContext *cx, unsigned int argc, JS::Value *vp )
+{
+	auto args = JS::CallArgsFromVp( argc, vp );
+	args.rval().setNull();
+	if( argc != 2 || !args.get( 0 ).isInt32() || !args.get( 1 ).isString() )
+	{
+		ScriptError( cx, "GetSpellProperty: expected spell id and property name" );
+		return false;
+	}
+
+	const SI32 spellId = args.get( 0 ).toInt32();
+	if( Magic == nullptr || spellId <= 0 || static_cast<size_t>( spellId ) >= Magic->spells.size() )
+		return true;
+	const CSpellInfo &spell = Magic->spells[spellId];
+	const std::string propertyName = oldstrutil::upper( JS_GetStringBytes( cx, args.get( 1 )));
+
+	if( propertyName == "ID" ) args.rval().setInt32( spellId );
+	else if( propertyName == "NAME" ) args.rval().setString( JS_NewStringCopyZ( cx, spell.Name().c_str() ));
+	else if( propertyName == "SKILL" )
+	{
+		const UI08 skillId = spell.CastingSkill();
+		const std::string skillName = ( skillId < ALLSKILLS ? cwmWorldState->skill[skillId].name : "" );
+		args.rval().setString( JS_NewStringCopyZ( cx, skillName.c_str() ));
+	}
+	else if( propertyName == "SKILLID" ) args.rval().setInt32( spell.CastingSkill() );
+	else if( propertyName == "LEVEL" ) args.rval().setInt32( spell.RequiredLevel() );
+	else if( propertyName == "CIRCLE" ) args.rval().setInt32( spell.Circle() );
+	else if( propertyName == "MANA" ) args.rval().setInt32( spell.Mana() );
+	else if( propertyName == "STAMINA" ) args.rval().setInt32( spell.Stamina() );
+	else if( propertyName == "HEALTH" ) args.rval().setInt32( spell.Health() );
+	else if( propertyName == "LOSKILL" ) args.rval().setInt32( spell.LowSkill() );
+	else if( propertyName == "HISKILL" ) args.rval().setInt32( spell.HighSkill() );
+	else if( propertyName == "ENABLED" ) args.rval().setBoolean( spell.Enabled() );
+	return true;
+}
+
+//o------------------------------------------------------------------------------------------------o
 //|	Function	-	SE_AreaCharacterFunction()
 //|	Date		-	January 27, 2003
 //o------------------------------------------------------------------------------------------------o

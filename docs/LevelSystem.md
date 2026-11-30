@@ -214,6 +214,23 @@ A scripted ability that opens a target cursor may return the exact string
 continue only when that call returns `true`. This delays resource costs and the
 cooldown until targeting succeeds, so cancelling a cursor costs nothing.
 
+### Warrior, Mage, Rogue, and Ranger kits
+
+The four original classes each have eight abilities, ordered by unlock level.
+Warrior gains Challenge, Shield Wall, Battle Hardened, Cleaving Strike, Last
+Stand, and Avatar of War in addition to Second Wind and Rally. Mage adds Mana
+Shield, Frost Nova, Arcane Attunement, Chain Arc, Time Ward, and Arcane Storm.
+Rogue adds Smoke Bomb, Backstab, Evasion, Crippling Poison, Fan of Knives, and
+Death Mark. Ranger adds Mark Quarry, Mend Companion, Hunter's Instinct, Snare,
+Volley, and Call Alpha.
+
+Their active mechanics and passive damage hooks are implemented by script
+`2515`. The global login script attaches that event script only in level mode;
+every entry point also rechecks `LEVELSYSTEMENABLED` and the character's class.
+Harmful targeted abilities reject friendly targets and safe regions. Temporary
+wards, marks, damage pulses, and the Ranger's alpha companion expire
+automatically and do not persist as permanent content.
+
 ### Druid nature magic
 
 The supplied Druid is class ID 5 and uses scripted abilities 5001 through
@@ -449,6 +466,51 @@ items. Existing NPC `LOOT`/`PACKITEM` tables are not changed or replaced.
 With `LEVELSYSTEMENABLED=0`, script `3300` returns to its original fame-based
 drop chances and tiers, so classic UO loot behavior is preserved.
 
+## Quest and non-combat experience
+
+Level characters can advance without killing creatures. The supplied hooks
+award character XP from these sources:
+
+- Completing a JSON quest. The default reward is 15-30% of the XP needed for
+  the character's current level, depending on quest type.
+- Completing individual quest objectives. Each target item, target group,
+  kill target, tame target, delivery, skill goal, race win, or escort waypoint
+  pays once. Paid objective keys are saved in quest progress, so removing and
+  recollecting an item cannot repeat the reward.
+- Completing legacy message-board escort quests. Arrival pays 25% of the
+  current level's XP requirement in addition to the existing gold reward.
+- Entering a region for the first time on a facet. Exploration pays 2% of the
+  current level's requirement and stores a permanent discovery tag using the
+  facet and region ID, preventing repeat rewards.
+- Successfully advancing a crafting or gathering profession. Character XP is
+  one tenth of the actual profession XP earned. Recipes outside their useful
+  difficulty range and mastered professions return zero progress and therefore
+  cannot provide character XP.
+
+Quest authors can override or disable the automatic rewards in a quest JSON
+file:
+
+```json
+{
+  "levelXPPercent": 25,
+  "objectiveXPPercent": 5,
+  "escortWaypointXPPercent": 3
+}
+```
+
+`levelXP`, `objectiveXP`, and `escortWaypointXP` set fixed amounts instead.
+Fixed amounts take precedence over percentages. Set either the applicable
+fixed amount or percentage to `0` to disable that reward. If the fields are
+omitted, level-scaled defaults are used.
+
+Scripts can use `TriggerEvent(2516, "AwardNonCombatExperience", player,
+amount)` for other non-combat systems. The common entry point verifies that
+level mode is enabled, the character has selected a class, and the character
+has not reached the level cap before calling `AddExperience`.
+
+All of these hooks are inert with `LEVELSYSTEMENABLED=0`; classic quests,
+escorts, crafting, gathering, and movement retain their original behavior.
+
 ## Level-gated spells
 
 Spells can define the class skill school and level at which they unlock:
@@ -480,6 +542,24 @@ The original 64 Magery spells use this circle progression:
 | 6 | 28 |
 | 7 | 36 |
 | 8 | 44 |
+
+The additional client spell schools also carry class-skill and level metadata:
+
+| School | Eligible supplied classes | Unlock range |
+| --- | --- | ---: |
+| Necromancy | Mage | 1-50 |
+| Chivalry | Warrior, Cleric | 1-48 |
+| Bushido | Warrior | 1-46 |
+| Ninjitsu | Rogue | 1-50 |
+| Spellweaving | Mage | 1-50 |
+| Mysticism | Mage | 1-50 |
+
+The progression gump shows a **Spell Progression** button for classes with at
+least one eligible school. Its paged school view reports each spell as known,
+unlocked but missing from the character's carried spellbook, or upcoming at a
+specific level. Script functions `GetSpellCount()` and
+`GetSpellProperty(spellId, propertyName)` expose the cached DFN name, school,
+level, circle, resource costs, skill range, and enabled state used by this UI.
 
 Spellbooks still determine which spells a character knows. Mana, reagents,
 `LOSKILL`, `HISKILL`, scroll difficulty, and effect calculations continue to
