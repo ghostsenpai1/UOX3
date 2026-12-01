@@ -379,7 +379,7 @@ declare global {
     BoltEffect(): void;
     BreakConcentration(): void;
     BuyFrom( npc: Character ): void;
-    CalculateControlChance( target: Character ): number;
+    CalculateControlChance( controller: Character, commandType?: PetCommandType ): number;
     CanSee( target: Socket | Character | Item ): boolean;
     CanSee( x: number, y: number, z: number ): boolean;
     CanUseProfessionSkill( skillId: number ): boolean;
@@ -1536,6 +1536,16 @@ declare global {
     VT_PERMHIDDEN = 3, // Permanent Hidden (GM Hidden)
     VT_GHOSTHIDDEN = 4, // Hidden because the player is a ghost
   }
+  enum PetCommandType {
+    PETCOMMAND_GENERIC = 0,
+    PETCOMMAND_FOLLOW = 1,
+    PETCOMMAND_STAY = 2,
+    PETCOMMAND_GUARD = 3,
+    PETCOMMAND_ATTACK = 4,
+    PETCOMMAND_TRANSFER = 5,
+    PETCOMMAND_FRIEND = 6,
+    PETCOMMAND_RELEASE = 7,
+  }
   enum WeatherType {
     NONE = 0,
     PHYSICAL = 1,
@@ -1756,6 +1766,9 @@ declare global {
   function onLogin( sockPlayer: Socket, pPlayer: Character ): boolean;
   function onLogout( sockPlayer: Socket, pPlayer: Character ): boolean;
   function onLoyaltyChange( pChanging: Character, newStatus: number ): boolean;
+  function onPetCommandResult( controller: Character, pet: Character, commandType: PetCommandType, succeeded: boolean, currentLoyaltyChange: number ): number | null | undefined;
+  function onPetControlChance( controller: Character, pet: Character, commandType: PetCommandType, currentChance: number ): number | null | undefined;
+  function onPetTransferAttempt( oldOwner: Character, newOwner: Character, pet: Character, isMount: boolean ): boolean | null | undefined;
   function onMakeItem( mSock: Socket, objChar: Character, objItem: Item, createEntryId: number ): void;
   function onMoveDetect( sourceObj: BaseObject, CharInRange: Character, rangeToChar: number, oldCharX: number, oldCharY: number ): boolean;
   function onMultiLogout( iMulti: Multi, cPlayer: Character ): boolean;

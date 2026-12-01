@@ -103,7 +103,10 @@ public:
 	void		PostSpawnUpdate( CChar *cCreated );
 	bool		ApplyNpcSection( CChar *applyTo, CScriptSection *NpcCreation, std::string sectionId, bool isGate = false );
 
-	bool		CanControlPet( CChar *mChar, CChar *Npc, bool isRestricted, bool checkDifficulty, bool ignoreOwnerCheck = false, bool ignoreLoyaltyChanges = false );
+	SI32		ApplyPetControlChanceScripts( CChar *controller, CChar *pet, UI08 commandType, SI32 currentChance );
+	SI32		ApplyPetCommandResultScripts( CChar *controller, CChar *pet, UI08 commandType, bool succeeded, SI32 currentLoyaltyChange );
+	bool		CheckPetTransferScripts( CChar *oldOwner, CChar *newOwner, CChar *pet );
+	bool		CanControlPet( CChar *mChar, CChar *Npc, bool isRestricted, bool checkDifficulty, bool ignoreOwnerCheck = false, bool ignoreLoyaltyChanges = false, UI08 commandType = PETCOMMAND_GENERIC );
 	void		FinalizeTransfer( CChar *pet, CChar *srcChar, CChar *targChar );
 	void		ReleasePet( CChar *pet );
 	CChar *		GetGuardingFollower( CChar *mChar, CBaseObject *guarded );

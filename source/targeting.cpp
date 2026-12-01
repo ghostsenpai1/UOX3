@@ -1303,8 +1303,16 @@ void TransferTarget( CSocket *s )
 		return;
 	}
 
+	if( !Npcs->CheckPetTransferScripts( mChar, targChar, petChar ))
+	{
+		s->SysMessage( "That pet cannot be transferred to the selected character." );
+		if( targChar->GetSocket() != nullptr )
+			targChar->GetSocket()->SysMessage( "That pet cannot be transferred to you." );
+		return;
+	}
+
 	// Check loyalty of pet to old master
-	if( cwmWorldState->ServerData()->CheckPetControlDifficulty() && !Npcs->CanControlPet( mChar, petChar, true, false, false, true ))
+	if( cwmWorldState->ServerData()->CheckPetControlDifficulty() && !Npcs->CanControlPet( mChar, petChar, true, false, false, true, PETCOMMAND_TRANSFER ))
 	{
 		s->SysMessage( 2379 ); // The pet refuses to be transferred because it will not obey you sufficiently.
 		if( targChar->GetSocket() != nullptr )
@@ -1315,7 +1323,7 @@ void TransferTarget( CSocket *s )
 	}
 
 	// Check loyalty of pet to new master
-	if( cwmWorldState->ServerData()->CheckPetControlDifficulty() && !Npcs->CanControlPet( targChar, petChar, true, true, true, true ))
+	if( cwmWorldState->ServerData()->CheckPetControlDifficulty() && !Npcs->CanControlPet( targChar, petChar, true, true, true, true, PETCOMMAND_TRANSFER ))
 	{
 		s->SysMessage( 2380 ); // The pet refuses to be transferred because it will not obey %s.
 		if( targChar->GetSocket() != nullptr )
@@ -1649,7 +1657,7 @@ void FriendTarget( CSocket *s )
 	}
 
 	// Check loyalty of pet to master
-	if( cwmWorldState->ServerData()->CheckPetControlDifficulty() && !Npcs->CanControlPet( mChar, pet, false, true, true ))
+	if( cwmWorldState->ServerData()->CheckPetControlDifficulty() && !Npcs->CanControlPet( mChar, pet, false, true, true, false, PETCOMMAND_FRIEND ))
 	{
 		s->SysMessage( 2417 ); // The pet refuses to accept a new friend because it will not obey you sufficiently.
 		if( targChar->GetSocket() != nullptr )
@@ -1660,7 +1668,7 @@ void FriendTarget( CSocket *s )
 	}
 
 	// Check loyalty of pet to new friend
-	if( cwmWorldState->ServerData()->CheckPetControlDifficulty() && !Npcs->CanControlPet( targChar, pet, false, true, true ))
+	if( cwmWorldState->ServerData()->CheckPetControlDifficulty() && !Npcs->CanControlPet( targChar, pet, false, true, true, false, PETCOMMAND_FRIEND ))
 	{
 		s->SysMessage( 2419, targChar->GetNameRequest( mChar, NRS_SPEECH ).c_str() ); // The pet refuses to accept %s as a friend because it will not obey them.
 		if( targChar->GetSocket() != nullptr )

@@ -1966,6 +1966,106 @@ SI08 cScript::OnReleasePet( CChar *owner, CChar *pet )
 }
 
 //o------------------------------------------------------------------------------------------------o
+//| Function    - cScript::OnPetControlChance()
+//| Purpose     - Allows an attached script to replace the current pet command success chance
+//o------------------------------------------------------------------------------------------------o
+bool cScript::OnPetControlChance( CChar *controller, CChar *pet, UI08 commandType, SI32 currentChance, SI32 &newChance )
+{
+	if( !ValidateObject( controller ) || !ValidateObject( pet ) ||
+		!ExistAndVerify( seOnPetControlChance, "onPetControlChance" ))
+		return false;
+
+	JS::RootedValueArray<4> params( targContext );
+	JS::RootedValue rval( targContext );
+	JS::RootedObject controllerObj( targContext, JSEngine->AcquireObject( IUE_CHAR, controller, runTime ) );
+	JS::RootedObject petObj( targContext, JSEngine->AcquireObject( IUE_CHAR, pet, runTime ) );
+	params[0].set( JS::ObjectOrNullValue( controllerObj ) );
+	params[1].set( JS::ObjectOrNullValue( petObj ) );
+	params[2].set( JS::Int32Value( commandType ) );
+	params[3].set( JS::Int32Value( currentChance ) );
+
+	if( !InvokeEvent( "onPetControlChance", 4, params.begin(), rval.address() ))
+	{
+		SetEventExists( seOnPetControlChance, false );
+		return false;
+	}
+	if( !rval.isNumber() || !std::isfinite( rval.toNumber() ))
+		return false;
+
+	newChance = static_cast<SI32>( std::clamp( rval.toNumber(),
+		static_cast<double>( std::numeric_limits<SI32>::min() ),
+		static_cast<double>( std::numeric_limits<SI32>::max() )));
+	return true;
+}
+
+//o------------------------------------------------------------------------------------------------o
+//| Function    - cScript::OnPetCommandResult()
+//| Purpose     - Allows an attached script to replace the loyalty change caused by a pet command
+//o------------------------------------------------------------------------------------------------o
+bool cScript::OnPetCommandResult( CChar *controller, CChar *pet, UI08 commandType, bool succeeded,
+	SI32 currentLoyaltyChange, SI32 &newLoyaltyChange )
+{
+	if( !ValidateObject( controller ) || !ValidateObject( pet ) ||
+		!ExistAndVerify( seOnPetCommandResult, "onPetCommandResult" ))
+		return false;
+
+	JS::RootedValueArray<5> params( targContext );
+	JS::RootedValue rval( targContext );
+	JS::RootedObject controllerObj( targContext, JSEngine->AcquireObject( IUE_CHAR, controller, runTime ) );
+	JS::RootedObject petObj( targContext, JSEngine->AcquireObject( IUE_CHAR, pet, runTime ) );
+	params[0].set( JS::ObjectOrNullValue( controllerObj ) );
+	params[1].set( JS::ObjectOrNullValue( petObj ) );
+	params[2].set( JS::Int32Value( commandType ) );
+	params[3].set( JS::BooleanValue( succeeded ) );
+	params[4].set( JS::Int32Value( currentLoyaltyChange ) );
+
+	if( !InvokeEvent( "onPetCommandResult", 5, params.begin(), rval.address() ))
+	{
+		SetEventExists( seOnPetCommandResult, false );
+		return false;
+	}
+	if( !rval.isNumber() || !std::isfinite( rval.toNumber() ))
+		return false;
+
+	newLoyaltyChange = static_cast<SI32>( std::clamp( rval.toNumber(),
+		static_cast<double>( std::numeric_limits<SI32>::min() ),
+		static_cast<double>( std::numeric_limits<SI32>::max() )));
+	return true;
+}
+
+//o------------------------------------------------------------------------------------------------o
+//| Function    - cScript::OnPetTransferAttempt()
+//| Purpose     - Gives attached scripts a veto over an otherwise valid pet transfer attempt
+//o------------------------------------------------------------------------------------------------o
+SI08 cScript::OnPetTransferAttempt( CChar *oldOwner, CChar *newOwner, CChar *pet, bool isMount )
+{
+	if( !ValidateObject( oldOwner ) || !ValidateObject( newOwner ) || !ValidateObject( pet ) ||
+		!ExistAndVerify( seOnPetTransferAttempt, "onPetTransferAttempt" ))
+		return RV_NOFUNC;
+
+	JS::RootedValueArray<4> params( targContext );
+	JS::RootedValue rval( targContext );
+	JS::RootedObject oldOwnerObj( targContext, JSEngine->AcquireObject( IUE_CHAR, oldOwner, runTime ) );
+	JS::RootedObject newOwnerObj( targContext, JSEngine->AcquireObject( IUE_CHAR, newOwner, runTime ) );
+	JS::RootedObject petObj( targContext, JSEngine->AcquireObject( IUE_CHAR, pet, runTime ) );
+	params[0].set( JS::ObjectOrNullValue( oldOwnerObj ) );
+	params[1].set( JS::ObjectOrNullValue( newOwnerObj ) );
+	params[2].set( JS::ObjectOrNullValue( petObj ) );
+	params[3].set( JS::BooleanValue( isMount ) );
+
+	if( !InvokeEvent( "onPetTransferAttempt", 4, params.begin(), rval.address() ))
+	{
+		SetEventExists( seOnPetTransferAttempt, false );
+		return RV_NOFUNC;
+	}
+	if( rval.isBoolean() )
+		return rval.toBoolean() ? 1 : 0;
+	if( rval.isInt32() )
+		return rval.toInt32() == 0 ? 0 : 1;
+	return RV_NOFUNC;
+}
+
+//o------------------------------------------------------------------------------------------------o
 //|	Function	-	cScript::OnLeaving()
 //o------------------------------------------------------------------------------------------------o
 //|	Purpose		-	Triggers for character with event attached when leaving a multi

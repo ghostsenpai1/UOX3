@@ -131,6 +131,7 @@
 2514=server/level_bard_abilities.js
 2515=server/level_core_class_abilities.js
 2516=server/level_noncombat_xp.js
+2517=server/level_equipment.js
 
 // Server Teleporters [2750-2999]
 2750=server/teleporter/teleporter_wind_city_entrance.js

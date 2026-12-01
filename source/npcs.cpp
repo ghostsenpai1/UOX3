@@ -23,6 +23,21 @@ using namespace std::string_literals;
 CCharStuff *Npcs = nullptr;
 GenericList<CChar *>	alwaysAwakeNPCs;
 
+namespace
+{
+	void AppendUniquePetScriptTriggers( CChar *character, std::vector<UI16> &scriptTriggers )
+	{
+		if( !ValidateObject( character ))
+			return;
+
+		for( const auto scriptId : character->GetScriptTriggers() )
+		{
+			if( std::find( scriptTriggers.begin(), scriptTriggers.end(), scriptId ) == scriptTriggers.end() )
+				scriptTriggers.push_back( scriptId );
+		}
+	}
+}
+
 //o------------------------------------------------------------------------------------------------o
 //|	Function	-	CCharStuff::GetAlwaysAwakeNPCs()
 //o------------------------------------------------------------------------------------------------o
@@ -2036,7 +2051,71 @@ auto CCharStuff::ApplyNpcSection( CChar *applyTo, CScriptSection *NpcCreation, s
 	return true;
 }
 
-bool CCharStuff::CanControlPet( CChar *mChar, CChar *Npc, bool isRestricted, bool checkDifficulty, bool ignoreOwnerCheck, bool ignoreLoyaltyChanges )
+//o------------------------------------------------------------------------------------------------o
+//| Function    - CCharStuff::ApplyPetControlChanceScripts()
+//| Purpose     - Runs controller and pet triggers in order, allowing each to replace the chance
+//o------------------------------------------------------------------------------------------------o
+SI32 CCharStuff::ApplyPetControlChanceScripts( CChar *controller, CChar *pet, UI08 commandType, SI32 currentChance )
+{
+	std::vector<UI16> scriptTriggers;
+	AppendUniquePetScriptTriggers( controller, scriptTriggers );
+	AppendUniquePetScriptTriggers( pet, scriptTriggers );
+
+	for( const auto scriptId : scriptTriggers )
+	{
+		cScript *toExecute = JSMapping->GetScript( scriptId );
+		SI32 newChance = currentChance;
+		if( toExecute != nullptr && toExecute->OnPetControlChance( controller, pet, commandType, currentChance, newChance ))
+			currentChance = std::clamp( newChance, 0, 1000 );
+	}
+	return currentChance;
+}
+
+//o------------------------------------------------------------------------------------------------o
+//| Function    - CCharStuff::ApplyPetCommandResultScripts()
+//| Purpose     - Runs controller and pet triggers in order, allowing each to replace loyalty change
+//o------------------------------------------------------------------------------------------------o
+SI32 CCharStuff::ApplyPetCommandResultScripts( CChar *controller, CChar *pet, UI08 commandType,
+	bool succeeded, SI32 currentLoyaltyChange )
+{
+	std::vector<UI16> scriptTriggers;
+	AppendUniquePetScriptTriggers( controller, scriptTriggers );
+	AppendUniquePetScriptTriggers( pet, scriptTriggers );
+
+	for( const auto scriptId : scriptTriggers )
+	{
+		cScript *toExecute = JSMapping->GetScript( scriptId );
+		SI32 newLoyaltyChange = currentLoyaltyChange;
+		if( toExecute != nullptr && toExecute->OnPetCommandResult( controller, pet, commandType, succeeded,
+			currentLoyaltyChange, newLoyaltyChange ))
+			currentLoyaltyChange = std::clamp( newLoyaltyChange, -100, 100 );
+	}
+	return currentLoyaltyChange;
+}
+
+//o------------------------------------------------------------------------------------------------o
+//| Function    - CCharStuff::CheckPetTransferScripts()
+//| Purpose     - Runs old owner, new owner and pet triggers; any explicit false vetoes the transfer
+//o------------------------------------------------------------------------------------------------o
+bool CCharStuff::CheckPetTransferScripts( CChar *oldOwner, CChar *newOwner, CChar *pet )
+{
+	std::vector<UI16> scriptTriggers;
+	AppendUniquePetScriptTriggers( oldOwner, scriptTriggers );
+	AppendUniquePetScriptTriggers( newOwner, scriptTriggers );
+	AppendUniquePetScriptTriggers( pet, scriptTriggers );
+	const bool isMount = cwmWorldState->creatures[pet->GetId()].MountId() != 0;
+
+	for( const auto scriptId : scriptTriggers )
+	{
+		cScript *toExecute = JSMapping->GetScript( scriptId );
+		if( toExecute != nullptr && toExecute->OnPetTransferAttempt( oldOwner, newOwner, pet, isMount ) == 0 )
+			return false;
+	}
+	return true;
+}
+
+bool CCharStuff::CanControlPet( CChar *mChar, CChar *Npc, bool isRestricted, bool checkDifficulty, bool ignoreOwnerCheck,
+	bool ignoreLoyaltyChanges, UI08 commandType )
 {
 	if( ValidateObject( Npc->GetOwnerObj() ) && Npc->GetNpcAiType() != AI_PLAYERVENDOR && Npc->GetQuestType() == 0 )
 	{
@@ -2046,20 +2125,29 @@ bool CCharStuff::CanControlPet( CChar *mChar, CChar *Npc, bool isRestricted, boo
 		if( checkDifficulty && Npc->IsTamed() && cwmWorldState->ServerData()->CheckPetControlDifficulty() )
 		{
 			// Let's base this on how difficult it is to control the pet, as well
-			UI16 chanceToControl = Skills->CalculatePetControlChance( mChar, Npc );
+			UI16 chanceToControl = Skills->CalculatePetControlChance( mChar, Npc, commandType );
 			UI16 loyaltyGainOnSuccess = cwmWorldState->ServerData()->GetPetLoyaltyGainOnSuccess();
 			UI16 loyaltyLossOnFailure = cwmWorldState->ServerData()->GetPetLoyaltyLossOnFailure();
 
 			// Easy to control pets/summoned creatures don't gain/lose loyalty from commands
 			if( chanceToControl == 1000 )
+			{
+				if( !ignoreLoyaltyChanges )
+				{
+					const SI32 loyaltyChange = ApplyPetCommandResultScripts( mChar, Npc, commandType, true, 0 );
+					if( loyaltyChange != 0 )
+						Npc->SetLoyalty( std::clamp( static_cast<SI32>( Npc->GetLoyalty() ) + loyaltyChange, 0, 100 ));
+				}
 				return true;
+			}
 
 			if( chanceToControl >= RandomNum( 1, 1000 ))
 			{
 				// Succeeded in controlling pet
 				if( !ignoreLoyaltyChanges )
 				{
-					Npc->SetLoyalty( std::min( 100, Npc->GetLoyalty() + loyaltyGainOnSuccess ));
+					SI32 loyaltyChange = ApplyPetCommandResultScripts( mChar, Npc, commandType, true, loyaltyGainOnSuccess );
+					Npc->SetLoyalty( std::clamp( static_cast<SI32>( Npc->GetLoyalty() ) + loyaltyChange, 0, 100 ));
 				}
 				return true;
 			}
@@ -2068,7 +2156,9 @@ bool CCharStuff::CanControlPet( CChar *mChar, CChar *Npc, bool isRestricted, boo
 				// Failed to control pet
 				if( !ignoreLoyaltyChanges )
 				{
-					Npc->SetLoyalty( std::max( 0, Npc->GetLoyalty() - loyaltyLossOnFailure ));
+					SI32 loyaltyChange = ApplyPetCommandResultScripts( mChar, Npc, commandType, false,
+						-static_cast<SI32>( loyaltyLossOnFailure ));
+					Npc->SetLoyalty( std::clamp( static_cast<SI32>( Npc->GetLoyalty() ) + loyaltyChange, 0, 100 ));
 					UI16 soundToPlay = cwmWorldState->creatures[Npc->GetId()].GetSound( SND_STARTATTACK );
 					Effects->PlaySound( Npc, soundToPlay );
 

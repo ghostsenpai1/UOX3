@@ -132,6 +132,9 @@ enum ScriptEvent
 	seOnSpecialMove,
 	seOnFacetChange,
 	seOnReleasePet,
+	seOnPetControlChance,
+	seOnPetCommandResult,
+	seOnPetTransferAttempt,
 	seOnPaperDoll,
 	seOnTempEffectExpire,
 	seOnTempEffectRemove
@@ -341,6 +344,9 @@ public:
 	SI08		OnHouseCommand( CSocket *targSock, CMultiObj *multiObj, UI08 targId );
 	SI08		OnMakeItem( CSocket *mSock, CChar *objChar, CItem *objItem, UI16 createEntryId );
 	SI08		OnReleasePet( CChar *owner, CChar *pet );
+	bool		OnPetControlChance( CChar *controller, CChar *pet, UI08 commandType, SI32 currentChance, SI32 &newChance );
+	bool		OnPetCommandResult( CChar *controller, CChar *pet, UI08 commandType, bool succeeded, SI32 currentLoyaltyChange, SI32 &newLoyaltyChange );
+	SI08		OnPetTransferAttempt( CChar *oldOwner, CChar *newOwner, CChar *pet, bool isMount );
 
 	//	Critical handler type stuff
 	bool		IsFiring( void );

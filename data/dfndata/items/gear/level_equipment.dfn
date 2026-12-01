@@ -1,0 +1,2156 @@
+//=============================================================================
+// Level-system class equipment
+//
+// These definitions are selected by server/level_equipment.js when level mode
+// is enabled. Requirements are enforced by the native equip path only while
+// LEVELSYSTEMENABLED is active, preserving classic UO behavior when disabled.
+//=============================================================================
+
+// Warrior equipment
+
+[levelgear_warrior_weapon_5]
+{
+GET=0x0f60
+NAME=Recruit Vanguard Blade
+COLOR=0x0481
+SECTIONID=levelgear_warrior_weapon_5
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 5
+CUSTOMINTTAG=classRequired 1
+CUSTOMINTTAG=levelGearTier 1
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=5
+HITCHANCE=1
+HEALTHBONUS=1
+STAMINABONUS=1
+}
+
+[levelgear_warrior_chest_5]
+{
+GET=0x1415
+NAME=Recruit Vanguard Cuirass
+COLOR=0x0481
+SECTIONID=levelgear_warrior_chest_5
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 5
+CUSTOMINTTAG=classRequired 1
+CUSTOMINTTAG=levelGearTier 1
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=1
+HEALTHBONUS=2
+STAMINABONUS=2
+}
+
+[levelgear_warrior_head_5]
+{
+GET=0x1412
+NAME=Recruit Vanguard Helm
+COLOR=0x0481
+SECTIONID=levelgear_warrior_head_5
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 5
+CUSTOMINTTAG=classRequired 1
+CUSTOMINTTAG=levelGearTier 1
+CUSTOMINTTAG=levelGearSlot 3
+HEALTHBONUS=1
+STAMINABONUS=1
+}
+
+[levelgear_warrior_weapon_10]
+{
+GET=0x0f60
+NAME=Adventurer Vanguard Blade
+COLOR=0x0481
+SECTIONID=levelgear_warrior_weapon_10
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 10
+CUSTOMINTTAG=classRequired 1
+CUSTOMINTTAG=levelGearTier 2
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=10
+HITCHANCE=2
+HEALTHBONUS=2
+STAMINABONUS=2
+}
+
+[levelgear_warrior_chest_10]
+{
+GET=0x1415
+NAME=Adventurer Vanguard Cuirass
+COLOR=0x0481
+SECTIONID=levelgear_warrior_chest_10
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 10
+CUSTOMINTTAG=classRequired 1
+CUSTOMINTTAG=levelGearTier 2
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=2
+HEALTHBONUS=3
+STAMINABONUS=2
+HEALTHREGENBONUS=1
+}
+
+[levelgear_warrior_head_10]
+{
+GET=0x1412
+NAME=Adventurer Vanguard Helm
+COLOR=0x0481
+SECTIONID=levelgear_warrior_head_10
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 10
+CUSTOMINTTAG=classRequired 1
+CUSTOMINTTAG=levelGearTier 2
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=1
+HEALTHBONUS=2
+STAMINABONUS=2
+HEALTHREGENBONUS=1
+}
+
+[levelgear_warrior_weapon_20]
+{
+GET=0x0f60
+NAME=Dungeon Vanguard Blade
+COLOR=0x0481
+SECTIONID=levelgear_warrior_weapon_20
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 20
+CUSTOMINTTAG=classRequired 1
+CUSTOMINTTAG=levelGearTier 3
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=18
+HITCHANCE=3
+SWINGSPEEDINCREASE=1
+HEALTHBONUS=3
+STAMINABONUS=2
+}
+
+[levelgear_warrior_chest_20]
+{
+GET=0x1415
+NAME=Dungeon Vanguard Cuirass
+COLOR=0x0481
+SECTIONID=levelgear_warrior_chest_20
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 20
+CUSTOMINTTAG=classRequired 1
+CUSTOMINTTAG=levelGearTier 3
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=3
+HEALTHBONUS=5
+STAMINABONUS=3
+HEALTHREGENBONUS=1
+}
+
+[levelgear_warrior_head_20]
+{
+GET=0x1412
+NAME=Dungeon Vanguard Helm
+COLOR=0x0481
+SECTIONID=levelgear_warrior_head_20
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 20
+CUSTOMINTTAG=classRequired 1
+CUSTOMINTTAG=levelGearTier 3
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=2
+HEALTHBONUS=3
+STAMINABONUS=2
+HEALTHREGENBONUS=1
+}
+
+[levelgear_warrior_weapon_30]
+{
+GET=0x0f60
+NAME=Veteran Vanguard Blade
+COLOR=0x0481
+SECTIONID=levelgear_warrior_weapon_30
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 30
+CUSTOMINTTAG=classRequired 1
+CUSTOMINTTAG=levelGearTier 4
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=25
+HITCHANCE=4
+SWINGSPEEDINCREASE=2
+HEALTHBONUS=5
+STAMINABONUS=3
+}
+
+[levelgear_warrior_chest_30]
+{
+GET=0x1415
+NAME=Veteran Vanguard Cuirass
+COLOR=0x0481
+SECTIONID=levelgear_warrior_chest_30
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 30
+CUSTOMINTTAG=classRequired 1
+CUSTOMINTTAG=levelGearTier 4
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=4
+HEALTHBONUS=7
+STAMINABONUS=5
+HEALTHREGENBONUS=1
+}
+
+[levelgear_warrior_head_30]
+{
+GET=0x1412
+NAME=Veteran Vanguard Helm
+COLOR=0x0481
+SECTIONID=levelgear_warrior_head_30
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 30
+CUSTOMINTTAG=classRequired 1
+CUSTOMINTTAG=levelGearTier 4
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=3
+HEALTHBONUS=5
+STAMINABONUS=3
+HEALTHREGENBONUS=1
+}
+
+[levelgear_warrior_weapon_40]
+{
+GET=0x0f60
+NAME=Heroic Vanguard Blade
+COLOR=0x0481
+SECTIONID=levelgear_warrior_weapon_40
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 40
+CUSTOMINTTAG=classRequired 1
+CUSTOMINTTAG=levelGearTier 5
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=35
+HITCHANCE=6
+SWINGSPEEDINCREASE=3
+HEALTHBONUS=7
+STAMINABONUS=5
+HEALTHREGENBONUS=1
+}
+
+[levelgear_warrior_chest_40]
+{
+GET=0x1415
+NAME=Heroic Vanguard Cuirass
+COLOR=0x0481
+SECTIONID=levelgear_warrior_chest_40
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 40
+CUSTOMINTTAG=classRequired 1
+CUSTOMINTTAG=levelGearTier 5
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=5
+HEALTHBONUS=10
+STAMINABONUS=6
+HEALTHREGENBONUS=2
+}
+
+[levelgear_warrior_head_40]
+{
+GET=0x1412
+NAME=Heroic Vanguard Helm
+COLOR=0x0481
+SECTIONID=levelgear_warrior_head_40
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 40
+CUSTOMINTTAG=classRequired 1
+CUSTOMINTTAG=levelGearTier 5
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=4
+HEALTHBONUS=7
+STAMINABONUS=5
+HEALTHREGENBONUS=2
+}
+
+[levelgear_warrior_weapon_50]
+{
+GET=0x0f60
+NAME=Mythic Vanguard Blade
+COLOR=0x0481
+SECTIONID=levelgear_warrior_weapon_50
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 50
+CUSTOMINTTAG=classRequired 1
+CUSTOMINTTAG=levelGearTier 6
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=48
+HITCHANCE=8
+SWINGSPEEDINCREASE=4
+HEALTHBONUS=10
+STAMINABONUS=6
+HEALTHREGENBONUS=2
+}
+
+[levelgear_warrior_chest_50]
+{
+GET=0x1415
+NAME=Mythic Vanguard Cuirass
+COLOR=0x0481
+SECTIONID=levelgear_warrior_chest_50
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 50
+CUSTOMINTTAG=classRequired 1
+CUSTOMINTTAG=levelGearTier 6
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=7
+HEALTHBONUS=14
+STAMINABONUS=9
+HEALTHREGENBONUS=3
+}
+
+[levelgear_warrior_head_50]
+{
+GET=0x1412
+NAME=Mythic Vanguard Helm
+COLOR=0x0481
+SECTIONID=levelgear_warrior_head_50
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 50
+CUSTOMINTTAG=classRequired 1
+CUSTOMINTTAG=levelGearTier 6
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=5
+HEALTHBONUS=10
+STAMINABONUS=6
+HEALTHREGENBONUS=3
+}
+
+// Mage equipment
+
+[levelgear_mage_weapon_5]
+{
+GET=0x13f8
+NAME=Recruit Arcanist Staff
+COLOR=0x0480
+SECTIONID=levelgear_mage_weapon_5
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 5
+CUSTOMINTTAG=classRequired 2
+CUSTOMINTTAG=levelGearTier 1
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=3
+HITCHANCE=1
+MANABONUS=2
+}
+
+[levelgear_mage_chest_5]
+{
+GET=0x1f03
+NAME=Recruit Arcanist Robe
+COLOR=0x0480
+SECTIONID=levelgear_mage_chest_5
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 5
+CUSTOMINTTAG=classRequired 2
+CUSTOMINTTAG=levelGearTier 1
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=1
+MANABONUS=2
+}
+
+[levelgear_mage_head_5]
+{
+GET=0x1718
+NAME=Recruit Arcanist Hat
+COLOR=0x0480
+SECTIONID=levelgear_mage_head_5
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 5
+CUSTOMINTTAG=classRequired 2
+CUSTOMINTTAG=levelGearTier 1
+CUSTOMINTTAG=levelGearSlot 3
+MANABONUS=1
+}
+
+[levelgear_mage_weapon_10]
+{
+GET=0x13f8
+NAME=Adventurer Arcanist Staff
+COLOR=0x0480
+SECTIONID=levelgear_mage_weapon_10
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 10
+CUSTOMINTTAG=classRequired 2
+CUSTOMINTTAG=levelGearTier 2
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=6
+HITCHANCE=2
+MANABONUS=3
+}
+
+[levelgear_mage_chest_10]
+{
+GET=0x1f03
+NAME=Adventurer Arcanist Robe
+COLOR=0x0480
+SECTIONID=levelgear_mage_chest_10
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 10
+CUSTOMINTTAG=classRequired 2
+CUSTOMINTTAG=levelGearTier 2
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=2
+MANABONUS=3
+MANAREGENBONUS=1
+}
+
+[levelgear_mage_head_10]
+{
+GET=0x1718
+NAME=Adventurer Arcanist Hat
+COLOR=0x0480
+SECTIONID=levelgear_mage_head_10
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 10
+CUSTOMINTTAG=classRequired 2
+CUSTOMINTTAG=levelGearTier 2
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=1
+MANABONUS=2
+MANAREGENBONUS=1
+}
+
+[levelgear_mage_weapon_20]
+{
+GET=0x13f8
+NAME=Dungeon Arcanist Staff
+COLOR=0x0480
+SECTIONID=levelgear_mage_weapon_20
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 20
+CUSTOMINTTAG=classRequired 2
+CUSTOMINTTAG=levelGearTier 3
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=10
+HITCHANCE=3
+SWINGSPEEDINCREASE=1
+MANABONUS=4
+}
+
+[levelgear_mage_chest_20]
+{
+GET=0x1f03
+NAME=Dungeon Arcanist Robe
+COLOR=0x0480
+SECTIONID=levelgear_mage_chest_20
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 20
+CUSTOMINTTAG=classRequired 2
+CUSTOMINTTAG=levelGearTier 3
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=3
+MANABONUS=5
+MANAREGENBONUS=1
+}
+
+[levelgear_mage_head_20]
+{
+GET=0x1718
+NAME=Dungeon Arcanist Hat
+COLOR=0x0480
+SECTIONID=levelgear_mage_head_20
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 20
+CUSTOMINTTAG=classRequired 2
+CUSTOMINTTAG=levelGearTier 3
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=2
+MANABONUS=3
+MANAREGENBONUS=1
+}
+
+[levelgear_mage_weapon_30]
+{
+GET=0x13f8
+NAME=Veteran Arcanist Staff
+COLOR=0x0480
+SECTIONID=levelgear_mage_weapon_30
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 30
+CUSTOMINTTAG=classRequired 2
+CUSTOMINTTAG=levelGearTier 4
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=14
+HITCHANCE=4
+SWINGSPEEDINCREASE=2
+MANABONUS=7
+}
+
+[levelgear_mage_chest_30]
+{
+GET=0x1f03
+NAME=Veteran Arcanist Robe
+COLOR=0x0480
+SECTIONID=levelgear_mage_chest_30
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 30
+CUSTOMINTTAG=classRequired 2
+CUSTOMINTTAG=levelGearTier 4
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=4
+MANABONUS=7
+MANAREGENBONUS=1
+}
+
+[levelgear_mage_head_30]
+{
+GET=0x1718
+NAME=Veteran Arcanist Hat
+COLOR=0x0480
+SECTIONID=levelgear_mage_head_30
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 30
+CUSTOMINTTAG=classRequired 2
+CUSTOMINTTAG=levelGearTier 4
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=3
+MANABONUS=5
+MANAREGENBONUS=1
+}
+
+[levelgear_mage_weapon_40]
+{
+GET=0x13f8
+NAME=Heroic Arcanist Staff
+COLOR=0x0480
+SECTIONID=levelgear_mage_weapon_40
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 40
+CUSTOMINTTAG=classRequired 2
+CUSTOMINTTAG=levelGearTier 5
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=20
+HITCHANCE=6
+SWINGSPEEDINCREASE=3
+MANABONUS=9
+MANAREGENBONUS=1
+}
+
+[levelgear_mage_chest_40]
+{
+GET=0x1f03
+NAME=Heroic Arcanist Robe
+COLOR=0x0480
+SECTIONID=levelgear_mage_chest_40
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 40
+CUSTOMINTTAG=classRequired 2
+CUSTOMINTTAG=levelGearTier 5
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=5
+MANABONUS=10
+MANAREGENBONUS=2
+}
+
+[levelgear_mage_head_40]
+{
+GET=0x1718
+NAME=Heroic Arcanist Hat
+COLOR=0x0480
+SECTIONID=levelgear_mage_head_40
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 40
+CUSTOMINTTAG=classRequired 2
+CUSTOMINTTAG=levelGearTier 5
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=4
+MANABONUS=7
+MANAREGENBONUS=2
+}
+
+[levelgear_mage_weapon_50]
+{
+GET=0x13f8
+NAME=Mythic Arcanist Staff
+COLOR=0x0480
+SECTIONID=levelgear_mage_weapon_50
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 50
+CUSTOMINTTAG=classRequired 2
+CUSTOMINTTAG=levelGearTier 6
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=27
+HITCHANCE=8
+SWINGSPEEDINCREASE=4
+MANABONUS=13
+MANAREGENBONUS=2
+}
+
+[levelgear_mage_chest_50]
+{
+GET=0x1f03
+NAME=Mythic Arcanist Robe
+COLOR=0x0480
+SECTIONID=levelgear_mage_chest_50
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 50
+CUSTOMINTTAG=classRequired 2
+CUSTOMINTTAG=levelGearTier 6
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=7
+MANABONUS=14
+MANAREGENBONUS=3
+}
+
+[levelgear_mage_head_50]
+{
+GET=0x1718
+NAME=Mythic Arcanist Hat
+COLOR=0x0480
+SECTIONID=levelgear_mage_head_50
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 50
+CUSTOMINTTAG=classRequired 2
+CUSTOMINTTAG=levelGearTier 6
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=5
+MANABONUS=10
+MANAREGENBONUS=3
+}
+
+// Rogue equipment
+
+[levelgear_rogue_weapon_5]
+{
+GET=0x1400
+NAME=Recruit Nightblade
+COLOR=0x0455
+SECTIONID=levelgear_rogue_weapon_5
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 5
+CUSTOMINTTAG=classRequired 3
+CUSTOMINTTAG=levelGearTier 1
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=4
+HITCHANCE=2
+SWINGSPEEDINCREASE=2
+STAMINABONUS=1
+}
+
+[levelgear_rogue_chest_5]
+{
+GET=0x13cc
+NAME=Recruit Nightstalker Tunic
+COLOR=0x0455
+SECTIONID=levelgear_rogue_chest_5
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 5
+CUSTOMINTTAG=classRequired 3
+CUSTOMINTTAG=levelGearTier 1
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=1
+STAMINABONUS=2
+}
+
+[levelgear_rogue_head_5]
+{
+GET=0x1db9
+NAME=Recruit Nightstalker Cap
+COLOR=0x0455
+SECTIONID=levelgear_rogue_head_5
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 5
+CUSTOMINTTAG=classRequired 3
+CUSTOMINTTAG=levelGearTier 1
+CUSTOMINTTAG=levelGearSlot 3
+STAMINABONUS=1
+}
+
+[levelgear_rogue_weapon_10]
+{
+GET=0x1400
+NAME=Adventurer Nightblade
+COLOR=0x0455
+SECTIONID=levelgear_rogue_weapon_10
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 10
+CUSTOMINTTAG=classRequired 3
+CUSTOMINTTAG=levelGearTier 2
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=7
+HITCHANCE=3
+SWINGSPEEDINCREASE=2
+STAMINABONUS=2
+}
+
+[levelgear_rogue_chest_10]
+{
+GET=0x13cc
+NAME=Adventurer Nightstalker Tunic
+COLOR=0x0455
+SECTIONID=levelgear_rogue_chest_10
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 10
+CUSTOMINTTAG=classRequired 3
+CUSTOMINTTAG=levelGearTier 2
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=2
+STAMINABONUS=3
+STAMINAREGENBONUS=1
+}
+
+[levelgear_rogue_head_10]
+{
+GET=0x1db9
+NAME=Adventurer Nightstalker Cap
+COLOR=0x0455
+SECTIONID=levelgear_rogue_head_10
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 10
+CUSTOMINTTAG=classRequired 3
+CUSTOMINTTAG=levelGearTier 2
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=1
+STAMINABONUS=2
+STAMINAREGENBONUS=1
+}
+
+[levelgear_rogue_weapon_20]
+{
+GET=0x1400
+NAME=Dungeon Nightblade
+COLOR=0x0455
+SECTIONID=levelgear_rogue_weapon_20
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 20
+CUSTOMINTTAG=classRequired 3
+CUSTOMINTTAG=levelGearTier 3
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=13
+HITCHANCE=5
+SWINGSPEEDINCREASE=3
+STAMINABONUS=3
+}
+
+[levelgear_rogue_chest_20]
+{
+GET=0x13cc
+NAME=Dungeon Nightstalker Tunic
+COLOR=0x0455
+SECTIONID=levelgear_rogue_chest_20
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 20
+CUSTOMINTTAG=classRequired 3
+CUSTOMINTTAG=levelGearTier 3
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=3
+STAMINABONUS=5
+STAMINAREGENBONUS=1
+}
+
+[levelgear_rogue_head_20]
+{
+GET=0x1db9
+NAME=Dungeon Nightstalker Cap
+COLOR=0x0455
+SECTIONID=levelgear_rogue_head_20
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 20
+CUSTOMINTTAG=classRequired 3
+CUSTOMINTTAG=levelGearTier 3
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=2
+STAMINABONUS=3
+STAMINAREGENBONUS=1
+}
+
+[levelgear_rogue_weapon_30]
+{
+GET=0x1400
+NAME=Veteran Nightblade
+COLOR=0x0455
+SECTIONID=levelgear_rogue_weapon_30
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 30
+CUSTOMINTTAG=classRequired 3
+CUSTOMINTTAG=levelGearTier 4
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=18
+HITCHANCE=6
+SWINGSPEEDINCREASE=4
+STAMINABONUS=5
+}
+
+[levelgear_rogue_chest_30]
+{
+GET=0x13cc
+NAME=Veteran Nightstalker Tunic
+COLOR=0x0455
+SECTIONID=levelgear_rogue_chest_30
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 30
+CUSTOMINTTAG=classRequired 3
+CUSTOMINTTAG=levelGearTier 4
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=4
+STAMINABONUS=7
+STAMINAREGENBONUS=1
+}
+
+[levelgear_rogue_head_30]
+{
+GET=0x1db9
+NAME=Veteran Nightstalker Cap
+COLOR=0x0455
+SECTIONID=levelgear_rogue_head_30
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 30
+CUSTOMINTTAG=classRequired 3
+CUSTOMINTTAG=levelGearTier 4
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=3
+STAMINABONUS=5
+STAMINAREGENBONUS=1
+}
+
+[levelgear_rogue_weapon_40]
+{
+GET=0x1400
+NAME=Heroic Nightblade
+COLOR=0x0455
+SECTIONID=levelgear_rogue_weapon_40
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 40
+CUSTOMINTTAG=classRequired 3
+CUSTOMINTTAG=levelGearTier 5
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=25
+HITCHANCE=9
+SWINGSPEEDINCREASE=5
+STAMINABONUS=7
+STAMINAREGENBONUS=1
+}
+
+[levelgear_rogue_chest_40]
+{
+GET=0x13cc
+NAME=Heroic Nightstalker Tunic
+COLOR=0x0455
+SECTIONID=levelgear_rogue_chest_40
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 40
+CUSTOMINTTAG=classRequired 3
+CUSTOMINTTAG=levelGearTier 5
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=5
+STAMINABONUS=10
+STAMINAREGENBONUS=2
+}
+
+[levelgear_rogue_head_40]
+{
+GET=0x1db9
+NAME=Heroic Nightstalker Cap
+COLOR=0x0455
+SECTIONID=levelgear_rogue_head_40
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 40
+CUSTOMINTTAG=classRequired 3
+CUSTOMINTTAG=levelGearTier 5
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=4
+STAMINABONUS=7
+STAMINAREGENBONUS=2
+}
+
+[levelgear_rogue_weapon_50]
+{
+GET=0x1400
+NAME=Mythic Nightblade
+COLOR=0x0455
+SECTIONID=levelgear_rogue_weapon_50
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 50
+CUSTOMINTTAG=classRequired 3
+CUSTOMINTTAG=levelGearTier 6
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=34
+HITCHANCE=12
+SWINGSPEEDINCREASE=6
+STAMINABONUS=10
+STAMINAREGENBONUS=2
+}
+
+[levelgear_rogue_chest_50]
+{
+GET=0x13cc
+NAME=Mythic Nightstalker Tunic
+COLOR=0x0455
+SECTIONID=levelgear_rogue_chest_50
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 50
+CUSTOMINTTAG=classRequired 3
+CUSTOMINTTAG=levelGearTier 6
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=7
+STAMINABONUS=14
+STAMINAREGENBONUS=3
+}
+
+[levelgear_rogue_head_50]
+{
+GET=0x1db9
+NAME=Mythic Nightstalker Cap
+COLOR=0x0455
+SECTIONID=levelgear_rogue_head_50
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 50
+CUSTOMINTTAG=classRequired 3
+CUSTOMINTTAG=levelGearTier 6
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=5
+STAMINABONUS=10
+STAMINAREGENBONUS=3
+}
+
+// Ranger equipment
+
+[levelgear_ranger_weapon_5]
+{
+GET=0x13b1
+NAME=Recruit Wildshot Bow
+COLOR=0x0590
+SECTIONID=levelgear_ranger_weapon_5
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 5
+CUSTOMINTTAG=classRequired 4
+CUSTOMINTTAG=levelGearTier 1
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=4
+HITCHANCE=1
+SWINGSPEEDINCREASE=1
+STAMINABONUS=1
+MANABONUS=1
+}
+
+[levelgear_ranger_chest_5]
+{
+GET=0x13cc
+NAME=Recruit Trailwarden Tunic
+COLOR=0x0590
+SECTIONID=levelgear_ranger_chest_5
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 5
+CUSTOMINTTAG=classRequired 4
+CUSTOMINTTAG=levelGearTier 1
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=1
+STAMINABONUS=2
+MANABONUS=1
+}
+
+[levelgear_ranger_head_5]
+{
+GET=0x1db9
+NAME=Recruit Trailwarden Cap
+COLOR=0x0590
+SECTIONID=levelgear_ranger_head_5
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 5
+CUSTOMINTTAG=classRequired 4
+CUSTOMINTTAG=levelGearTier 1
+CUSTOMINTTAG=levelGearSlot 3
+STAMINABONUS=1
+MANABONUS=1
+}
+
+[levelgear_ranger_weapon_10]
+{
+GET=0x13b1
+NAME=Adventurer Wildshot Bow
+COLOR=0x0590
+SECTIONID=levelgear_ranger_weapon_10
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 10
+CUSTOMINTTAG=classRequired 4
+CUSTOMINTTAG=levelGearTier 2
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=8
+HITCHANCE=3
+SWINGSPEEDINCREASE=1
+STAMINABONUS=2
+MANABONUS=1
+}
+
+[levelgear_ranger_chest_10]
+{
+GET=0x13cc
+NAME=Adventurer Trailwarden Tunic
+COLOR=0x0590
+SECTIONID=levelgear_ranger_chest_10
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 10
+CUSTOMINTTAG=classRequired 4
+CUSTOMINTTAG=levelGearTier 2
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=2
+STAMINABONUS=3
+MANABONUS=2
+STAMINAREGENBONUS=1
+}
+
+[levelgear_ranger_head_10]
+{
+GET=0x1db9
+NAME=Adventurer Trailwarden Cap
+COLOR=0x0590
+SECTIONID=levelgear_ranger_head_10
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 10
+CUSTOMINTTAG=classRequired 4
+CUSTOMINTTAG=levelGearTier 2
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=1
+STAMINABONUS=2
+MANABONUS=1
+STAMINAREGENBONUS=1
+}
+
+[levelgear_ranger_weapon_20]
+{
+GET=0x13b1
+NAME=Dungeon Wildshot Bow
+COLOR=0x0590
+SECTIONID=levelgear_ranger_weapon_20
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 20
+CUSTOMINTTAG=classRequired 4
+CUSTOMINTTAG=levelGearTier 3
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=14
+HITCHANCE=4
+SWINGSPEEDINCREASE=2
+STAMINABONUS=3
+MANABONUS=2
+}
+
+[levelgear_ranger_chest_20]
+{
+GET=0x13cc
+NAME=Dungeon Trailwarden Tunic
+COLOR=0x0590
+SECTIONID=levelgear_ranger_chest_20
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 20
+CUSTOMINTTAG=classRequired 4
+CUSTOMINTTAG=levelGearTier 3
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=3
+STAMINABONUS=5
+MANABONUS=3
+STAMINAREGENBONUS=1
+}
+
+[levelgear_ranger_head_20]
+{
+GET=0x1db9
+NAME=Dungeon Trailwarden Cap
+COLOR=0x0590
+SECTIONID=levelgear_ranger_head_20
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 20
+CUSTOMINTTAG=classRequired 4
+CUSTOMINTTAG=levelGearTier 3
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=2
+STAMINABONUS=3
+MANABONUS=2
+STAMINAREGENBONUS=1
+}
+
+[levelgear_ranger_weapon_30]
+{
+GET=0x13b1
+NAME=Veteran Wildshot Bow
+COLOR=0x0590
+SECTIONID=levelgear_ranger_weapon_30
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 30
+CUSTOMINTTAG=classRequired 4
+CUSTOMINTTAG=levelGearTier 4
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=20
+HITCHANCE=5
+SWINGSPEEDINCREASE=3
+STAMINABONUS=5
+MANABONUS=3
+}
+
+[levelgear_ranger_chest_30]
+{
+GET=0x13cc
+NAME=Veteran Trailwarden Tunic
+COLOR=0x0590
+SECTIONID=levelgear_ranger_chest_30
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 30
+CUSTOMINTTAG=classRequired 4
+CUSTOMINTTAG=levelGearTier 4
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=4
+STAMINABONUS=7
+MANABONUS=4
+STAMINAREGENBONUS=1
+}
+
+[levelgear_ranger_head_30]
+{
+GET=0x1db9
+NAME=Veteran Trailwarden Cap
+COLOR=0x0590
+SECTIONID=levelgear_ranger_head_30
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 30
+CUSTOMINTTAG=classRequired 4
+CUSTOMINTTAG=levelGearTier 4
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=3
+STAMINABONUS=5
+MANABONUS=3
+STAMINAREGENBONUS=1
+}
+
+[levelgear_ranger_weapon_40]
+{
+GET=0x13b1
+NAME=Heroic Wildshot Bow
+COLOR=0x0590
+SECTIONID=levelgear_ranger_weapon_40
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 40
+CUSTOMINTTAG=classRequired 4
+CUSTOMINTTAG=levelGearTier 5
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=28
+HITCHANCE=8
+SWINGSPEEDINCREASE=4
+STAMINABONUS=7
+MANABONUS=4
+STAMINAREGENBONUS=1
+}
+
+[levelgear_ranger_chest_40]
+{
+GET=0x13cc
+NAME=Heroic Trailwarden Tunic
+COLOR=0x0590
+SECTIONID=levelgear_ranger_chest_40
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 40
+CUSTOMINTTAG=classRequired 4
+CUSTOMINTTAG=levelGearTier 5
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=5
+STAMINABONUS=10
+MANABONUS=5
+STAMINAREGENBONUS=2
+}
+
+[levelgear_ranger_head_40]
+{
+GET=0x1db9
+NAME=Heroic Trailwarden Cap
+COLOR=0x0590
+SECTIONID=levelgear_ranger_head_40
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 40
+CUSTOMINTTAG=classRequired 4
+CUSTOMINTTAG=levelGearTier 5
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=4
+STAMINABONUS=7
+MANABONUS=4
+STAMINAREGENBONUS=2
+}
+
+[levelgear_ranger_weapon_50]
+{
+GET=0x13b1
+NAME=Mythic Wildshot Bow
+COLOR=0x0590
+SECTIONID=levelgear_ranger_weapon_50
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 50
+CUSTOMINTTAG=classRequired 4
+CUSTOMINTTAG=levelGearTier 6
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=38
+HITCHANCE=10
+SWINGSPEEDINCREASE=5
+STAMINABONUS=10
+MANABONUS=5
+STAMINAREGENBONUS=2
+}
+
+[levelgear_ranger_chest_50]
+{
+GET=0x13cc
+NAME=Mythic Trailwarden Tunic
+COLOR=0x0590
+SECTIONID=levelgear_ranger_chest_50
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 50
+CUSTOMINTTAG=classRequired 4
+CUSTOMINTTAG=levelGearTier 6
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=7
+STAMINABONUS=14
+MANABONUS=7
+STAMINAREGENBONUS=3
+}
+
+[levelgear_ranger_head_50]
+{
+GET=0x1db9
+NAME=Mythic Trailwarden Cap
+COLOR=0x0590
+SECTIONID=levelgear_ranger_head_50
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 50
+CUSTOMINTTAG=classRequired 4
+CUSTOMINTTAG=levelGearTier 6
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=5
+STAMINABONUS=10
+MANABONUS=5
+STAMINAREGENBONUS=3
+}
+
+// Druid equipment
+
+[levelgear_druid_weapon_5]
+{
+GET=0x0e89
+NAME=Recruit Grovekeeper Staff
+COLOR=0x048a
+SECTIONID=levelgear_druid_weapon_5
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 5
+CUSTOMINTTAG=classRequired 5
+CUSTOMINTTAG=levelGearTier 1
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=3
+HITCHANCE=1
+MANABONUS=2
+HEALTHBONUS=1
+}
+
+[levelgear_druid_chest_5]
+{
+GET=0x1f03
+NAME=Recruit Grovekeeper Robe
+COLOR=0x048a
+SECTIONID=levelgear_druid_chest_5
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 5
+CUSTOMINTTAG=classRequired 5
+CUSTOMINTTAG=levelGearTier 1
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=1
+MANABONUS=2
+HEALTHBONUS=1
+}
+
+[levelgear_druid_head_5]
+{
+GET=0x1713
+NAME=Recruit Grovekeeper Hat
+COLOR=0x048a
+SECTIONID=levelgear_druid_head_5
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 5
+CUSTOMINTTAG=classRequired 5
+CUSTOMINTTAG=levelGearTier 1
+CUSTOMINTTAG=levelGearSlot 3
+MANABONUS=1
+HEALTHBONUS=1
+}
+
+[levelgear_druid_weapon_10]
+{
+GET=0x0e89
+NAME=Adventurer Grovekeeper Staff
+COLOR=0x048a
+SECTIONID=levelgear_druid_weapon_10
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 10
+CUSTOMINTTAG=classRequired 5
+CUSTOMINTTAG=levelGearTier 2
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=6
+HITCHANCE=2
+MANABONUS=3
+HEALTHBONUS=2
+}
+
+[levelgear_druid_chest_10]
+{
+GET=0x1f03
+NAME=Adventurer Grovekeeper Robe
+COLOR=0x048a
+SECTIONID=levelgear_druid_chest_10
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 10
+CUSTOMINTTAG=classRequired 5
+CUSTOMINTTAG=levelGearTier 2
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=2
+MANABONUS=3
+HEALTHBONUS=2
+MANAREGENBONUS=1
+}
+
+[levelgear_druid_head_10]
+{
+GET=0x1713
+NAME=Adventurer Grovekeeper Hat
+COLOR=0x048a
+SECTIONID=levelgear_druid_head_10
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 10
+CUSTOMINTTAG=classRequired 5
+CUSTOMINTTAG=levelGearTier 2
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=1
+MANABONUS=2
+HEALTHBONUS=1
+MANAREGENBONUS=1
+}
+
+[levelgear_druid_weapon_20]
+{
+GET=0x0e89
+NAME=Dungeon Grovekeeper Staff
+COLOR=0x048a
+SECTIONID=levelgear_druid_weapon_20
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 20
+CUSTOMINTTAG=classRequired 5
+CUSTOMINTTAG=levelGearTier 3
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=11
+HITCHANCE=3
+SWINGSPEEDINCREASE=1
+MANABONUS=4
+HEALTHBONUS=2
+}
+
+[levelgear_druid_chest_20]
+{
+GET=0x1f03
+NAME=Dungeon Grovekeeper Robe
+COLOR=0x048a
+SECTIONID=levelgear_druid_chest_20
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 20
+CUSTOMINTTAG=classRequired 5
+CUSTOMINTTAG=levelGearTier 3
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=3
+MANABONUS=5
+HEALTHBONUS=3
+MANAREGENBONUS=1
+}
+
+[levelgear_druid_head_20]
+{
+GET=0x1713
+NAME=Dungeon Grovekeeper Hat
+COLOR=0x048a
+SECTIONID=levelgear_druid_head_20
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 20
+CUSTOMINTTAG=classRequired 5
+CUSTOMINTTAG=levelGearTier 3
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=2
+MANABONUS=3
+HEALTHBONUS=2
+MANAREGENBONUS=1
+}
+
+[levelgear_druid_weapon_30]
+{
+GET=0x0e89
+NAME=Veteran Grovekeeper Staff
+COLOR=0x048a
+SECTIONID=levelgear_druid_weapon_30
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 30
+CUSTOMINTTAG=classRequired 5
+CUSTOMINTTAG=levelGearTier 4
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=16
+HITCHANCE=4
+SWINGSPEEDINCREASE=2
+MANABONUS=7
+HEALTHBONUS=4
+}
+
+[levelgear_druid_chest_30]
+{
+GET=0x1f03
+NAME=Veteran Grovekeeper Robe
+COLOR=0x048a
+SECTIONID=levelgear_druid_chest_30
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 30
+CUSTOMINTTAG=classRequired 5
+CUSTOMINTTAG=levelGearTier 4
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=4
+MANABONUS=7
+HEALTHBONUS=4
+MANAREGENBONUS=1
+}
+
+[levelgear_druid_head_30]
+{
+GET=0x1713
+NAME=Veteran Grovekeeper Hat
+COLOR=0x048a
+SECTIONID=levelgear_druid_head_30
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 30
+CUSTOMINTTAG=classRequired 5
+CUSTOMINTTAG=levelGearTier 4
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=3
+MANABONUS=5
+HEALTHBONUS=3
+MANAREGENBONUS=1
+}
+
+[levelgear_druid_weapon_40]
+{
+GET=0x0e89
+NAME=Heroic Grovekeeper Staff
+COLOR=0x048a
+SECTIONID=levelgear_druid_weapon_40
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 40
+CUSTOMINTTAG=classRequired 5
+CUSTOMINTTAG=levelGearTier 5
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=22
+HITCHANCE=6
+SWINGSPEEDINCREASE=3
+MANABONUS=9
+HEALTHBONUS=5
+MANAREGENBONUS=1
+}
+
+[levelgear_druid_chest_40]
+{
+GET=0x1f03
+NAME=Heroic Grovekeeper Robe
+COLOR=0x048a
+SECTIONID=levelgear_druid_chest_40
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 40
+CUSTOMINTTAG=classRequired 5
+CUSTOMINTTAG=levelGearTier 5
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=5
+MANABONUS=10
+HEALTHBONUS=5
+MANAREGENBONUS=2
+}
+
+[levelgear_druid_head_40]
+{
+GET=0x1713
+NAME=Heroic Grovekeeper Hat
+COLOR=0x048a
+SECTIONID=levelgear_druid_head_40
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 40
+CUSTOMINTTAG=classRequired 5
+CUSTOMINTTAG=levelGearTier 5
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=4
+MANABONUS=7
+HEALTHBONUS=4
+MANAREGENBONUS=2
+}
+
+[levelgear_druid_weapon_50]
+{
+GET=0x0e89
+NAME=Mythic Grovekeeper Staff
+COLOR=0x048a
+SECTIONID=levelgear_druid_weapon_50
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 50
+CUSTOMINTTAG=classRequired 5
+CUSTOMINTTAG=levelGearTier 6
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=30
+HITCHANCE=8
+SWINGSPEEDINCREASE=4
+MANABONUS=13
+HEALTHBONUS=7
+MANAREGENBONUS=2
+}
+
+[levelgear_druid_chest_50]
+{
+GET=0x1f03
+NAME=Mythic Grovekeeper Robe
+COLOR=0x048a
+SECTIONID=levelgear_druid_chest_50
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 50
+CUSTOMINTTAG=classRequired 5
+CUSTOMINTTAG=levelGearTier 6
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=7
+MANABONUS=14
+HEALTHBONUS=7
+MANAREGENBONUS=3
+}
+
+[levelgear_druid_head_50]
+{
+GET=0x1713
+NAME=Mythic Grovekeeper Hat
+COLOR=0x048a
+SECTIONID=levelgear_druid_head_50
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 50
+CUSTOMINTTAG=classRequired 5
+CUSTOMINTTAG=levelGearTier 6
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=5
+MANABONUS=10
+HEALTHBONUS=5
+MANAREGENBONUS=3
+}
+
+// Cleric equipment
+
+[levelgear_cleric_weapon_5]
+{
+GET=0x0f5c
+NAME=Recruit Dawn Mace
+COLOR=0x048e
+SECTIONID=levelgear_cleric_weapon_5
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 5
+CUSTOMINTTAG=classRequired 6
+CUSTOMINTTAG=levelGearTier 1
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=4
+HITCHANCE=1
+MANABONUS=2
+HEALTHBONUS=2
+}
+
+[levelgear_cleric_chest_5]
+{
+GET=0x13bf
+NAME=Recruit Dawnkeeper Hauberk
+COLOR=0x048e
+SECTIONID=levelgear_cleric_chest_5
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 5
+CUSTOMINTTAG=classRequired 6
+CUSTOMINTTAG=levelGearTier 1
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=1
+MANABONUS=2
+HEALTHBONUS=2
+}
+
+[levelgear_cleric_head_5]
+{
+GET=0x1412
+NAME=Recruit Dawnkeeper Helm
+COLOR=0x048e
+SECTIONID=levelgear_cleric_head_5
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 5
+CUSTOMINTTAG=classRequired 6
+CUSTOMINTTAG=levelGearTier 1
+CUSTOMINTTAG=levelGearSlot 3
+MANABONUS=1
+HEALTHBONUS=1
+}
+
+[levelgear_cleric_weapon_10]
+{
+GET=0x0f5c
+NAME=Adventurer Dawn Mace
+COLOR=0x048e
+SECTIONID=levelgear_cleric_weapon_10
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 10
+CUSTOMINTTAG=classRequired 6
+CUSTOMINTTAG=levelGearTier 2
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=8
+HITCHANCE=2
+MANABONUS=3
+HEALTHBONUS=2
+}
+
+[levelgear_cleric_chest_10]
+{
+GET=0x13bf
+NAME=Adventurer Dawnkeeper Hauberk
+COLOR=0x048e
+SECTIONID=levelgear_cleric_chest_10
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 10
+CUSTOMINTTAG=classRequired 6
+CUSTOMINTTAG=levelGearTier 2
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=2
+MANABONUS=3
+HEALTHBONUS=2
+MANAREGENBONUS=1
+}
+
+[levelgear_cleric_head_10]
+{
+GET=0x1412
+NAME=Adventurer Dawnkeeper Helm
+COLOR=0x048e
+SECTIONID=levelgear_cleric_head_10
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 10
+CUSTOMINTTAG=classRequired 6
+CUSTOMINTTAG=levelGearTier 2
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=1
+MANABONUS=2
+HEALTHBONUS=2
+MANAREGENBONUS=1
+}
+
+[levelgear_cleric_weapon_20]
+{
+GET=0x0f5c
+NAME=Dungeon Dawn Mace
+COLOR=0x048e
+SECTIONID=levelgear_cleric_weapon_20
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 20
+CUSTOMINTTAG=classRequired 6
+CUSTOMINTTAG=levelGearTier 3
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=14
+HITCHANCE=3
+SWINGSPEEDINCREASE=1
+MANABONUS=4
+HEALTHBONUS=3
+}
+
+[levelgear_cleric_chest_20]
+{
+GET=0x13bf
+NAME=Dungeon Dawnkeeper Hauberk
+COLOR=0x048e
+SECTIONID=levelgear_cleric_chest_20
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 20
+CUSTOMINTTAG=classRequired 6
+CUSTOMINTTAG=levelGearTier 3
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=3
+MANABONUS=5
+HEALTHBONUS=4
+MANAREGENBONUS=1
+}
+
+[levelgear_cleric_head_20]
+{
+GET=0x1412
+NAME=Dungeon Dawnkeeper Helm
+COLOR=0x048e
+SECTIONID=levelgear_cleric_head_20
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 20
+CUSTOMINTTAG=classRequired 6
+CUSTOMINTTAG=levelGearTier 3
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=2
+MANABONUS=3
+HEALTHBONUS=2
+MANAREGENBONUS=1
+}
+
+[levelgear_cleric_weapon_30]
+{
+GET=0x0f5c
+NAME=Veteran Dawn Mace
+COLOR=0x048e
+SECTIONID=levelgear_cleric_weapon_30
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 30
+CUSTOMINTTAG=classRequired 6
+CUSTOMINTTAG=levelGearTier 4
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=20
+HITCHANCE=4
+SWINGSPEEDINCREASE=2
+MANABONUS=7
+HEALTHBONUS=5
+}
+
+[levelgear_cleric_chest_30]
+{
+GET=0x13bf
+NAME=Veteran Dawnkeeper Hauberk
+COLOR=0x048e
+SECTIONID=levelgear_cleric_chest_30
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 30
+CUSTOMINTTAG=classRequired 6
+CUSTOMINTTAG=levelGearTier 4
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=4
+MANABONUS=7
+HEALTHBONUS=5
+MANAREGENBONUS=1
+}
+
+[levelgear_cleric_head_30]
+{
+GET=0x1412
+NAME=Veteran Dawnkeeper Helm
+COLOR=0x048e
+SECTIONID=levelgear_cleric_head_30
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 30
+CUSTOMINTTAG=classRequired 6
+CUSTOMINTTAG=levelGearTier 4
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=3
+MANABONUS=5
+HEALTHBONUS=4
+MANAREGENBONUS=1
+}
+
+[levelgear_cleric_weapon_40]
+{
+GET=0x0f5c
+NAME=Heroic Dawn Mace
+COLOR=0x048e
+SECTIONID=levelgear_cleric_weapon_40
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 40
+CUSTOMINTTAG=classRequired 6
+CUSTOMINTTAG=levelGearTier 5
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=28
+HITCHANCE=6
+SWINGSPEEDINCREASE=3
+MANABONUS=9
+HEALTHBONUS=6
+MANAREGENBONUS=1
+}
+
+[levelgear_cleric_chest_40]
+{
+GET=0x13bf
+NAME=Heroic Dawnkeeper Hauberk
+COLOR=0x048e
+SECTIONID=levelgear_cleric_chest_40
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 40
+CUSTOMINTTAG=classRequired 6
+CUSTOMINTTAG=levelGearTier 5
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=5
+MANABONUS=10
+HEALTHBONUS=7
+MANAREGENBONUS=2
+}
+
+[levelgear_cleric_head_40]
+{
+GET=0x1412
+NAME=Heroic Dawnkeeper Helm
+COLOR=0x048e
+SECTIONID=levelgear_cleric_head_40
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 40
+CUSTOMINTTAG=classRequired 6
+CUSTOMINTTAG=levelGearTier 5
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=4
+MANABONUS=7
+HEALTHBONUS=5
+MANAREGENBONUS=2
+}
+
+[levelgear_cleric_weapon_50]
+{
+GET=0x0f5c
+NAME=Mythic Dawn Mace
+COLOR=0x048e
+SECTIONID=levelgear_cleric_weapon_50
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 50
+CUSTOMINTTAG=classRequired 6
+CUSTOMINTTAG=levelGearTier 6
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=38
+HITCHANCE=8
+SWINGSPEEDINCREASE=4
+MANABONUS=13
+HEALTHBONUS=9
+MANAREGENBONUS=2
+}
+
+[levelgear_cleric_chest_50]
+{
+GET=0x13bf
+NAME=Mythic Dawnkeeper Hauberk
+COLOR=0x048e
+SECTIONID=levelgear_cleric_chest_50
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 50
+CUSTOMINTTAG=classRequired 6
+CUSTOMINTTAG=levelGearTier 6
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=7
+MANABONUS=14
+HEALTHBONUS=10
+MANAREGENBONUS=3
+}
+
+[levelgear_cleric_head_50]
+{
+GET=0x1412
+NAME=Mythic Dawnkeeper Helm
+COLOR=0x048e
+SECTIONID=levelgear_cleric_head_50
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 50
+CUSTOMINTTAG=classRequired 6
+CUSTOMINTTAG=levelGearTier 6
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=5
+MANABONUS=10
+HEALTHBONUS=7
+MANAREGENBONUS=3
+}
+
+// Bard equipment
+
+[levelgear_bard_weapon_5]
+{
+GET=0x0e81
+NAME=Recruit Virtuoso Crook
+COLOR=0x04ad
+SECTIONID=levelgear_bard_weapon_5
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 5
+CUSTOMINTTAG=classRequired 7
+CUSTOMINTTAG=levelGearTier 1
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=3
+HITCHANCE=1
+SWINGSPEEDINCREASE=1
+MANABONUS=1
+STAMINABONUS=1
+}
+
+[levelgear_bard_chest_5]
+{
+GET=0x1f03
+NAME=Recruit Virtuoso Robe
+COLOR=0x04ad
+SECTIONID=levelgear_bard_chest_5
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 5
+CUSTOMINTTAG=classRequired 7
+CUSTOMINTTAG=levelGearTier 1
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=1
+MANABONUS=2
+STAMINABONUS=1
+}
+
+[levelgear_bard_head_5]
+{
+GET=0x171a
+NAME=Recruit Virtuoso Feathered Hat
+COLOR=0x04ad
+SECTIONID=levelgear_bard_head_5
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 5
+CUSTOMINTTAG=classRequired 7
+CUSTOMINTTAG=levelGearTier 1
+CUSTOMINTTAG=levelGearSlot 3
+MANABONUS=1
+STAMINABONUS=1
+}
+
+[levelgear_bard_weapon_10]
+{
+GET=0x0e81
+NAME=Adventurer Virtuoso Crook
+COLOR=0x04ad
+SECTIONID=levelgear_bard_weapon_10
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 10
+CUSTOMINTTAG=classRequired 7
+CUSTOMINTTAG=levelGearTier 2
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=6
+HITCHANCE=3
+SWINGSPEEDINCREASE=1
+MANABONUS=2
+STAMINABONUS=1
+}
+
+[levelgear_bard_chest_10]
+{
+GET=0x1f03
+NAME=Adventurer Virtuoso Robe
+COLOR=0x04ad
+SECTIONID=levelgear_bard_chest_10
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 10
+CUSTOMINTTAG=classRequired 7
+CUSTOMINTTAG=levelGearTier 2
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=2
+MANABONUS=3
+STAMINABONUS=2
+MANAREGENBONUS=1
+}
+
+[levelgear_bard_head_10]
+{
+GET=0x171a
+NAME=Adventurer Virtuoso Feathered Hat
+COLOR=0x04ad
+SECTIONID=levelgear_bard_head_10
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 10
+CUSTOMINTTAG=classRequired 7
+CUSTOMINTTAG=levelGearTier 2
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=1
+MANABONUS=2
+STAMINABONUS=1
+MANAREGENBONUS=1
+}
+
+[levelgear_bard_weapon_20]
+{
+GET=0x0e81
+NAME=Dungeon Virtuoso Crook
+COLOR=0x04ad
+SECTIONID=levelgear_bard_weapon_20
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 20
+CUSTOMINTTAG=classRequired 7
+CUSTOMINTTAG=levelGearTier 3
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=11
+HITCHANCE=4
+SWINGSPEEDINCREASE=2
+MANABONUS=3
+STAMINABONUS=2
+}
+
+[levelgear_bard_chest_20]
+{
+GET=0x1f03
+NAME=Dungeon Virtuoso Robe
+COLOR=0x04ad
+SECTIONID=levelgear_bard_chest_20
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 20
+CUSTOMINTTAG=classRequired 7
+CUSTOMINTTAG=levelGearTier 3
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=3
+MANABONUS=5
+STAMINABONUS=3
+MANAREGENBONUS=1
+}
+
+[levelgear_bard_head_20]
+{
+GET=0x171a
+NAME=Dungeon Virtuoso Feathered Hat
+COLOR=0x04ad
+SECTIONID=levelgear_bard_head_20
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 20
+CUSTOMINTTAG=classRequired 7
+CUSTOMINTTAG=levelGearTier 3
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=2
+MANABONUS=3
+STAMINABONUS=2
+MANAREGENBONUS=1
+}
+
+[levelgear_bard_weapon_30]
+{
+GET=0x0e81
+NAME=Veteran Virtuoso Crook
+COLOR=0x04ad
+SECTIONID=levelgear_bard_weapon_30
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 30
+CUSTOMINTTAG=classRequired 7
+CUSTOMINTTAG=levelGearTier 4
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=16
+HITCHANCE=5
+SWINGSPEEDINCREASE=3
+MANABONUS=5
+STAMINABONUS=3
+}
+
+[levelgear_bard_chest_30]
+{
+GET=0x1f03
+NAME=Veteran Virtuoso Robe
+COLOR=0x04ad
+SECTIONID=levelgear_bard_chest_30
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 30
+CUSTOMINTTAG=classRequired 7
+CUSTOMINTTAG=levelGearTier 4
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=4
+MANABONUS=7
+STAMINABONUS=4
+MANAREGENBONUS=1
+}
+
+[levelgear_bard_head_30]
+{
+GET=0x171a
+NAME=Veteran Virtuoso Feathered Hat
+COLOR=0x04ad
+SECTIONID=levelgear_bard_head_30
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 30
+CUSTOMINTTAG=classRequired 7
+CUSTOMINTTAG=levelGearTier 4
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=3
+MANABONUS=5
+STAMINABONUS=3
+MANAREGENBONUS=1
+}
+
+[levelgear_bard_weapon_40]
+{
+GET=0x0e81
+NAME=Heroic Virtuoso Crook
+COLOR=0x04ad
+SECTIONID=levelgear_bard_weapon_40
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 40
+CUSTOMINTTAG=classRequired 7
+CUSTOMINTTAG=levelGearTier 5
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=22
+HITCHANCE=8
+SWINGSPEEDINCREASE=4
+MANABONUS=7
+STAMINABONUS=4
+MANAREGENBONUS=1
+}
+
+[levelgear_bard_chest_40]
+{
+GET=0x1f03
+NAME=Heroic Virtuoso Robe
+COLOR=0x04ad
+SECTIONID=levelgear_bard_chest_40
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 40
+CUSTOMINTTAG=classRequired 7
+CUSTOMINTTAG=levelGearTier 5
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=5
+MANABONUS=10
+STAMINABONUS=5
+MANAREGENBONUS=2
+}
+
+[levelgear_bard_head_40]
+{
+GET=0x171a
+NAME=Heroic Virtuoso Feathered Hat
+COLOR=0x04ad
+SECTIONID=levelgear_bard_head_40
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 40
+CUSTOMINTTAG=classRequired 7
+CUSTOMINTTAG=levelGearTier 5
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=4
+MANABONUS=7
+STAMINABONUS=4
+MANAREGENBONUS=2
+}
+
+[levelgear_bard_weapon_50]
+{
+GET=0x0e81
+NAME=Mythic Virtuoso Crook
+COLOR=0x04ad
+SECTIONID=levelgear_bard_weapon_50
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 50
+CUSTOMINTTAG=classRequired 7
+CUSTOMINTTAG=levelGearTier 6
+CUSTOMINTTAG=levelGearSlot 1
+DAMAGEINCREASE=30
+HITCHANCE=10
+SWINGSPEEDINCREASE=5
+MANABONUS=10
+STAMINABONUS=5
+MANAREGENBONUS=2
+}
+
+[levelgear_bard_chest_50]
+{
+GET=0x1f03
+NAME=Mythic Virtuoso Robe
+COLOR=0x04ad
+SECTIONID=levelgear_bard_chest_50
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 50
+CUSTOMINTTAG=classRequired 7
+CUSTOMINTTAG=levelGearTier 6
+CUSTOMINTTAG=levelGearSlot 2
+DEFENSECHANCE=7
+MANABONUS=14
+STAMINABONUS=7
+MANAREGENBONUS=3
+}
+
+[levelgear_bard_head_50]
+{
+GET=0x171a
+NAME=Mythic Virtuoso Feathered Hat
+COLOR=0x04ad
+SECTIONID=levelgear_bard_head_50
+SCRIPT=2517
+CUSTOMINTTAG=levelRequired 50
+CUSTOMINTTAG=classRequired 7
+CUSTOMINTTAG=levelGearTier 6
+CUSTOMINTTAG=levelGearSlot 3
+DEFENSECHANCE=5
+MANABONUS=10
+STAMINABONUS=5
+MANAREGENBONUS=3
+}
+
+

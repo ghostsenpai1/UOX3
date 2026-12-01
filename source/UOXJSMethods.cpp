@@ -12813,35 +12813,46 @@ bool CChar_HasBeenOwner( JSContext *cx, unsigned argc, JS::Value* vp )
 
 //o------------------------------------------------------------------------------------------------o
 //|	Function	-	CChar_CalculateControlChance()
-//|	Prototype	-	int CalculateControlChance( pChar )
+//|	Prototype	-	int CalculateControlChance( controller[, commandType] )
 //o------------------------------------------------------------------------------------------------o
-//|	Purpose		-	Returns chance (in values ranging from 0 to 1000) of pChar (player) successfully controlling mChar (pet)
+//|	Purpose		-	Returns the script-adjusted chance (0 to 1000) of controller successfully controlling this pet
 //o------------------------------------------------------------------------------------------------o
 bool CChar_CalculateControlChance( JSContext *cx, unsigned argc, JS::Value* vp )
 {
 	auto args = JS::CallArgsFromVp(argc, vp);
 	auto  obj = getThis( cx, args );
-	if( argc != 1 )
+	if( argc < 1 || argc > 2 )
 	{
-		ScriptError( cx, "CalculateControlChance: Invalid number of arguments (takes 1 - pChar)" );
+		ScriptError( cx, "CalculateControlChance: Invalid number of arguments (takes 1 or 2)" );
 		return false;
 	}
 
-	CChar *mChar = GetWrappedObject<CChar>( obj, &UOXChar_class );
-	if( !ValidateObject( mChar ))
+	CChar *pet = GetWrappedObject<CChar>( obj, &UOXChar_class );
+	if( !ValidateObject( pet ))
 	{
 		ScriptError( cx, "CalculateControlChance: Passed an invalid Character" );
 		return false;
 	}
 
-	CChar *pChar = GetWrappedObject<CChar>( args.get( 0 ), &UOXChar_class );
-	if( !ValidateObject( pChar ))
+	CChar *controller = GetWrappedObject<CChar>( args.get( 0 ), &UOXChar_class );
+	if( !ValidateObject( controller ))
 	{
 		ScriptError( cx, "CalculateControlChance: Invalid Character passed as parameter" );
 		return false;
 	}
+	if( argc == 2 && !args.get( 1 ).isInt32() )
+	{
+		ScriptError( cx, "CalculateControlChance: commandType must be an integer" );
+		return false;
+	}
 
-	UI16 petControlChance = Skills->CalculatePetControlChance( mChar, pChar );
+	const SI32 requestedCommand = ( argc == 2 ? args.get( 1 ).toInt32() : PETCOMMAND_GENERIC );
+	if( requestedCommand < PETCOMMAND_GENERIC || requestedCommand > PETCOMMAND_RELEASE )
+	{
+		ScriptError( cx, "CalculateControlChance: commandType is outside the PetCommandType range" );
+		return false;
+	}
+	UI16 petControlChance = Skills->CalculatePetControlChance( controller, pet, static_cast<UI08>( requestedCommand ));
 
 	args.rval().setInt32(  petControlChance  );
 	return true;

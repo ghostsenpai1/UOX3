@@ -4346,7 +4346,7 @@
         { "name": "BoltEffect",                    "cppName": "CChar_BoltEffect",                    "params": { "num":  0, "list": [] }, "returns": "void" },
         { "name": "BreakConcentration",            "cppName": "CChar_BreakConcentration",            "params": { "num":  0, "list": [] }, "returns": "void" },
         { "name": "BuyFrom",                       "cppName": "CMisc_BuyFrom",                       "params": { "num":  1, "list": [ { "name": "npc",    "type": "Character", "required": true } ] }, "returns": "void" },
-        { "name": "CalculateControlChance",        "cppName": "CChar_CalculateControlChance",        "params": { "num":  1, "list": [ { "name": "target", "type": "Character", "required": true } ] }, "returns": "number" },
+        { "name": "CalculateControlChance",        "cppName": "CChar_CalculateControlChance",        "params": { "num":  1, "max": 2, "list": [ { "name": "controller", "type": "Character", "required": true }, { "name": "commandType", "type": "PetCommandType", "required": false } ] }, "returns": "number" },
         { "name": "CastSpell",                     "cppName": "CChar_CastSpell",                     "params": { "num":  1, "max": 2, "list": [
           { "name": "spellNum",  "type": "number",  "required": true },
           { "name": "immediate", "type": "boolean", "required": false } 
@@ -6283,6 +6283,19 @@
         { "label": "VT_INVISIBLE",   "value": 2, "comment": "Magically Hidden" },
         { "label": "VT_PERMHIDDEN",  "value": 3, "comment": "Permanent Hidden (GM Hidden)" },
         { "label": "VT_GHOSTHIDDEN", "value": 4, "comment": "Hidden because the player is a ghost" }
+      ]
+    },
+    {
+      "name": "PetCommandType",
+      "values": [
+        { "label": "PETCOMMAND_GENERIC", "value": 0 },
+        { "label": "PETCOMMAND_FOLLOW", "value": 1 },
+        { "label": "PETCOMMAND_STAY", "value": 2 },
+        { "label": "PETCOMMAND_GUARD", "value": 3 },
+        { "label": "PETCOMMAND_ATTACK", "value": 4 },
+        { "label": "PETCOMMAND_TRANSFER", "value": 5 },
+        { "label": "PETCOMMAND_FRIEND", "value": 6 },
+        { "label": "PETCOMMAND_RELEASE", "value": 7 }
       ]
     },
     {
@@ -8688,6 +8701,46 @@
         ]
       },
       "returns": "boolean"
+    },
+    {
+      "name": "onPetCommandResult",
+      "cppName": "OnPetCommandResult",
+      "params": {
+        "list": [
+          { "name": "controller", "type": "Character", "required": true },
+          { "name": "pet", "type": "Character", "required": true },
+          { "name": "commandType", "type": "PetCommandType", "required": true },
+          { "name": "succeeded", "type": "boolean", "required": true },
+          { "name": "currentLoyaltyChange", "type": "number", "required": true }
+        ]
+      },
+      "returns": "number | null | undefined"
+    },
+    {
+      "name": "onPetControlChance",
+      "cppName": "OnPetControlChance",
+      "params": {
+        "list": [
+          { "name": "controller", "type": "Character", "required": true },
+          { "name": "pet", "type": "Character", "required": true },
+          { "name": "commandType", "type": "PetCommandType", "required": true },
+          { "name": "currentChance", "type": "number", "required": true }
+        ]
+      },
+      "returns": "number | null | undefined"
+    },
+    {
+      "name": "onPetTransferAttempt",
+      "cppName": "OnPetTransferAttempt",
+      "params": {
+        "list": [
+          { "name": "oldOwner", "type": "Character", "required": true },
+          { "name": "newOwner", "type": "Character", "required": true },
+          { "name": "pet", "type": "Character", "required": true },
+          { "name": "isMount", "type": "boolean", "required": true }
+        ]
+      },
+      "returns": "boolean | null | undefined"
     },
     {
       "name": "onMakeItem",

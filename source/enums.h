@@ -683,6 +683,20 @@ enum TargetIds
 	TARGET_NOFUNC
 };
 
+// Identifies the pet command being evaluated by the scriptable pet-control
+// pipeline. Keep these values stable; JavaScript receives them as commandType.
+enum PetCommandType
+{
+	PETCOMMAND_GENERIC = 0,
+	PETCOMMAND_FOLLOW,
+	PETCOMMAND_STAY,
+	PETCOMMAND_GUARD,
+	PETCOMMAND_ATTACK,
+	PETCOMMAND_TRANSFER,
+	PETCOMMAND_FRIEND,
+	PETCOMMAND_RELEASE
+};
+
 enum VisibleTypes
 {
 	VT_VISIBLE			= 0,	// Visible to All

@@ -7,6 +7,7 @@ const classesPerPage = 4;
 const abilitiesPerPage = 4;
 const professionsPerPage = 4;
 const spellsPerPage = 6;
+const rangerClassId = 4;
 
 /** Load display and progression data from dfndata/race/classes.dfn. */
 function GetClassProfile( classId )
@@ -901,4 +902,69 @@ function onGumpPress( pSocket, buttonId, gumpData )
 			pSocket.SysMessage( buttonId <= 3 ? "That attribute cannot be increased." : "That maximum resource cannot be increased." );
 		DisplayLevelGump( pUser );
 	}
+}
+
+/**
+ * Apply Ranger level progression after the core calculates the classic
+ * control chance. Returning null leaves the current result unchanged.
+ * @param {Character} controller
+ * @param {Character} pet
+ * @param {PetCommandType} commandType
+ * @param {number} currentChance
+ * @returns {number | null}
+ */
+function onPetControlChance( controller, pet, commandType, currentChance )
+{
+	if( !GetServerSetting( "LevelSystemEnabled" ) || !ValidateObject( controller ) ||
+		!ValidateObject( pet ) || controller.npc || controller.levelClass != rangerClassId )
+		return null;
+
+	// Summoned creatures and naturally easy pets keep their guaranteed result.
+	if( pet.isDispellable || currentChance >= 1000 )
+		return currentChance;
+
+	const levelDifference = controller.level - pet.level;
+	const rangerLevelBonus = controller.level * 3;
+	const levelDifferenceBonus = Math.max( -200, Math.min( 100, levelDifference * 10 ));
+	return Math.max( 0, Math.min( 1000, currentChance + rangerLevelBonus + levelDifferenceBonus ));
+}
+
+/**
+ * Rangers lose less loyalty on failed commands as they gain levels.
+ * @param {Character} controller
+ * @param {Character} pet
+ * @param {PetCommandType} commandType
+ * @param {boolean} succeeded
+ * @param {number} currentLoyaltyChange
+ * @returns {number | null}
+ */
+function onPetCommandResult( controller, pet, commandType, succeeded, currentLoyaltyChange )
+{
+	if( !GetServerSetting( "LevelSystemEnabled" ) || !ValidateObject( controller ) ||
+		!ValidateObject( pet ) || controller.npc || controller.levelClass != rangerClassId )
+		return null;
+	if( succeeded || currentLoyaltyChange >= 0 )
+		return currentLoyaltyChange;
+
+	const loyaltyProtection = Math.floor( controller.level / 20 );
+	return Math.min( -1, currentLoyaltyChange + loyaltyProtection );
+}
+
+/**
+ * In level mode every class may receive a rideable mount. Other pets require
+ * a Ranger whose level meets or exceeds the pet's level.
+ * @param {Character} oldOwner
+ * @param {Character} newOwner
+ * @param {Character} pet
+ * @param {boolean} isMount
+ * @returns {boolean | null}
+ */
+function onPetTransferAttempt( oldOwner, newOwner, pet, isMount )
+{
+	if( !GetServerSetting( "LevelSystemEnabled" ) || !ValidateObject( oldOwner ) ||
+		!ValidateObject( newOwner ) || !ValidateObject( pet ))
+		return null;
+	if( isMount )
+		return true;
+	return !newOwner.npc && newOwner.levelClass == rangerClassId && newOwner.level >= pet.level;
 }

@@ -48,6 +48,19 @@ inline bool FindString( std::string toCheck, std::string toFind )
 	return ( toCheck.find( toFind ) != std::string::npos );
 }
 
+UI08 PetCommandFromTarget( TargetIds targetId )
+{
+	switch( targetId )
+	{
+		case TARGET_FOLLOW: return PETCOMMAND_FOLLOW;
+		case TARGET_ATTACK: return PETCOMMAND_ATTACK;
+		case TARGET_TRANSFER: return PETCOMMAND_TRANSFER;
+		case TARGET_GUARD: return PETCOMMAND_GUARD;
+		case TARGET_FRIEND: return PETCOMMAND_FRIEND;
+		default: return PETCOMMAND_GENERIC;
+	}
+}
+
 //o------------------------------------------------------------------------------------------------o
 //|	Function	-	FindNearbyNPCs()
 //o------------------------------------------------------------------------------------------------o
@@ -719,7 +732,7 @@ bool CPetMultiResponse::Handle( CSocket *mSock, CChar *mChar, CChar *petNpc )
 		{
 			if( ValidateObject( nearbyNpc ) && nearbyNpc->GetOwnerObj() == mChar )
 			{
-				if( Npcs->CanControlPet( mChar, nearbyNpc, isRestricted, checkDifficulty ))
+				if( Npcs->CanControlPet( mChar, nearbyNpc, isRestricted, checkDifficulty, false, false, PetCommandFromTarget( targId )))
 				{
 					UI08 cursorType = 0;
 					if( targId == 25 ) // Guard
@@ -745,7 +758,7 @@ bool CPetMultiResponse::Handle( CSocket *mSock, CChar *mChar, CChar *petNpc )
 
 		if( FindString( ourText, oldstrutil::upper( npcName )))
 		{
-			if( Npcs->CanControlPet( mChar, petNpc, isRestricted, checkDifficulty ))
+			if( Npcs->CanControlPet( mChar, petNpc, isRestricted, checkDifficulty, false, false, PetCommandFromTarget( targId )))
 			{
 				mSock->TempObj( petNpc );
 				UI08 cursorType = 0;
@@ -774,7 +787,7 @@ bool CPetReleaseResponse::Handle( CSocket *mSock, CChar *mChar, CChar *petNpc )
 	std::string npcName = GetNpcDictName( petNpc, mSock, NRS_SYSTEM );
 	if( FindString( ourText, oldstrutil::upper( npcName )))
 	{
-		if( Npcs->CanControlPet( mChar, petNpc, true, false ))
+		if( Npcs->CanControlPet( mChar, petNpc, true, false, false, false, PETCOMMAND_RELEASE ))
 		{
 			std::vector<UI16> scriptTriggers = petNpc->GetScriptTriggers();
 			for( auto scriptTrig : scriptTriggers )
@@ -818,7 +831,7 @@ bool CPetGuardResponse::Handle( CSocket *mSock, CChar *mChar, CChar *petNpc )
 	std::string npcName = GetNpcDictName( petNpc, mSock, NRS_SYSTEM );
 	if( saidAll || FindString( ourText, oldstrutil::upper( npcName )))
 	{
-		if( Npcs->CanControlPet( mChar, petNpc, false, true ))
+		if( Npcs->CanControlPet( mChar, petNpc, false, true, false, false, PETCOMMAND_GUARD ))
 		{
 			Npcs->StopPetGuarding( petNpc );
 			mSock->SysMessage( 1321 ); // Your pet is now guarding you.
@@ -853,7 +866,7 @@ bool CPetAttackResponse::Handle( CSocket *mSock, CChar *mChar, CChar *petNpc )
 			mSock->SysMessage( 19302 );// The dead pet cannot attack.
 			return true;
 		}
-		if( Npcs->CanControlPet( mChar, petNpc, false, true ))
+		if( Npcs->CanControlPet( mChar, petNpc, false, true, false, false, PETCOMMAND_ATTACK ))
 		{
 			Npcs->StopPetGuarding( petNpc );
 			mSock->TempObj( petNpc );
@@ -882,7 +895,7 @@ bool CPetComeResponse::Handle( CSocket *mSock, CChar *mChar, CChar *petNpc )
 	std::string npcName = GetNpcDictName( petNpc, mSock, NRS_SYSTEM );
 	if( saidAll || FindString( ourText, oldstrutil::upper( npcName )))
 	{
-		if( Npcs->CanControlPet( mChar, petNpc, false, true ))
+		if( Npcs->CanControlPet( mChar, petNpc, false, true, false, false, PETCOMMAND_FOLLOW ))
 		{
 			Npcs->StopPetGuarding( petNpc );
 			petNpc->SetFTarg( mChar );
@@ -908,7 +921,7 @@ bool CPetStayResponse::Handle( CSocket *mSock, CChar *mChar, CChar *petNpc )
 	std::string npcName = GetNpcDictName( petNpc, mSock, NRS_SYSTEM );
 	if( saidAll || FindString( ourText, oldstrutil::upper( npcName )))
 	{
-		if( Npcs->CanControlPet( mChar, petNpc, false, true ))
+		if( Npcs->CanControlPet( mChar, petNpc, false, true, false, false, PETCOMMAND_STAY ))
 		{
 			Npcs->StopPetGuarding( petNpc );
 			petNpc->SetFTarg( nullptr );

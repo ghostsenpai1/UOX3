@@ -1896,6 +1896,18 @@ void HandleDeath( CChar *mChar, CChar *attacker )
 		}
 	}
 
+	// Roll level-system class equipment before character scripts. Some special
+	// NPC scripts consume onDeath, so using the normal global fallback would
+	// silently skip their loot roll. Classic mode never invokes this hook.
+	if( mChar->IsNpc() && cwmWorldState->ServerData()->LevelSystemEnabled() )
+	{
+		cScript *levelEquipmentScript = JSMapping->GetScript( static_cast<UI16>( 2517 ));
+		if( levelEquipmentScript != nullptr )
+		{
+			levelEquipmentScript->OnDeath( mChar, iCorpse );
+		}
+	}
+
 	auto onDeathEventHandled = false;
 	std::vector<UI16> scriptTriggers = mChar->GetScriptTriggers();
 	for( auto scriptTrig : scriptTriggers )

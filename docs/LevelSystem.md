@@ -130,6 +130,27 @@ owns or is allowed to use. Existing ownership and special race/gender mount
 rules remain in force. With `LEVELSYSTEMENABLED=0`, `CANTAME` and `TAMELEVEL`
 are ignored and the original UO taming difficulty and mounting behavior apply.
 
+Pet control is exposed through normal object script triggers rather than a
+fixed level-system script ID. The core first calculates its classic result,
+then calls `onPetControlChance(controller, pet, commandType, currentChance)` on
+the controller and pet scripts. A numeric return replaces the current chance;
+`null` or no handler leaves it unchanged. `pet.CalculateControlChance()` uses
+the same path, so custom scripts and live commands cannot disagree.
+
+After a command succeeds or fails,
+`onPetCommandResult(controller, pet, commandType, succeeded,
+currentLoyaltyChange)` may replace the pending loyalty change. Transfers call
+`onPetTransferAttempt(oldOwner, newOwner, pet, isMount)` on scripts attached to
+the old owner, new owner, and pet; any explicit `false` vetoes the transfer.
+Duplicate script IDs are run only once per event.
+
+The supplied level script uses these events to give Rangers a control bonus
+based on Ranger level and pet-level difference, and to reduce failed-command
+loyalty loss at levels 20 and 40. In level mode any class may receive a mount,
+but non-mount pets may be transferred only to a Ranger whose level is at least
+the pet's level. With level mode disabled the handlers return no result, so the
+classic calculations and transfer rules remain unchanged.
+
 ## Class abilities
 
 Each `ABILITY` value in a class references a `[CLASS ABILITY #]` section. The
@@ -465,6 +486,35 @@ items. Existing NPC `LOOT`/`PACKITEM` tables are not changed or replaced.
 
 With `LEVELSYSTEMENABLED=0`, script `3300` returns to its original fame-based
 drop chances and tiers, so classic UO loot behavior is preserved.
+
+### Class equipment and level loot
+
+NPC kills can also award equipment built specifically for the level system.
+There are weapon, chest, and head pieces for Warrior, Mage, Rogue, Ranger,
+Druid, Cleric, and Bard at levels 5, 10, 20, 30, 40, and 50: 126 items in all.
+Each piece carries a level requirement and a single-class requirement, shown in
+its tooltip and enforced by the native equip path. Higher tiers add stronger
+damage, hit, defense, resource, regeneration, and swing-speed bonuses suited to
+the class.
+
+The defeated NPC's level selects the highest available equipment tier. Drop
+chances are 2%, 3%, 4%, 6%, 10%, and 18% for the six tiers. A successful roll
+uses the current tier 65% of the time, the previous tier 25% of the time, and
+two tiers lower 10% of the time when those lower tiers exist. The class and
+equipment slot are random, keeping trading useful instead of always producing
+personal loot.
+
+Definitions use the predictable section format
+`levelgear_<class>_<slot>_<level>`, for example
+`levelgear_ranger_weapon_20` or `levelgear_cleric_chest_50`. This also makes
+individual pieces easy to add through GM item commands or reference from quest
+rewards and hand-authored loot tables.
+
+The loot roll runs directly from the NPC death path so monsters with special
+death scripts are not skipped. Tamed and owned creatures never roll equipment.
+With `LEVELSYSTEMENABLED=0`, no class equipment drops, equip requirements and
+level-gear tooltip lines are bypassed, and existing classic loot behavior is
+unchanged.
 
 ## Quest and non-combat experience
 

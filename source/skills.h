@@ -171,7 +171,7 @@ public:
 
 	void Snooping( CSocket *s, CChar *target, CItem *pack );
 
-	UI16 CalculatePetControlChance( CChar *mChar, CChar *Npc );
+	UI16 CalculatePetControlChance( CChar *mChar, CChar *Npc, UI08 commandType = PETCOMMAND_GENERIC );
 	bool CheckSkill( CChar *s, UI08 sk, SI16 lowSkill, SI16 highSkill, bool isCraftSkill = false, SI08 forceResult = 0 );
 	void SkillUse( CSocket *s, UI08 x );
 	void UpdateSkillLevel( CChar *c, UI08 s) const;

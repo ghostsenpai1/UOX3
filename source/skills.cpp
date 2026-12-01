@@ -459,13 +459,13 @@ void CSkills::SmeltOre( CSocket *s )
 //|	Purpose		-	Calculate a player's chance (returned as value between 0 to 1000) of controlling 
 //|					(having commands accepted) a follower
 //o------------------------------------------------------------------------------------------------o
-UI16 CSkills::CalculatePetControlChance( CChar *mChar, CChar *Npc )
+UI16 CSkills::CalculatePetControlChance( CChar *mChar, CChar *Npc, UI08 commandType )
 {
 	SI16 petOrneriness = static_cast<SI16>( Npc->GetOrneriness() );
 	
 	// If difficulty to control is below a certain treshold (29.1) or it's a summoned creature, 100% chance to control creature
 	if(( petOrneriness == 0 && Npc->GetTaming() <= 291 ) || petOrneriness <= 291 || Npc->IsDispellable() )
-		return static_cast<SI16>( 1000 );
+		return static_cast<UI16>( Npcs->ApplyPetControlChanceScripts( mChar, Npc, commandType, 1000 ));
 
 	// TODO: Check if NPC can be tamed via necromancer Dark Wolf Familiar
 	//if( petOrneriness > 249 && CheckFamiliarMastery( mChar, Npc ))
@@ -513,7 +513,7 @@ UI16 CSkills::CalculatePetControlChance( CChar *mChar, CChar *Npc )
 	// Clamp lower chance to 20% and upper chance to 99%
 	totalChance = std::clamp( totalChance, static_cast<SI16>( 200 ), static_cast<SI16>( 990 ));
 
-	return static_cast<UI16>( totalChance );
+	return static_cast<UI16>( Npcs->ApplyPetControlChanceScripts( mChar, Npc, commandType, totalChance ));
 }
 
 //o------------------------------------------------------------------------------------------------o

@@ -28,8 +28,8 @@
 </div>
 
 <div style="text-align: center; margin-top: 0; margin-bottom: 0">
-	<p style="margin:0"><small>Last Updated: 13. August, 2026</small></p>
-	<p style="margin:0"><small>Written for UOX3 Version: v0.99.7e</small></p>
+	<p style="margin:0"><small>Last Updated: 30. November, 2026</small></p>
+	<p style="margin:0"><small>Written for UOX3 Version: v0.99.7f</small></p>
 </div>
 
 <section class="cd-faq js-cd-faq container max-width-lg margin-top-sm margin-bottom-md" style="margin-top: 5px">
@@ -55,6 +55,12 @@
 					<input type="checkbox" id="spoiler_docs_updates"/>
 					<label for="spoiler_docs_updates">Latest Documentation Updates <i class="fas fa-angle-down"></i></label>
 					<div class="spoiler">
+						<h4>November 30th, 2026</h4>
+						<ul>
+							<li>Added level-system class, ability, profession, and spell metadata functions.</li>
+							<li>Added level and profession Character properties and methods, and level metadata to Spell properties.</li>
+							<li>Added <strong>onPetControlChance</strong>, <strong>onPetCommandResult</strong>, and <strong>onPetTransferAttempt</strong>, the <strong>PetCommandType</strong> constants, and the command-aware <strong>CalculateControlChance</strong> signature.</li>
+						</ul>
 						<h4>February 7th, 2026</h4>
 						<ul>
 							<li>Added details for new JS Events: onScriptLoad, onStart</li>
@@ -3405,6 +3411,118 @@ function onPacketReceive( pSocket, packetNum, subCommand )
 	}
 	return true;
 }</code></pre></p>
+						</div>
+					</div>
+				</div> <!-- cd-faq__content -->
+			</li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#eventOnPetCommandResult" id="eventOnPetCommandResult"><span>onPetCommandResult</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<div class="settingsDiv">
+							<p><span class="hl">Prototype</span></p>
+							<p><em>function onPetCommandResult( controller, pet, commandType, succeeded, currentLoyaltyChange )</em></p>
+						</div>
+						<div class="settingsDiv">
+							<p><span class="hl">Purpose</span></p>
+							<p>Allows scripts to replace the loyalty change produced by a pet command after the command succeeds or fails.</p>
+						</div>
+						<div class="settingsDiv">
+							<p><span class="hl">When Triggered</span></p>
+							<p>After UOX3 resolves a pet command. Scripts attached to the controller run first, followed by scripts attached to the pet. A script ID attached to both objects runs only once.</p>
+						</div>
+						<div class="settingsDiv">
+							<p><span class="hl">Return Values</span></p>
+							<ul>
+								<li><strong>return number</strong> to replace the pending loyalty change; the final value is clamped from -100 through 100.</li>
+								<li><strong>return nothing/null</strong> to leave the current value unchanged.</li>
+							</ul>
+						</div>
+						<div class="settingsDiv">
+							<p><span class="hl">Notes</span></p>
+							<p><strong>commandType</strong> uses <strong>PetCommandType</strong>: <code>PETCOMMAND_GENERIC</code> (0), <code>PETCOMMAND_FOLLOW</code> (1), <code>PETCOMMAND_STAY</code> (2), <code>PETCOMMAND_GUARD</code> (3), <code>PETCOMMAND_ATTACK</code> (4), <code>PETCOMMAND_TRANSFER</code> (5), <code>PETCOMMAND_FRIEND</code> (6), or <code>PETCOMMAND_RELEASE</code> (7).</p>
+						</div>
+						<div class="settingsDiv">
+							<p><span class="hl">Example of usage</span></p>
+<pre><code class="language-javascript">function onPetCommandResult( controller, pet, commandType, succeeded, currentLoyaltyChange )
+{
+	if( !succeeded && controller.GetTag( "gentleHandler" ))
+		return Math.max( currentLoyaltyChange, -1 );
+	return null;
+}</code></pre>
+						</div>
+					</div>
+				</div> <!-- cd-faq__content -->
+			</li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#eventOnPetControlChance" id="eventOnPetControlChance"><span>onPetControlChance</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<div class="settingsDiv">
+							<p><span class="hl">Prototype</span></p>
+							<p><em>function onPetControlChance( controller, pet, commandType, currentChance )</em></p>
+						</div>
+						<div class="settingsDiv">
+							<p><span class="hl">Purpose</span></p>
+							<p>Allows scripts to replace the classic pet-command success chance without replacing the native control calculation.</p>
+						</div>
+						<div class="settingsDiv">
+							<p><span class="hl">When Triggered</span></p>
+							<p>After UOX3 calculates the current chance and before the command success roll. Scripts attached to the controller run first, followed by scripts attached to the pet. A script ID attached to both objects runs only once. <strong>Character.CalculateControlChance()</strong> uses this same event path.</p>
+						</div>
+						<div class="settingsDiv">
+							<p><span class="hl">Return Values</span></p>
+							<ul>
+								<li><strong>return number</strong> to replace the current chance; the final value is clamped from 0 through 1000.</li>
+								<li><strong>return nothing/null</strong> to leave the current chance unchanged.</li>
+							</ul>
+						</div>
+						<div class="settingsDiv">
+							<p><span class="hl">Example of usage</span></p>
+<pre><code class="language-javascript">function onPetControlChance( controller, pet, commandType, currentChance )
+{
+	if( commandType == PETCOMMAND_ATTACK && controller.GetTag( "beastMaster" ))
+		return Math.min( 1000, currentChance + 100 );
+	return null;
+}</code></pre>
+						</div>
+					</div>
+				</div> <!-- cd-faq__content -->
+			</li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#eventOnPetTransferAttempt" id="eventOnPetTransferAttempt"><span>onPetTransferAttempt</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<div class="settingsDiv">
+							<p><span class="hl">Prototype</span></p>
+							<p><em>function onPetTransferAttempt( oldOwner, newOwner, pet, isMount )</em></p>
+						</div>
+						<div class="settingsDiv">
+							<p><span class="hl">Purpose</span></p>
+							<p>Gives scripts a veto over an otherwise valid pet transfer.</p>
+						</div>
+						<div class="settingsDiv">
+							<p><span class="hl">When Triggered</span></p>
+							<p>During transfer validation, before ownership changes. Scripts attached to the old owner, new owner, and pet run in that order. Duplicate script IDs run only once.</p>
+						</div>
+						<div class="settingsDiv">
+							<p><span class="hl">Return Values</span></p>
+							<ul>
+								<li><strong>return false</strong> (or numeric zero) to reject the transfer immediately.</li>
+								<li><strong>return true</strong> or nothing to allow remaining scripts and native validation to continue.</li>
+							</ul>
+						</div>
+						<div class="settingsDiv">
+							<p><span class="hl">Example of usage</span></p>
+<pre><code class="language-javascript">function onPetTransferAttempt( oldOwner, newOwner, pet, isMount )
+{
+	if( !isMount && newOwner.GetTag( "cannotReceivePets" ))
+		return false;
+	return true;
+}</code></pre>
 						</div>
 					</div>
 				</div> <!-- cd-faq__content -->
@@ -7036,6 +7154,95 @@ function onSpellCast( socket, character, directCast, spellNum )
 			</li>
 
 			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#functionsLevelSystem" id="functionsLevelSystem"><span>Level System Functions</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<p>These functions expose the definitions cached from <span class="hl">classes.dfn</span>, <span class="hl">professions.dfn</span>, and <span class="hl">spells.dfn</span>. Invalid IDs, indices, or property names return <code>null</code> unless noted otherwise. Property names are case-insensitive.</p>
+
+						<div class="spoilerWrapper">
+							<input type="checkbox" id="spoiler_function_level_GetLevelClassCount"/>
+							<label for="spoiler_function_level_GetLevelClassCount">GetLevelClassCount <i class="fas fa-angle-down"></i></label>
+							<div class="spoiler">
+								<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>int GetLevelClassCount();</em></p></div>
+								<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Returns the number of contiguous <code>[CLASS #]</code> definitions loaded from <span class="hl">classes.dfn</span>.</p></div>
+								<div class="settingsDiv"><p><span class="hl">Example of usage</span></p><pre><code class="language-javascript">for( var classId = 1; classId &lt;= GetLevelClassCount(); ++classId )
+	Console.Print( GetLevelClassProperty( classId, "NAME" ));</code></pre></div>
+							</div>
+						</div>
+
+						<div class="spoilerWrapper">
+							<input type="checkbox" id="spoiler_function_level_GetLevelClassProperty"/>
+							<label for="spoiler_function_level_GetLevelClassProperty">GetLevelClassProperty <i class="fas fa-angle-down"></i></label>
+							<div class="spoiler">
+								<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>string|int|bool|null GetLevelClassProperty( classId, propertyName );</em></p></div>
+								<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Reads a property from a loaded class definition.</p></div>
+								<div class="settingsDiv"><p><span class="hl">Supported Properties</span></p><p><code>NAME</code>, <code>DESCRIPTION</code>, <code>PRIMARYSKILLS</code>, <code>CORESKILLS</code>, <code>SUPPORTSKILLS</code>, <code>HEALTHPERLEVEL</code>, <code>MANAPERLEVEL</code>, <code>STAMINAPERLEVEL</code>, <code>CANTAME</code>, <code>PRIMARYCAP</code>, <code>CORECAP</code>, <code>SUPPORTCAP</code>, and <code>OTHERCAP</code>.</p></div>
+							</div>
+						</div>
+
+						<div class="spoilerWrapper">
+							<input type="checkbox" id="spoiler_function_level_GetLevelClassAbilityCount"/>
+							<label for="spoiler_function_level_GetLevelClassAbilityCount">GetLevelClassAbilityCount <i class="fas fa-angle-down"></i></label>
+							<div class="spoiler">
+								<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>int GetLevelClassAbilityCount( classId );</em></p></div>
+								<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Returns the number of abilities referenced by a class. Returns zero for an invalid class.</p></div>
+							</div>
+						</div>
+
+						<div class="spoilerWrapper">
+							<input type="checkbox" id="spoiler_function_level_GetLevelClassAbilityProperty"/>
+							<label for="spoiler_function_level_GetLevelClassAbilityProperty">GetLevelClassAbilityProperty <i class="fas fa-angle-down"></i></label>
+							<div class="spoiler">
+								<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>string|int|null GetLevelClassAbilityProperty( classId, abilityIndex, propertyName );</em></p></div>
+								<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Reads one ability in the class's <strong>ABILITY</strong> order. <strong>abilityIndex</strong> is zero-based.</p></div>
+								<div class="settingsDiv"><p><span class="hl">Supported Properties</span></p><p><code>ID</code>, <code>NAME</code>, <code>DESCRIPTION</code>, <code>ACTION</code>, <code>VALUE</code>, <code>ICON</code>, <code>LEVEL</code>, <code>MANACOST</code>, <code>STAMINACOST</code>, <code>COOLDOWN</code>, <code>SCRIPT</code>, and <code>FUNCTION</code>.</p></div>
+							</div>
+						</div>
+
+						<div class="spoilerWrapper">
+							<input type="checkbox" id="spoiler_function_level_GetLevelProfessionCount"/>
+							<label for="spoiler_function_level_GetLevelProfessionCount">GetLevelProfessionCount <i class="fas fa-angle-down"></i></label>
+							<div class="spoiler">
+								<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>int GetLevelProfessionCount();</em></p></div>
+								<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Returns the number of contiguous <code>[PROFESSION #]</code> definitions loaded from <span class="hl">professions.dfn</span>.</p></div>
+							</div>
+						</div>
+
+						<div class="spoilerWrapper">
+							<input type="checkbox" id="spoiler_function_level_GetLevelProfessionProperty"/>
+							<label for="spoiler_function_level_GetLevelProfessionProperty">GetLevelProfessionProperty <i class="fas fa-angle-down"></i></label>
+							<div class="spoiler">
+								<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>string|int|bool|null GetLevelProfessionProperty( professionId, propertyName );</em></p></div>
+								<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Reads a property from a loaded profession definition.</p></div>
+								<div class="settingsDiv"><p><span class="hl">Supported Properties</span></p><p><code>ID</code>, <code>NAME</code>, <code>DESCRIPTION</code>, <code>SKILL</code>, <code>SKILLID</code>, <code>STARTVALUE</code>, <code>MAXVALUE</code>, <code>TYPE</code>/<code>CATEGORY</code>, <code>PRIMARY</code>/<code>COUNTSTOWARDLIMIT</code>, <code>EXPERIENCEPERPOINT</code>, and <code>MAXEXPERIENCE</code>.</p></div>
+							</div>
+						</div>
+
+						<div class="spoilerWrapper">
+							<input type="checkbox" id="spoiler_function_level_GetSpellCount"/>
+							<label for="spoiler_function_level_GetSpellCount">GetSpellCount <i class="fas fa-angle-down"></i></label>
+							<div class="spoiler">
+								<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>int GetSpellCount();</em></p></div>
+								<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Returns the highest cached spell ID. Iterate from 1 through this value and ignore IDs for which <strong>GetSpellProperty</strong> returns <code>null</code>.</p></div>
+							</div>
+						</div>
+
+						<div class="spoilerWrapper">
+							<input type="checkbox" id="spoiler_function_level_GetSpellProperty"/>
+							<label for="spoiler_function_level_GetSpellProperty">GetSpellProperty <i class="fas fa-angle-down"></i></label>
+							<div class="spoiler">
+								<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>string|int|bool|null GetSpellProperty( spellId, propertyName );</em></p></div>
+								<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Reads cached spell display and progression metadata.</p></div>
+								<div class="settingsDiv"><p><span class="hl">Supported Properties</span></p><p><code>ID</code>, <code>NAME</code>, <code>SKILL</code>, <code>SKILLID</code>, <code>LEVEL</code>, <code>CIRCLE</code>, <code>MANA</code>, <code>STAMINA</code>, <code>HEALTH</code>, <code>LOSKILL</code>, <code>HISKILL</code>, and <code>ENABLED</code>.</p></div>
+								<div class="settingsDiv"><p><span class="hl">Example of usage</span></p><pre><code class="language-javascript">var requiredLevel = GetSpellProperty( 18, "LEVEL" );
+var castingSkill = GetSpellProperty( 18, "SKILL" );</code></pre></div>
+							</div>
+						</div>
+					</div>
+				</div> <!-- cd-faq__content -->
+			</li>
+
+			<li class="cd-faq__item">
 				<a class="cd-faq__trigger" href="#functionsMapStatics" id="functionsMapStatics"><span>Map, Statics and Tiledata Functions</span></a>
 				<div class="cd-faq__content">
 					<div class="text-component">
@@ -10089,6 +10296,51 @@ myChar.UpdateStats( 2 );</code></pre>
 					<div class="text-component">
 
 						<div class="spoilerWrapper">
+							<input type="checkbox" id="spoiler_method_char_LevelProfessionMethods"/>
+							<label for="spoiler_method_char_LevelProfessionMethods">Level and Profession Methods <i class="fas fa-angle-down"></i></label>
+							<div class="spoiler">
+								<p>These methods manage the persistent level and profession state on a Character. Profession IDs begin at 1, profession slots are zero-based, and proficiency values use UOX3 tenths.</p>
+								<div class="settingsDiv">
+									<p><span class="hl">Level Progression</span></p>
+									<ul>
+										<li><code>int AddExperience( amount )</code> - adds character XP and returns the number of levels gained.</li>
+										<li><code>bool SpendLevelStatPoint( statId )</code> - spends one point; IDs 0-5 are Strength, Dexterity, Intelligence, maximum Health, maximum Stamina, and maximum Mana. Returns false without deducting a point if the change fails.</li>
+										<li><code>bool SetLevelClass( classId[, forceChange] )</code> - selects a class. Pass <code>true</code> for trusted migration/admin scripts that must replace an existing class.</li>
+										<li><code>bool SetLevelProgress( level )</code> - sets level and synchronizes total XP to that level.</li>
+										<li><code>void ResetLevelProgress( clearClass )</code> - resets level, XP, and unspent points; optionally clears the class. Purchased attributes/resources are not subtracted.</li>
+									</ul>
+								</div>
+								<div class="settingsDiv">
+									<p><span class="hl">Profession Selection and State</span></p>
+									<ul>
+										<li><code>int GetProfessionCount()</code> - returns the number of learned professions.</li>
+										<li><code>int GetProfessionId( slot )</code> - returns the profession ID in a zero-based learned slot, or 0 when no profession occupies it.</li>
+										<li><code>bool HasProfession( professionId )</code> - reports whether the profession is learned.</li>
+										<li><code>bool LearnProfession( professionId[, forceLearn] )</code> - learns a profession; <code>forceLearn</code> bypasses the normal primary-profession slot limit.</li>
+										<li><code>bool ForgetProfession( professionId )</code> - removes one profession and its saved progress.</li>
+										<li><code>void ResetProfessions()</code> - removes all learned professions and their progress.</li>
+										<li><code>number GetProfessionExperience( professionId )</code> - returns saved profession XP.</li>
+										<li><code>int GetProfessionProficiency( professionId )</code> - returns proficiency in tenths.</li>
+										<li><code>bool SetProfessionProgress( professionId, proficiency[, forceLearn] )</code> - sets proficiency and synchronizes profession XP; optionally learns the profession first.</li>
+									</ul>
+								</div>
+								<div class="settingsDiv">
+									<p><span class="hl">Crafting and Gathering Hooks</span></p>
+									<ul>
+										<li><code>bool CanUseProfessionSkill( skillId )</code> - reports whether an action using the supplied UOX3 skill is allowed by the current level/profession rules.</li>
+										<li><code>number GainProfessionExperience( skillId, minimumSkill, maximumSkill )</code> - evaluates a successful craft or harvest against its useful difficulty range, awards progress, and returns the actual profession XP gained.</li>
+									</ul>
+								</div>
+								<div class="settingsDiv">
+									<p><span class="hl">Example of usage</span></p>
+<pre><code class="language-javascript">var levelsGained = player.AddExperience( 250 );
+if( player.LearnProfession( 10 )) // Mining
+	player.SetProfessionProgress( 10, 250 ); // 25.0</code></pre>
+								</div>
+							</div>
+						</div>
+
+						<div class="spoilerWrapper">
 							<input type="checkbox" id="spoiler_method_char_AddAggressorFlag"/>
 							<label for="spoiler_method_char_AddAggressorFlag">AddAggressorFlag <i class="fas fa-angle-down"></i></label>
 							<div class="spoiler">
@@ -10248,15 +10500,19 @@ myPlayer.BreakConcentration( mSocket ); //for players, who DO have sockets</code
 							<div class="spoiler">
 								<div class="settingsDiv">
 									<p><span class="hl">Prototype</span></p>
-									<p><em>int CalculateControlChance( pChar );</em></p>
+									<p><em>int CalculateControlChance( controller[, commandType] );</em></p>
 								</div>
 								<div class="settingsDiv">
 									<p><span class="hl">Purpose</span></p>
-									<p>Returns chance (in values ranging from 0 to 1000) of pChar (player) successfully controlling a pet</p>
+									<p>Called on a pet Character. Returns the 0-1000 chance of <strong>controller</strong> successfully controlling that pet. The optional <strong>commandType</strong> uses the <strong>PetCommandType</strong> constants and defaults to <code>PETCOMMAND_GENERIC</code>.</p>
+								</div>
+								<div class="settingsDiv">
+									<p><span class="hl">Notes</span></p>
+									<p>The returned value includes any changes made by <a href="#eventOnPetControlChance">onPetControlChance</a>, so scripts that preview a command use the same policy path as live pet commands.</p>
 								</div>
 								<div class="settingsDiv">
 									<p><span class="hl">Example of usage</span></p>
-									<pre><code class="language-javascript">var controlChance = myPet.CalculateControlChance( pChar );</code></pre>
+									<pre><code class="language-javascript">var attackChance = myPet.CalculateControlChance( pChar, PETCOMMAND_ATTACK );</code></pre>
 								</div>
 							</div>
 						</div>
@@ -16420,6 +16676,26 @@ myObject.propertyName = newValue;
 
 						<h3>Integer Types</h3>
 						<div class="settingsDiv">
+							<p><span class="hl">.level</span> <strong>(int)</strong><br>
+							Get the character's current level-system level (Read-Only)</p>
+						</div>
+						<div class="settingsDiv">
+							<p><span class="hl">.levelClass</span> <strong>(int)</strong><br>
+							Get the numeric class ID selected by the character, or 0 when no class is selected (Read-Only)</p>
+						</div>
+						<div class="settingsDiv">
+							<p><span class="hl">.experience</span> <strong>(number)</strong><br>
+							Get the character's total level-system experience (Read-Only)</p>
+						</div>
+						<div class="settingsDiv">
+							<p><span class="hl">.experienceToNextLevel</span> <strong>(number)</strong><br>
+							Get the remaining experience required to reach the next level, or 0 at the configured level cap (Read-Only)</p>
+						</div>
+						<div class="settingsDiv">
+							<p><span class="hl">.unspentStatPoints</span> <strong>(int)</strong><br>
+							Get the number of progression points available for attributes or maximum resources (Read-Only)</p>
+						</div>
+						<div class="settingsDiv">
 							<p><span class="hl">.accountNum</span> <strong>(int, <em>0 - 65535</em>)</strong><br>
 							Get the account number the character belongs to</p>
 						</div>
@@ -18811,6 +19087,10 @@ var colour = reagent.length &gt; 2 ? reagent[2] : null;</code></pre>
 							Get the spell circle that spell belongs to (Read-Only)</p>
 						</div>
 						<div class="settingsDiv">
+							<p><span class="hl">.castingSkill</span> <strong>(int)</strong><br>
+							Get the UOX3 skill ID used for class spell-school access and casting success (Read-Only)</p>
+						</div>
+						<div class="settingsDiv">
 							<p><span class="hl">.damageDelay</span> <strong>(int)</strong><br>
 							Get the delay (in seconds, using decimals) between targeting someone with the spell and the spell's damage being applied to the target (Read-Only)</p>
 						</div>
@@ -18841,6 +19121,10 @@ var colour = reagent.length &gt; 2 ? reagent[2] : null;</code></pre>
 						<div class="settingsDiv">
 							<p><span class="hl">.recoveryDelay</span> <strong>(int)</strong><br>
 							Get amount of time (in seconds, using decimals) it takes to recover from casting this spell before Character can cast another spell (Read-Only)</p>
+						</div>
+						<div class="settingsDiv">
+							<p><span class="hl">.requiredLevel</span> <strong>(int)</strong><br>
+							Get the minimum level required to cast the spell while the level system is enabled; 0 means no level restriction (Read-Only)</p>
 						</div>
 						<div class="settingsDiv">
 							<p><span class="hl">.scrollHigh</span> <strong>(int)</strong><br>
@@ -18876,6 +19160,23 @@ var colour = reagent.length &gt; 2 ? reagent[2] : null;</code></pre>
 
 		<ul id="events" class="cd-faq__group">
 			<li id="eventsHeader" class="cd-faq__title title-jsdoc"><h1>Global JS Constants</h1><div id="filterGlobalConstants" contenteditable="true" placeholder="(Filter)" style="float:right; margin-top: -40px; margin-right: 10px; background-color: #fff; padding: 5px; width: 200px"></div></li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#constantPetCommandType" id="constantPetCommandType"><span>PetCommandType</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<p>Identifies the pet command being evaluated by <a href="#eventOnPetControlChance">onPetControlChance</a>, <a href="#eventOnPetCommandResult">onPetCommandResult</a>, and <strong>Character.CalculateControlChance()</strong>.</p>
+<pre><code class="language-javascript">PETCOMMAND_GENERIC  = 0
+PETCOMMAND_FOLLOW   = 1
+PETCOMMAND_STAY     = 2
+PETCOMMAND_GUARD    = 3
+PETCOMMAND_ATTACK   = 4
+PETCOMMAND_TRANSFER = 5
+PETCOMMAND_FRIEND   = 6
+PETCOMMAND_RELEASE  = 7</code></pre>
+					</div>
+				</div> <!-- cd-faq__content -->
+			</li>
 
 			<li class="cd-faq__item">
 				<a class="cd-faq__trigger" href="#eventScriptRegistration" id="eventScriptRegistration"><span>UOX_DEBUG_MODE</span></a>

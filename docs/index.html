@@ -27,8 +27,8 @@
 </div>
 
 <div style="text-align: center; margin-top: 0; margin-bottom: 0">
-	<p style="margin:0"><small>Last Updated: 23. August, 2026</small></p>
-	<p style="margin:0"><small>Written for UOX3 Version: v0.99.7e</small></p>
+	<p style="margin:0"><small>Last Updated: 30. November, 2026</small></p>
+	<p style="margin:0"><small>Written for UOX3 Version: v0.99.7f</small></p>
 </div>
 
 <div id="filterMainDocs" contenteditable="true" placeholder="(Search...)" style="margin: 0 auto; background-color: #fff; padding: 5px; width: 250px; margin-top: 5px;"></div>
@@ -41,6 +41,7 @@
 		<li><a class="cd-faq__category truncate" href="#firstFiveMinutes">First Five Minutes</a></li>
 		<li><a class="cd-faq__category truncate" href="#additionalInfo">Additional UOX3 Info</a></li>
 		<li><a class="cd-faq__category truncate" href="#featureDocs">Feature Documentation</a></li>
+		<li><a class="cd-faq__category truncate" href="#levelSystem">Level and Class System</a></li>
 		<li><a class="cd-faq__category truncate" href="#scriptingDFN">Scripting - DFN System</a></li>
 		<li><a class="cd-faq__category truncate" href="#scriptingJS">Scripting - JS Engine</a></li>
 		<li><a class="cd-faq__category truncate" href="#resources">Resources and Links</a></li>
@@ -60,6 +61,11 @@
 					<input type="checkbox" id="spoiler_docs_updates"/>
 					<label for="spoiler_docs_updates">Latest Documentation Updates <i class="fas fa-angle-down"></i></label>
 					<div class="spoiler">
+						<h4>November 30th, 2026</h4>
+						<ul>
+							<li>Added a complete <a href="#levelSystem">Level and Class System</a> section covering configuration, classes, abilities, spell progression, professions, NPC levels, XP, loot, equipment, taming, pet control, and GM commands.</li>
+							<li>Documented the level-system JavaScript integration points in the <a href="jsdocs.html">UOX3 JSE reference</a>, including the pet-control policy events.</li>
+						</ul>
 						<h4>August 23rd, 2026</h4>
 						<ul>
 							<li>Updated <a href="#uoxINISettings">UOX.INI Settings</a> with the new [accounts] section, optional password hashing and login-throttle settings.</li>
@@ -9545,6 +9551,194 @@ FENCINGL=1 // Uses MOD1, i.e. 5.0% penalty to fencing
 id|name|hue|type|x|y|z|world|instance|movable|visible|dir|  weight|weightmax|maxitems|amount|spawnsection|sectionalist|  mininterval|maxinterval|more|morex|morey|morez|[|scriptid]</code></pre></p>
 					</div>
 				  </div>
+				</div> <!-- cd-faq__content -->
+			</li>
+		</ul> <!-- cd-faq__group -->
+
+		<ul id="levelSystem" class="cd-faq__group">
+			<li class="cd-faq__title title-maindoc"><h1>Level and Class System</h1></li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#levelSystemOverview" id="levelSystemOverview"><span>Overview and Configuration</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<p>The level system is an optional alternative ruleset. When enabled, character power comes from level, class, unlocked abilities, spells, and professions. It replaces normal use-based skill gain and the OSI skill window with the UOX3 progression gump. Characters without a class are prompted to choose one.</p>
+						<p>When the system is disabled, UOX3 uses its original skill gain, skill window, crafting, gathering, taming, casting, equipment, loot, and pet-control rules. Saved level, class, profession, and allocated-resource data is retained, but remains inactive until the system is enabled again.</p>
+						<h3>Enabling the System</h3>
+						<p>Set the following values in <span class="hl">data/uox.ini</span>, then restart UOX3:</p>
+<pre><code class="language-ini">LEVELSYSTEMENABLED=1
+LEVELCAP=50
+LEVELBASEEXPERIENCE=1000
+LEVELKILLXPPERLEVEL=20
+LEVELSTATPOINTSPERLEVEL=3
+LEVELSYSTEMCRAFTING=1
+MAXPRIMARYPROFESSIONS=2
+ALLOWALLPROFESSIONS=0
+PROFESSIONGAINRATE=1.0</code></pre>
+						<ul>
+							<li><strong>LEVELCAP</strong> is the highest attainable character level.</li>
+							<li><strong>LEVELBASEEXPERIENCE</strong> controls the XP curve. Level <em>L</em> costs <code>LEVELBASEEXPERIENCE * L</code> XP to complete.</li>
+							<li><strong>LEVELKILLXPPERLEVEL</strong> sets equal-level kill XP per NPC level. Set it to <code>0</code> to disable automatic kill XP without disabling scripted awards.</li>
+							<li><strong>LEVELSTATPOINTSPERLEVEL</strong> grants points for Strength, Dexterity, Intelligence, maximum Health, maximum Stamina, or maximum Mana.</li>
+							<li><strong>LEVELSYSTEMCRAFTING</strong> enables profession-owned crafting and gathering skills while level mode is active.</li>
+							<li><strong>MAXPRIMARYPROFESSIONS</strong> limits primary professions; <strong>ALLOWALLPROFESSIONS</strong> bypasses that limit.</li>
+							<li><strong>PROFESSIONGAINRATE</strong> multiplies profession XP awards.</li>
+						</ul>
+						<p>The full implementation reference is also available in <a href="LevelSystem.md">LevelSystem.md</a>.</p>
+					</div>
+				</div> <!-- cd-faq__content -->
+			</li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#levelSystemClasses" id="levelSystemClasses"><span>Classes and Class Definitions</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<p>Classes are loaded from <span class="hl">data/dfndata/race/classes.dfn</span>. The supplied definitions are Warrior, Mage, Rogue, Ranger, Druid, Cleric, and Bard. Class IDs begin at 1 and must remain contiguous. Because the numeric ID is saved on characters, append new classes on a live shard instead of reordering existing definitions.</p>
+<pre><code class="language-javascript">[CLASS 8]
+{
+NAME=Paladin
+DESCRIPTION=Armored holy warrior with healing and chivalry.
+HEALTHPERLEVEL=2
+MANAPERLEVEL=1
+STAMINAPERLEVEL=0
+CANTAME=0
+PRIMARYSKILLS=SWORDSMANSHIP,TACTICS,CHIVALRY
+CORESKILLS=ANATOMY,HEALING,PARRYING,MAGICRESISTANCE
+SUPPORTSKILLS=MEDITATION,FOCUS,ARMSLORE
+PRIMARYSTART=300
+PRIMARYCAP=100
+CORESTART=200
+CORECAP=85
+SUPPORTSTART=100
+SUPPORTCAP=60
+OTHERSTART=0
+OTHERCAP=25
+ABILITY=8001
+}</code></pre>
+						<p><strong>PRIMARYSKILLS</strong>, <strong>CORESKILLS</strong>, and <strong>SUPPORTSKILLS</strong> assign skill tiers. Unlisted skills use the Other tier. <code>*START</code> values use UOX3 tenths, so <code>300</code> is 30.0 skill. <code>*CAP</code> values are percentages of <strong>SKILLCAPSINGLE</strong>. A character's virtual skill grows linearly between the tier's start and cap over levels 1 through <strong>LEVELCAP</strong>.</p>
+						<p><strong>HEALTHPERLEVEL</strong>, <strong>MANAPERLEVEL</strong>, and <strong>STAMINAPERLEVEL</strong> add class resource growth after level 1. <strong>CANTAME=1</strong> marks a class as a level-mode taming class.</p>
+						<h3>Class Abilities</h3>
+						<p>Each <strong>ABILITY</strong> line references a unique <code>[CLASS ABILITY #]</code> section. Abilities may use a built-in action or call a script function, and can define an unlock level, icon, resource costs, and cooldown.</p>
+<pre><code class="language-javascript">[CLASS ABILITY 8001]
+{
+NAME=Lay on Hands
+DESCRIPTION=Spend mana to recover health.
+LEVEL=10
+ACTION=RESTOREHEALTH
+VALUE=30
+ICON=21008
+MANACOST=20
+STAMINACOST=0
+COOLDOWN=60
+}</code></pre>
+						<p>Warrior, Mage, Rogue, and Ranger each have eight abilities. Druid has sixteen nature abilities, Cleric has twelve divine prayers, and Bard has six mastery songs. The progression gump lists only the selected class's abilities and opens the persistent ability bar.</p>
+					</div>
+				</div> <!-- cd-faq__content -->
+			</li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#levelSystemProgression" id="levelSystemProgression"><span>Attributes, Skills, Abilities, and Spells</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<h3>Progression Points</h3>
+						<p>Players spend progression points in the level gump. Strength, Dexterity, and Intelligence raise permanent base attributes and obey the shard's normal <strong>STATCAP</strong>. Health, Stamina, and Mana allocations add directly to the matching maximum resource without consuming stat-cap space. Resource allocations are saved as character data and apply only in level mode.</p>
+						<h3>Class Skills</h3>
+						<p>Scripts and existing game systems continue to request normal UOX3 skills. In level mode, UOX3 supplies the class-derived virtual value instead. This lets combat, crafting support calculations, spell success, and other existing systems continue to work without duplicating their mechanics.</p>
+						<h3>Spell Progression</h3>
+						<p>Spell definitions may include <strong>SKILL</strong> and <strong>LEVEL</strong>. A player may cast the spell only if the selected class has that skill in its Primary, Core, or Support tier and the character has reached the required level. GMs, NPCs, and wands bypass these restrictions; scrolls obey them.</p>
+<pre><code class="language-javascript">[SPELL 18]
+{
+NAME=Fireball
+SKILL=MAGERY
+LEVEL=10
+}</code></pre>
+						<p>The original 64 Magery spells unlock by circle at levels 1, 5, 10, 15, 20, 28, 36, and 44. Necromancy, Chivalry, Bushido, Ninjitsu, Spellweaving, and Mysticism also have class and level metadata. The progression gump's Spell Progression page shows known, unlocked-but-missing, and upcoming spells. Spellbooks, mana, reagents, skill ranges, and spell effects continue to use the existing magic system.</p>
+					</div>
+				</div> <!-- cd-faq__content -->
+			</li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#levelSystemProfessions" id="levelSystemProfessions"><span>Professions, Crafting, and Gathering</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<p>Professions are loaded from <span class="hl">data/dfndata/race/professions.dfn</span>. IDs begin at 1, remain contiguous, and must not be reordered on a live shard. Each profession owns one UOX3 skill.</p>
+<pre><code class="language-javascript">[PROFESSION 13]
+{
+NAME=Poisoncraft
+DESCRIPTION=Prepare specialized toxins for custom shard recipes.
+TYPE=CRAFTING
+PRIMARY=1
+SKILL=POISONING
+STARTVALUE=0
+MAXVALUE=1000
+EXPERIENCEPERPOINT=100
+}</code></pre>
+						<p><strong>STARTVALUE</strong> and <strong>MAXVALUE</strong> use tenths. <strong>PRIMARY=1</strong> consumes a primary-profession slot; secondary professions do not. The supplied definitions cover Blacksmithing, Tailoring, Carpentry, Tinkering, Bowcraft, Alchemy, Inscription, Cartography, Cooking, Mining, Lumberjacking, and Fishing.</p>
+						<p>A profession must be learned before using recipes owned by its skill. Existing recipes still control visibility, difficulty, resource consumption, quality, repairs, and maker's marks. Successful useful-difficulty crafts award profession progress. Successful Mining, Lumberjacking, and Fishing harvests do the same; failed actions and empty resource nodes award nothing. Shallow-water Fishing advances only to 75.0.</p>
+						<p>Turning off <strong>LEVELSYSTEMCRAFTING</strong> returns profession skills to their class-derived values. Turning off <strong>LEVELSYSTEMENABLED</strong> restores original UO skills and use-based skill gain. Neither setting deletes saved profession progress.</p>
+					</div>
+				</div> <!-- cd-faq__content -->
+			</li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#levelSystemWorld" id="levelSystemWorld"><span>NPC Levels, Experience, Loot, and Equipment</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<h3>NPC Levels and Difficulty</h3>
+						<p>Combat NPC names show <code>[Level #]</code> and are colored relative to the viewer: gray at 5 or more levels below, green at 2-4 below, yellow from 1 below through 2 above, orange at 3-4 above, and red at 5 or more above. Explicit NPC values use persistent integer tags:</p>
+<pre><code class="language-javascript">CUSTOMINTTAG=npcLevel 35
+CUSTOMINTTAG=levelXP 1200</code></pre>
+						<p>Without an explicit value, NPC level defaults to <code>ceil(fame / 300)</code>, clamped to the configured level cap. Use <code>npcLevel 0</code> to hide a level. Vendors, guards, quest NPCs, training dummies, tamed creatures, summons, and invulnerable NPCs keep their normal names.</p>
+						<h3>Experience</h3>
+						<p>Equal-level kill XP is <code>NPC level * LEVELKILLXPPERLEVEL</code> unless <strong>levelXP</strong> overrides it. Difficulty applies a multiplier from 0% for gray enemies through 150% for red enemies. Nearby party members share the reward and receive a 10% group bonus per additional eligible member, up to 50%.</p>
+						<p>Non-combat XP is awarded by JSON quest completion and objectives, legacy escorts, first-time region exploration, and useful profession advancement. JSON quests can use <strong>levelXP</strong>, <strong>levelXPPercent</strong>, <strong>objectiveXP</strong>, <strong>objectiveXPPercent</strong>, <strong>escortWaypointXP</strong>, and <strong>escortWaypointXPPercent</strong> to override defaults.</p>
+						<h3>Loot and Equipment</h3>
+						<p>Magic-item generation uses NPC level bands instead of fame in level mode. Class equipment exists for all seven supplied classes at levels 5, 10, 20, 30, 40, and 50. Items may use <strong>LEVELREQUIRED</strong>, <strong>CLASSREQUIRED</strong>, and class masks; requirements appear in tooltips and are enforced by the native equip path. All level-specific loot and equip checks are bypassed in classic mode.</p>
+					</div>
+				</div> <!-- cd-faq__content -->
+			</li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#levelSystemPets" id="levelSystemPets"><span>Rangers, Taming, Mounts, and Pet Control</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<p>A class with <strong>CANTAME=1</strong> may tame creatures in level mode. The supplied Ranger is the dedicated taming class. Tameable NPCs use <strong>TAMELEVEL</strong> to set the required character level; if omitted, the NPC's combat level is used. Existing ownership, follower, control-slot, subduing, line-of-sight, and creature restrictions still apply.</p>
+						<p>Mounting is class-neutral: any class may ride an owned or permitted mount. Existing race, gender, ownership, and mount rules remain active.</p>
+						<h3>Scriptable Pet Policy</h3>
+						<p>The core calculates the classic result first, then invokes normal object-script events. This avoids tying pet behavior to a fixed script number and lets future systems customize policy without modifying the core:</p>
+						<ul>
+							<li><strong>onPetControlChance</strong> may replace the calculated command success chance.</li>
+							<li><strong>onPetCommandResult</strong> may replace the loyalty change after a command succeeds or fails.</li>
+							<li><strong>onPetTransferAttempt</strong> may veto a transfer.</li>
+						</ul>
+						<p>The supplied level script gives Rangers a level-based control bonus and reduced failed-command loyalty loss. Non-mount pets may transfer only to a Ranger whose level is at least the pet's level; any class may receive a mount. When level mode is disabled, the handlers return no override and classic behavior remains unchanged. See the <a href="jsdocs.html#eventOnPetControlChance">JavaScript event reference</a> for signatures and return values.</p>
+					</div>
+				</div> <!-- cd-faq__content -->
+			</li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#levelSystemCommands" id="levelSystemCommands"><span>Player Commands, GM Commands, and Script Integration</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<h3>Player Commands</h3>
+						<ul>
+							<li><strong>levelinfo</strong> - open the progression gump.</li>
+							<li><strong>abilities</strong> - open the selected class's ability list.</li>
+							<li><strong>professions</strong> - view and learn professions.</li>
+						</ul>
+						<h3>GM Commands</h3>
+						<ul>
+							<li><strong>addxp &lt;amount&gt;</strong> - grant XP to a targeted player.</li>
+							<li><strong>setlevel &lt;level&gt;</strong> - set a target's progression level.</li>
+							<li><strong>setclass &lt;id|name|none&gt;</strong> - change or clear a target's class.</li>
+							<li><strong>resetlevel [clearclass]</strong> - reset level and XP, optionally clearing the class.</li>
+							<li><strong>setprofession &lt;id|name&gt; &lt;0.0-100.0&gt;</strong> - learn and set profession proficiency.</li>
+							<li><strong>forgetprofession &lt;id|name&gt;</strong> - remove one profession and its progress.</li>
+							<li><strong>resetprofessions</strong> - remove all professions and profession progress.</li>
+						</ul>
+						<h3>JavaScript API</h3>
+						<p>Scripts can read character level state, grant XP, set class and level progress, allocate points, manage professions, enumerate class/ability/profession definitions, and read spell progression metadata. The complete signatures and return values are documented under <a href="jsdocs.html#functionsLevelSystem">Level System Functions</a>, <a href="jsdocs.html#methodsCharacter">Character Methods</a>, <a href="jsdocs.html#propCharacters">Character Properties</a>, and <a href="jsdocs.html#propSpells">Spell Properties</a>.</p>
+					</div>
 				</div> <!-- cd-faq__content -->
 			</li>
 		</ul> <!-- cd-faq__group -->
