@@ -1462,22 +1462,6 @@ void StartChar( CSocket *mSock, bool onCreate )
 				}
 			}
 
-			// The skill-gump override only checks scripts attached to the character.
-			// Enforce the level-system trigger here even when another login script
-			// prevents the global onLogin handler from running.
-			constexpr UI16 levelSystemScriptId = 2509;
-			if( cwmWorldState->ServerData()->LevelSystemEnabled() )
-			{
-				if( !mChar->HasScriptTrigger( levelSystemScriptId ))
-					mChar->AddScriptTrigger( levelSystemScriptId );
-				mChar->SetSkillTitles( true );
-			}
-			else if( mChar->HasScriptTrigger( levelSystemScriptId ))
-			{
-				mChar->RemoveScriptTrigger( levelSystemScriptId );
-				mChar->SetSkillTitles( false );
-			}
-
 			bool loginEventHandled = false;
 			std::vector<UI16> scriptTriggers = mChar->GetScriptTriggers();
 			for( auto scriptTrig : scriptTriggers )
@@ -1526,6 +1510,13 @@ void StartChar( CSocket *mSock, bool onCreate )
 			}
 
 			mSock->LoginComplete( true );
+
+			// This global notification always runs, even when an attached script
+			// consumed the normal onLogin event. Systems can perform final trigger
+			// attachment and UI restoration here without core script-number lookups.
+			cScript *globalScript = JSMapping->GetScript( static_cast<UI16>( 0 ));
+			if( globalScript != nullptr )
+				globalScript->OnLoginComplete( mSock, mChar );
 
 			// Negotiate features with assistant tools like Razor and AssistUO if ASSISTANTNEGOTIATION is enabled in uox.ini
 			if( cwmWorldState->ServerData()->GetAssistantNegotiation() )
@@ -1896,17 +1887,11 @@ void HandleDeath( CChar *mChar, CChar *attacker )
 		}
 	}
 
-	// Roll level-system class equipment before character scripts. Some special
-	// NPC scripts consume onDeath, so using the normal global fallback would
-	// silently skip their loot roll. Classic mode never invokes this hook.
-	if( mChar->IsNpc() && cwmWorldState->ServerData()->LevelSystemEnabled() )
-	{
-		cScript *levelEquipmentScript = JSMapping->GetScript( static_cast<UI16>( 2517 ));
-		if( levelEquipmentScript != nullptr )
-		{
-			levelEquipmentScript->OnDeath( mChar, iCorpse );
-		}
-	}
+	// Always notify the global script once the corpse exists. Unlike onDeath,
+	// this lifecycle event cannot be consumed by an attached character script.
+	cScript *globalScript = JSMapping->GetScript( static_cast<UI16>( 0 ));
+	if( globalScript != nullptr )
+		globalScript->OnCorpseCreated( mChar, iCorpse );
 
 	auto onDeathEventHandled = false;
 	std::vector<UI16> scriptTriggers = mChar->GetScriptTriggers();

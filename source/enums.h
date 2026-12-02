@@ -697,6 +697,28 @@ enum PetCommandType
 	PETCOMMAND_RELEASE
 };
 
+// Describes why character experience is being awarded. Keep these values
+// stable because JavaScript receives them in experience-related events.
+enum ExperienceSourceType
+{
+	EXPERIENCESOURCE_GENERIC = 0,
+	EXPERIENCESOURCE_KILL,
+	EXPERIENCESOURCE_QUEST,
+	EXPERIENCESOURCE_OBJECTIVE,
+	EXPERIENCESOURCE_ESCORT,
+	EXPERIENCESOURCE_EXPLORATION,
+	EXPERIENCESOURCE_PROFESSION,
+	EXPERIENCESOURCE_GM
+};
+
+// Matches CSocket::CurrentSpellType() and identifies how a spell is cast.
+enum SpellCastType
+{
+	SPELLCAST_BOOK = 0,
+	SPELLCAST_SCROLL,
+	SPELLCAST_WAND
+};
+
 enum VisibleTypes
 {
 	VT_VISIBLE			= 0,	// Visible to All

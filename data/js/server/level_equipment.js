@@ -2,8 +2,8 @@
 // @ts-check
 
 // Class equipment awarded from NPC kills while the optional level system is
-// active. The native death path invokes this script directly so special NPCs
-// that consume their own onDeath event still receive one equipment roll.
+// active. The global onCorpseCreated lifecycle hook invokes this script so
+// special NPCs that consume their own onDeath event still receive one roll.
 const levelEquipmentRequirements = [5, 10, 20, 30, 40, 50];
 const levelEquipmentDropChance = [2, 3, 4, 6, 10, 18];
 const levelEquipmentTierNames = ["Recruit", "Adventurer", "Dungeon", "Veteran", "Heroic", "Mythic"];
@@ -24,7 +24,7 @@ function GetLevelEquipmentTier( npcLevel )
 }
 
 /** @type { ( cNpc: Character, iCorpse: Item ) => boolean } */
-function onDeath( cNpc, iCorpse )
+function RollLevelEquipment( cNpc, iCorpse )
 {
 	if( !GetServerSetting( "LevelSystemEnabled" ) || !ValidateObject( cNpc ) || !cNpc.npc ||
 		!ValidateObject( iCorpse ) || cNpc.tamed || ValidateObject( cNpc.owner ))

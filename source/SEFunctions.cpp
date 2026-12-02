@@ -2649,6 +2649,32 @@ bool SE_GetLevelClassProperty( JSContext *cx, unsigned int argc, JS::Value *vp )
 }
 
 //o------------------------------------------------------------------------------------------------o
+//| Function	-	SE_CanLevelClassEquipItem()
+//o------------------------------------------------------------------------------------------------o
+//| Purpose		-	Checks the equipment graphic allow/deny lists loaded from classes.dfn
+//o------------------------------------------------------------------------------------------------o
+bool SE_CanLevelClassEquipItem( JSContext *cx, unsigned int argc, JS::Value *vp )
+{
+	auto args = JS::CallArgsFromVp( argc, vp );
+	args.rval().setBoolean( true );
+	if( argc != 2 || !args.get( 0 ).isInt32() || !args.get( 1 ).isInt32() )
+	{
+		ScriptError( cx, "CanLevelClassEquipItem: expected class id and item id" );
+		return false;
+	}
+
+	const SI32 classId = args.get( 0 ).toInt32();
+	const SI32 itemId = args.get( 1 ).toInt32();
+	if( classId <= 0 || classId > std::numeric_limits<UI08>::max() || itemId < 0 || itemId > std::numeric_limits<UI16>::max() )
+		return true;
+
+	const CLevelClass *levelClass = Races->LevelClass( static_cast<UI08>( classId ));
+	if( levelClass != nullptr )
+		args.rval().setBoolean( levelClass->CanEquipItem( static_cast<UI16>( itemId )));
+	return true;
+}
+
+//o------------------------------------------------------------------------------------------------o
 //| Function	-	SE_GetLevelClassAbilityCount()
 //o------------------------------------------------------------------------------------------------o
 //| Purpose		-	Returns the number of abilities referenced by a data-defined class

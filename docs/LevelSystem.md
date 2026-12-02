@@ -493,7 +493,8 @@ NPC kills can also award equipment built specifically for the level system.
 There are weapon, chest, and head pieces for Warrior, Mage, Rogue, Ranger,
 Druid, Cleric, and Bard at levels 5, 10, 20, 30, 40, and 50: 126 items in all.
 Each piece carries a level requirement and a single-class requirement, shown in
-its tooltip and enforced by the native equip path. Higher tiers add stronger
+its tooltip and enforced by `level_system.js` through the generic
+`onEquipAttempt(equipper, item)` event. Higher tiers add stronger
 damage, hit, defense, resource, regeneration, and swing-speed bonuses suited to
 the class.
 
@@ -510,8 +511,9 @@ Definitions use the predictable section format
 individual pieces easy to add through GM item commands or reference from quest
 rewards and hand-authored loot tables.
 
-The loot roll runs directly from the NPC death path so monsters with special
-death scripts are not skipped. Tamed and owned creatures never roll equipment.
+The global `onCorpseCreated(dead, corpse)` lifecycle event routes the loot roll
+to the level-equipment script before normal `onDeath` handlers run, so monsters
+with special death scripts are not skipped. Tamed and owned creatures never roll equipment.
 With `LEVELSYSTEMENABLED=0`, no class equipment drops, equip requirements and
 level-gear tooltip lines are bypassed, and existing classic loot behavior is
 unchanged.
@@ -554,9 +556,21 @@ fixed amount or percentage to `0` to disable that reward. If the fields are
 omitted, level-scaled defaults are used.
 
 Scripts can use `TriggerEvent(2516, "AwardNonCombatExperience", player,
-amount)` for other non-combat systems. The common entry point verifies that
+amount, sourceType)` for other non-combat systems. The common entry point verifies that
 level mode is enabled, the character has selected a class, and the character
 has not reached the level cap before calling `AddExperience`.
+
+`Character.AddExperience(amount, sourceType, source)` accepts an optional
+`ExperienceSourceType` and source character. Before applying the award, scripts
+attached to the player receive
+`onExperienceGain(player, source, sourceType, currentAmount)`. Returning a
+number replaces the award, returning `0` cancels it, and returning `null` or
+nothing leaves it unchanged. After one or more levels are gained,
+`onLevelChange(player, oldLevel, newLevel, sourceType, source)` notifies the
+attached scripts. The supplied level script uses that notification to refresh
+the ability bar; the core no longer looks up the ability-bar script directly.
+The source values are Generic `0`, Kill `1`, Quest `2`, Objective `3`, Escort
+`4`, Exploration `5`, Profession `6`, and GM `7`.
 
 All of these hooks are inert with `LEVELSYSTEMENABLED=0`; classic quests,
 escorts, crafting, gathering, and movement retain their original behavior.
@@ -579,6 +593,13 @@ only when their selected class lists `SKILL` as a primary, core, or support
 skill and their character level meets the requirement. A skill left in the
 class's Other tier does not grant access to that spell school. GMs, NPCs, and
 wands bypass these progression checks. Scrolls obey them.
+
+These rules are implemented in `level_system.js` through
+`onSpellAccess(caster, spellId, spellType)`. The core calls attached scripts
+before spell selection and again before casting; an explicit `false` vetoes the
+spell. `SpellCastType` identifies spellbook (`0`), scroll (`1`), and wand (`2`)
+casts. Removing or replacing the level script therefore changes spell policy
+without another core change.
 
 The original 64 Magery spells use this circle progression:
 
@@ -657,6 +678,20 @@ with `GetLevelClassProperty(classId, propertyName)`. Supported property names
 are `NAME`, `DESCRIPTION`, `PRIMARYSKILLS`, `CORESKILLS`, `SUPPORTSKILLS`,
 `HEALTHPERLEVEL`, `MANAPERLEVEL`, `STAMINAPERLEVEL`, `PRIMARYCAP`, `CORECAP`,
 `SUPPORTCAP`, and `OTHERCAP`.
+
+`CanLevelClassEquipItem(classId, itemId)` checks the class graphic allow/deny
+lists loaded from `classes.dfn`. The supplied `onEquipAttempt` handler combines
+that result with the item's `levelRequired`, `classRequired`, and
+`levelClassMask` tags. Returning `false` from the handler causes the normal core
+equip path to bounce the item.
+
+Two guaranteed global lifecycle events remove the remaining level-script IDs
+from C++: `onLoginComplete(socket, player)` runs after the normal login event
+pipeline even when an attached script consumed `onLogin`, and
+`onCorpseCreated(dead, corpse)` runs once after a corpse exists and before
+normal `onDeath` handlers. The global script uses them to attach level-system
+triggers, restore UI, and route level-equipment drops. Other shard systems may
+reuse the same events.
 
 Ability definitions are exposed through
 `GetLevelClassAbilityCount(classId)` and

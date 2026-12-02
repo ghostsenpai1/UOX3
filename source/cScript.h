@@ -135,6 +135,11 @@ enum ScriptEvent
 	seOnPetControlChance,
 	seOnPetCommandResult,
 	seOnPetTransferAttempt,
+	seOnExperienceGain,
+	seOnLevelChange,
+	seOnSpellAccess,
+	seOnLoginComplete,
+	seOnCorpseCreated,
 	seOnPaperDoll,
 	seOnTempEffectExpire,
 	seOnTempEffectRemove
@@ -347,6 +352,11 @@ public:
 	bool		OnPetControlChance( CChar *controller, CChar *pet, UI08 commandType, SI32 currentChance, SI32 &newChance );
 	bool		OnPetCommandResult( CChar *controller, CChar *pet, UI08 commandType, bool succeeded, SI32 currentLoyaltyChange, SI32 &newLoyaltyChange );
 	SI08		OnPetTransferAttempt( CChar *oldOwner, CChar *newOwner, CChar *pet, bool isMount );
+	bool		OnExperienceGain( CChar *player, CChar *source, UI08 sourceType, UI64 currentAmount, UI64 &newAmount );
+	void		OnLevelChange( CChar *player, UI16 oldLevel, UI16 newLevel, UI08 sourceType, CChar *source );
+	SI08		OnSpellAccess( CChar *caster, SI32 spellId, UI08 spellType );
+	void		OnLoginComplete( CSocket *socket, CChar *player );
+	void		OnCorpseCreated( CChar *dead, CItem *corpse );
 
 	//	Critical handler type stuff
 	bool		IsFiring( void );

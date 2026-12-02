@@ -142,6 +142,98 @@ function FormatSpellSchoolName( school )
 	return school.charAt( 0 ) + school.slice( 1 ).toLowerCase();
 }
 
+/**
+ * Enforce class and level equipment rules through the normal pre-equip hook.
+ * Returning false makes the core bounce the item back to its previous holder.
+ * @param {Character} pUser
+ * @param {Item} item
+ * @returns {boolean}
+ */
+function onEquipAttempt( pUser, item )
+{
+	if( !GetServerSetting( "LevelSystemEnabled" ) || !ValidateObject( pUser ) ||
+		!ValidateObject( item ) || pUser.npc || pUser.isGM )
+		return true;
+
+	if( !CanLevelClassEquipItem( pUser.levelClass, item.id ))
+	{
+		if( pUser.socket != null )
+			pUser.socket.SysMessage( "Your class cannot equip that item." );
+		return false;
+	}
+
+	const levelRequired = Number( item.GetTag( "levelRequired" ) || 0 );
+	if( levelRequired > pUser.level )
+	{
+		if( pUser.socket != null )
+			pUser.socket.SysMessage( "You must be level " + levelRequired + " to equip that item." );
+		return false;
+	}
+
+	const classRequired = Number( item.GetTag( "classRequired" ) || 0 );
+	if( classRequired > 0 && classRequired != pUser.levelClass )
+	{
+		if( pUser.socket != null )
+			pUser.socket.SysMessage( "Your class cannot equip that item." );
+		return false;
+	}
+
+	const classMask = Number( item.GetTag( "levelClassMask" ) || 0 );
+	if( classMask > 0 )
+	{
+		const classId = pUser.levelClass;
+		if( classId <= 0 || classId > 31 || (( classMask >>> 0 ) & ( 1 << ( classId - 1 ))) == 0 )
+		{
+			if( pUser.socket != null )
+				pUser.socket.SysMessage( "Your class cannot equip that item." );
+			return false;
+		}
+	}
+	return true;
+}
+
+/**
+ * Enforce level-system spell unlocks through the generic spell-access hook.
+ * Wands retain their classic behavior and bypass class/level requirements.
+ * @param {Character} caster
+ * @param {number} spellId
+ * @param {SpellCastType} spellType
+ * @returns {boolean}
+ */
+function onSpellAccess( caster, spellId, spellType )
+{
+	if( !GetServerSetting( "LevelSystemEnabled" ) || !ValidateObject( caster ) ||
+		caster.npc || caster.isGM || spellType == SPELLCAST_WAND )
+		return true;
+
+	const spell = GetSpellProfile( spellId );
+	if( spell.level <= 0 )
+		return true;
+
+	if( GetClassSkillNames( caster.levelClass ).indexOf( spell.skill ) < 0 )
+	{
+		if( caster.socket != null )
+			caster.socket.SysMessage( "Your class cannot cast that spell." );
+		return false;
+	}
+
+	if( caster.level < spell.level )
+	{
+		if( caster.socket != null )
+			caster.socket.SysMessage( "That spell unlocks at level " + spell.level + "." );
+		return false;
+	}
+	return true;
+}
+
+/** Refresh level UI owned by other scripts after progression changes. */
+function onLevelChange( pUser, oldLevel, newLevel, sourceType, source )
+{
+	if( !GetServerSetting( "LevelSystemEnabled" ) || !ValidateObject( pUser ) || newLevel == oldLevel )
+		return;
+	TriggerEvent( abilityBarScriptId, "RestoreAbilityBar", pUser );
+}
+
 /** Replace the OSI skill window with the level progression window. */
 function onSkillGump( pUser )
 {

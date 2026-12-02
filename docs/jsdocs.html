@@ -28,7 +28,7 @@
 </div>
 
 <div style="text-align: center; margin-top: 0; margin-bottom: 0">
-	<p style="margin:0"><small>Last Updated: 30. November, 2026</small></p>
+	<p style="margin:0"><small>Last Updated: 1. December, 2026</small></p>
 	<p style="margin:0"><small>Written for UOX3 Version: v0.99.7f</small></p>
 </div>
 
@@ -55,6 +55,12 @@
 					<input type="checkbox" id="spoiler_docs_updates"/>
 					<label for="spoiler_docs_updates">Latest Documentation Updates <i class="fas fa-angle-down"></i></label>
 					<div class="spoiler">
+						<h4>December 1st, 2026</h4>
+						<ul>
+							<li>Added <strong>onExperienceGain</strong>, <strong>onLevelChange</strong>, <strong>onSpellAccess</strong>, <strong>onLoginComplete</strong>, and <strong>onCorpseCreated</strong>.</li>
+							<li>Added typed experience sources, spell-cast source types, <strong>CanLevelClassEquipItem</strong>, and optional source arguments for <strong>Character.AddExperience</strong>.</li>
+							<li>Moved level-system equipment, spell-access, login restoration, level-change UI, and corpse-loot policy out of fixed core script lookups.</li>
+						</ul>
 						<h4>November 30th, 2026</h4>
 						<ul>
 							<li>Added level-system class, ability, profession, and spell metadata functions.</li>
@@ -3414,6 +3420,84 @@ function onPacketReceive( pSocket, packetNum, subCommand )
 						</div>
 					</div>
 				</div> <!-- cd-faq__content -->
+			</li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#eventOnExperienceGain" id="eventOnExperienceGain"><span>onExperienceGain</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>function onExperienceGain( player, source, sourceType, currentAmount )</em></p></div>
+						<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Allows an attached character script to scale, replace, or cancel a level-system experience award before it is applied.</p></div>
+						<div class="settingsDiv"><p><span class="hl">When Triggered</span></p><p>By <strong>Character.AddExperience</strong> after its basic level-system eligibility checks and before XP is added. Attached scripts run in trigger order; each numeric return becomes <strong>currentAmount</strong> for the next script.</p></div>
+						<div class="settingsDiv"><p><span class="hl">Return Values</span></p><ul><li><strong>return number</strong> to replace the current award. Zero cancels it; negative values clamp to zero.</li><li><strong>return nothing/null</strong> to leave the current amount unchanged.</li></ul></div>
+						<div class="settingsDiv"><p><span class="hl">Notes</span></p><p><strong>source</strong> is a Character or null. <strong>sourceType</strong> is Generic 0, Kill 1, Quest 2, Objective 3, Escort 4, Exploration 5, Profession 6, or GM 7.</p></div>
+						<div class="settingsDiv"><p><span class="hl">Example of usage</span></p><pre><code class="language-javascript">function onExperienceGain( player, source, sourceType, currentAmount )
+{
+	if( sourceType == EXPERIENCESOURCE_KILL &amp;&amp; player.GetTag( "doubleKillXP" ))
+		return currentAmount * 2;
+	return null;
+}</code></pre></div>
+					</div>
+				</div>
+			</li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#eventOnLevelChange" id="eventOnLevelChange"><span>onLevelChange</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>function onLevelChange( player, oldLevel, newLevel, sourceType, source )</em></p></div>
+						<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Notifies attached scripts after an experience award advances the character by one or more levels.</p></div>
+						<div class="settingsDiv"><p><span class="hl">When Triggered</span></p><p>After level, total XP, unspent points, messages, and region state are updated by <strong>AddExperience</strong>. It is not fired by GM setters or progression resets.</p></div>
+						<div class="settingsDiv"><p><span class="hl">Return Values</span></p><p>The return value is ignored.</p></div>
+						<div class="settingsDiv"><p><span class="hl">Example of usage</span></p><pre><code class="language-javascript">function onLevelChange( player, oldLevel, newLevel, sourceType, source )
+{
+	player.TextMessage( "You gained " + ( newLevel - oldLevel ) + " level(s)." );
+}</code></pre></div>
+					</div>
+				</div>
+			</li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#eventOnSpellAccess" id="eventOnSpellAccess"><span>onSpellAccess</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>function onSpellAccess( caster, spellId, spellType )</em></p></div>
+						<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Gives scripts a generic veto over spell access without replacing native casting mechanics.</p></div>
+						<div class="settingsDiv"><p><span class="hl">When Triggered</span></p><p>Before player spell selection and again immediately before casting. Scripts attached to the caster run in trigger order.</p></div>
+						<div class="settingsDiv"><p><span class="hl">Return Values</span></p><ul><li><strong>return false</strong> (or numeric zero) to reject the spell immediately.</li><li><strong>return true</strong> or nothing to allow remaining scripts and native casting checks.</li></ul></div>
+						<div class="settingsDiv"><p><span class="hl">Notes</span></p><p><strong>spellType</strong> is Spellbook 0, Scroll 1, or Wand 2. A rejecting script should send any player-facing explanation.</p></div>
+						<div class="settingsDiv"><p><span class="hl">Example of usage</span></p><pre><code class="language-javascript">function onSpellAccess( caster, spellId, spellType )
+{
+	if( spellType != SPELLCAST_WAND &amp;&amp; caster.GetTag( "silenced" ))
+		return false;
+	return true;
+}</code></pre></div>
+					</div>
+				</div>
+			</li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#eventOnLoginComplete" id="eventOnLoginComplete"><span>onLoginComplete</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>function onLoginComplete( socket, player )</em></p></div>
+						<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Provides a guaranteed global finalization point for login setup and UI restoration.</p></div>
+						<div class="settingsDiv"><p><span class="hl">When Triggered</span></p><p>On global script 0 after the normal attached/global <strong>onLogin</strong> pipeline and after the socket is marked login-complete. It still runs when an attached script consumed <strong>onLogin</strong>.</p></div>
+						<div class="settingsDiv"><p><span class="hl">Return Values</span></p><p>The return value is ignored.</p></div>
+					</div>
+				</div>
+			</li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#eventOnCorpseCreated" id="eventOnCorpseCreated"><span>onCorpseCreated</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>function onCorpseCreated( dead, corpse )</em></p></div>
+						<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Provides a guaranteed global hook for corpse initialization, loot augmentation, and related systems.</p></div>
+						<div class="settingsDiv"><p><span class="hl">When Triggered</span></p><p>On global script 0 after the corpse exists and before attached character <strong>onDeath</strong> handlers. It cannot be skipped by an <strong>onDeath</strong> handler that consumes the normal event.</p></div>
+						<div class="settingsDiv"><p><span class="hl">Return Values</span></p><p>The return value is ignored.</p></div>
+					</div>
+				</div>
 			</li>
 
 			<li class="cd-faq__item">
@@ -7181,6 +7265,17 @@ function onSpellCast( socket, character, directCast, spellNum )
 						</div>
 
 						<div class="spoilerWrapper">
+							<input type="checkbox" id="spoiler_function_level_CanLevelClassEquipItem"/>
+							<label for="spoiler_function_level_CanLevelClassEquipItem">CanLevelClassEquipItem <i class="fas fa-angle-down"></i></label>
+							<div class="spoiler">
+								<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>bool CanLevelClassEquipItem( classId, itemId );</em></p></div>
+								<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Checks the equipment graphic allow/deny lists cached from the specified <span class="hl">classes.dfn</span> class. Invalid or undefined classes leave the item unrestricted.</p></div>
+								<div class="settingsDiv"><p><span class="hl">Example of usage</span></p><pre><code class="language-javascript">if( !CanLevelClassEquipItem( player.levelClass, item.id ))
+	return false;</code></pre></div>
+							</div>
+						</div>
+
+						<div class="spoilerWrapper">
 							<input type="checkbox" id="spoiler_function_level_GetLevelClassAbilityCount"/>
 							<label for="spoiler_function_level_GetLevelClassAbilityCount">GetLevelClassAbilityCount <i class="fas fa-angle-down"></i></label>
 							<div class="spoiler">
@@ -10303,7 +10398,7 @@ myChar.UpdateStats( 2 );</code></pre>
 								<div class="settingsDiv">
 									<p><span class="hl">Level Progression</span></p>
 									<ul>
-										<li><code>int AddExperience( amount )</code> - adds character XP and returns the number of levels gained.</li>
+										<li><code>int AddExperience( amount[, sourceType[, source]] )</code> - adds character XP and returns the number of levels gained. <code>sourceType</code> is Generic 0, Kill 1, Quest 2, Objective 3, Escort 4, Exploration 5, Profession 6, or GM 7; <code>source</code> is an optional Character or null. The award passes through <a href="#eventOnExperienceGain">onExperienceGain</a> and successful level-ups fire <a href="#eventOnLevelChange">onLevelChange</a>.</li>
 										<li><code>bool SpendLevelStatPoint( statId )</code> - spends one point; IDs 0-5 are Strength, Dexterity, Intelligence, maximum Health, maximum Stamina, and maximum Mana. Returns false without deducting a point if the change fails.</li>
 										<li><code>bool SetLevelClass( classId[, forceChange] )</code> - selects a class. Pass <code>true</code> for trusted migration/admin scripts that must replace an existing class.</li>
 										<li><code>bool SetLevelProgress( level )</code> - sets level and synchronizes total XP to that level.</li>
@@ -10333,7 +10428,7 @@ myChar.UpdateStats( 2 );</code></pre>
 								</div>
 								<div class="settingsDiv">
 									<p><span class="hl">Example of usage</span></p>
-<pre><code class="language-javascript">var levelsGained = player.AddExperience( 250 );
+<pre><code class="language-javascript">var levelsGained = player.AddExperience( 250, EXPERIENCESOURCE_QUEST, questGiver );
 if( player.LearnProfession( 10 )) // Mining
 	player.SetProfessionProgress( 10, 250 ); // 25.0</code></pre>
 								</div>
@@ -19160,6 +19255,35 @@ var colour = reagent.length &gt; 2 ? reagent[2] : null;</code></pre>
 
 		<ul id="events" class="cd-faq__group">
 			<li id="eventsHeader" class="cd-faq__title title-jsdoc"><h1>Global JS Constants</h1><div id="filterGlobalConstants" contenteditable="true" placeholder="(Filter)" style="float:right; margin-top: -40px; margin-right: 10px; background-color: #fff; padding: 5px; width: 200px"></div></li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#constantExperienceSourceType" id="constantExperienceSourceType"><span>ExperienceSourceType</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<p>Identifies why XP is being awarded by <strong>Character.AddExperience()</strong>, <a href="#eventOnExperienceGain">onExperienceGain</a>, and <a href="#eventOnLevelChange">onLevelChange</a>.</p>
+<pre><code class="language-javascript">EXPERIENCESOURCE_GENERIC     = 0
+EXPERIENCESOURCE_KILL        = 1
+EXPERIENCESOURCE_QUEST       = 2
+EXPERIENCESOURCE_OBJECTIVE   = 3
+EXPERIENCESOURCE_ESCORT      = 4
+EXPERIENCESOURCE_EXPLORATION = 5
+EXPERIENCESOURCE_PROFESSION  = 6
+EXPERIENCESOURCE_GM          = 7</code></pre>
+					</div>
+				</div>
+			</li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#constantSpellCastType" id="constantSpellCastType"><span>SpellCastType</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<p>Identifies how a spell reached <a href="#eventOnSpellAccess">onSpellAccess</a>.</p>
+<pre><code class="language-javascript">SPELLCAST_BOOK   = 0
+SPELLCAST_SCROLL = 1
+SPELLCAST_WAND   = 2</code></pre>
+					</div>
+				</div>
+			</li>
 
 			<li class="cd-faq__item">
 				<a class="cd-faq__trigger" href="#constantPetCommandType" id="constantPetCommandType"><span>PetCommandType</span></a>

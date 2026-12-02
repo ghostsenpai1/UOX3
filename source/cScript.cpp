@@ -130,6 +130,7 @@ static JSFunctionSpec my_functions[] =
 	JS_FN( "GetRaceCount",				SE_GetRaceCount,			0, JSPROP_ENUMERATE ),
 	JS_FN( "GetLevelClassCount",		SE_GetLevelClassCount,		0, JSPROP_ENUMERATE ),
 	JS_FN( "GetLevelClassProperty",	SE_GetLevelClassProperty,	2, JSPROP_ENUMERATE ),
+	JS_FN( "CanLevelClassEquipItem",	SE_CanLevelClassEquipItem,	2, JSPROP_ENUMERATE ),
 	JS_FN( "GetLevelClassAbilityCount",	SE_GetLevelClassAbilityCount,	1, JSPROP_ENUMERATE ),
 	JS_FN( "GetLevelClassAbilityProperty", SE_GetLevelClassAbilityProperty, 3, JSPROP_ENUMERATE ),
 	JS_FN( "GetLevelProfessionCount",	SE_GetLevelProfessionCount,	0, JSPROP_ENUMERATE ),
@@ -393,6 +394,34 @@ cScript::cScript( std::string targFile, UI08 rT, UI16 scrID ) : isFiring( false 
 #else
 	JS_DefineProperty( targContext, newTargObject, "UOX_DEBUG_MODE", JS::FalseHandleValue, JSPROP_PERMANENT | JSPROP_READONLY );
 #endif
+	const auto defineIntConstant = [&]( const char *name, SI32 value )
+	{
+		JS::RootedValue constantValue( targContext, JS::Int32Value( value ));
+		return JS_DefineProperty( targContext, newTargObject, name, constantValue,
+			JSPROP_ENUMERATE | JSPROP_PERMANENT | JSPROP_READONLY );
+	};
+	if( !defineIntConstant( "PETCOMMAND_GENERIC", PETCOMMAND_GENERIC ) ||
+		!defineIntConstant( "PETCOMMAND_FOLLOW", PETCOMMAND_FOLLOW ) ||
+		!defineIntConstant( "PETCOMMAND_STAY", PETCOMMAND_STAY ) ||
+		!defineIntConstant( "PETCOMMAND_GUARD", PETCOMMAND_GUARD ) ||
+		!defineIntConstant( "PETCOMMAND_ATTACK", PETCOMMAND_ATTACK ) ||
+		!defineIntConstant( "PETCOMMAND_TRANSFER", PETCOMMAND_TRANSFER ) ||
+		!defineIntConstant( "PETCOMMAND_FRIEND", PETCOMMAND_FRIEND ) ||
+		!defineIntConstant( "PETCOMMAND_RELEASE", PETCOMMAND_RELEASE ) ||
+		!defineIntConstant( "EXPERIENCESOURCE_GENERIC", EXPERIENCESOURCE_GENERIC ) ||
+		!defineIntConstant( "EXPERIENCESOURCE_KILL", EXPERIENCESOURCE_KILL ) ||
+		!defineIntConstant( "EXPERIENCESOURCE_QUEST", EXPERIENCESOURCE_QUEST ) ||
+		!defineIntConstant( "EXPERIENCESOURCE_OBJECTIVE", EXPERIENCESOURCE_OBJECTIVE ) ||
+		!defineIntConstant( "EXPERIENCESOURCE_ESCORT", EXPERIENCESOURCE_ESCORT ) ||
+		!defineIntConstant( "EXPERIENCESOURCE_EXPLORATION", EXPERIENCESOURCE_EXPLORATION ) ||
+		!defineIntConstant( "EXPERIENCESOURCE_PROFESSION", EXPERIENCESOURCE_PROFESSION ) ||
+		!defineIntConstant( "EXPERIENCESOURCE_GM", EXPERIENCESOURCE_GM ) ||
+		!defineIntConstant( "SPELLCAST_BOOK", SPELLCAST_BOOK ) ||
+		!defineIntConstant( "SPELLCAST_SCROLL", SPELLCAST_SCROLL ) ||
+		!defineIntConstant( "SPELLCAST_WAND", SPELLCAST_WAND ))
+	{
+		return;
+	}
 
 	JS::RootedObject proto( targContext, JSEngine->GetPrototype( rT, JSP_SCRIPT ) );
 	JS::RootedObject newScriptObj( targContext,
@@ -2066,6 +2095,122 @@ SI08 cScript::OnPetTransferAttempt( CChar *oldOwner, CChar *newOwner, CChar *pet
 }
 
 //o------------------------------------------------------------------------------------------------o
+//| Function    - cScript::OnExperienceGain()
+//| Purpose     - Allows an attached script to replace an experience award before it is applied
+//o------------------------------------------------------------------------------------------------o
+bool cScript::OnExperienceGain( CChar *player, CChar *source, UI08 sourceType, UI64 currentAmount, UI64 &newAmount )
+{
+	if( !ValidateObject( player ) || !ExistAndVerify( seOnExperienceGain, "onExperienceGain" ))
+		return false;
+
+	JS::RootedValueArray<4> params( targContext );
+	JS::RootedValue rval( targContext );
+	JS::RootedObject playerObj( targContext, JSEngine->AcquireObject( IUE_CHAR, player, runTime ) );
+	params[0].set( JS::ObjectOrNullValue( playerObj ) );
+	if( ValidateObject( source ))
+	{
+		JS::RootedObject sourceObj( targContext, JSEngine->AcquireObject( IUE_CHAR, source, runTime ) );
+		params[1].set( JS::ObjectOrNullValue( sourceObj ) );
+	}
+	else
+	{
+		params[1].setNull();
+	}
+	params[2].set( JS::Int32Value( sourceType ) );
+	params[3].set( JS::DoubleValue( static_cast<double>( currentAmount )));
+
+	if( !InvokeEvent( "onExperienceGain", 4, params.begin(), rval.address() ))
+	{
+		SetEventExists( seOnExperienceGain, false );
+		return false;
+	}
+	if( !rval.isNumber() || !std::isfinite( rval.toNumber() ))
+		return false;
+
+	constexpr double maxSafeInteger = 9007199254740991.0;
+	newAmount = static_cast<UI64>( std::clamp( rval.toNumber(), 0.0, maxSafeInteger ));
+	return true;
+}
+
+//o------------------------------------------------------------------------------------------------o
+//| Function    - cScript::OnLevelChange()
+//| Purpose     - Notifies attached scripts after a character's level changes
+//o------------------------------------------------------------------------------------------------o
+void cScript::OnLevelChange( CChar *player, UI16 oldLevel, UI16 newLevel, UI08 sourceType, CChar *source )
+{
+	if( !ValidateObject( player ) || !ExistAndVerify( seOnLevelChange, "onLevelChange" ))
+		return;
+
+	JS::RootedValueArray<5> params( targContext );
+	JS::RootedValue rval( targContext );
+	JS::RootedObject playerObj( targContext, JSEngine->AcquireObject( IUE_CHAR, player, runTime ) );
+	params[0].set( JS::ObjectOrNullValue( playerObj ) );
+	params[1].set( JS::Int32Value( oldLevel ) );
+	params[2].set( JS::Int32Value( newLevel ) );
+	params[3].set( JS::Int32Value( sourceType ) );
+	if( ValidateObject( source ))
+	{
+		JS::RootedObject sourceObj( targContext, JSEngine->AcquireObject( IUE_CHAR, source, runTime ) );
+		params[4].set( JS::ObjectOrNullValue( sourceObj ) );
+	}
+	else
+	{
+		params[4].setNull();
+	}
+
+	if( !InvokeEvent( "onLevelChange", 5, params.begin(), rval.address() ))
+		SetEventExists( seOnLevelChange, false );
+}
+
+//o------------------------------------------------------------------------------------------------o
+//| Function    - cScript::OnSpellAccess()
+//| Purpose     - Gives attached scripts a veto over a spell before casting begins
+//o------------------------------------------------------------------------------------------------o
+SI08 cScript::OnSpellAccess( CChar *caster, SI32 spellId, UI08 spellType )
+{
+	if( !ValidateObject( caster ) || !ExistAndVerify( seOnSpellAccess, "onSpellAccess" ))
+		return RV_NOFUNC;
+
+	JS::RootedValueArray<3> params( targContext );
+	JS::RootedValue rval( targContext );
+	JS::RootedObject casterObj( targContext, JSEngine->AcquireObject( IUE_CHAR, caster, runTime ) );
+	params[0].set( JS::ObjectOrNullValue( casterObj ) );
+	params[1].set( JS::Int32Value( spellId ) );
+	params[2].set( JS::Int32Value( spellType ) );
+
+	if( !InvokeEvent( "onSpellAccess", 3, params.begin(), rval.address() ))
+	{
+		SetEventExists( seOnSpellAccess, false );
+		return RV_NOFUNC;
+	}
+	if( rval.isBoolean() )
+		return rval.toBoolean() ? 1 : 0;
+	if( rval.isInt32() )
+		return rval.toInt32() == 0 ? 0 : 1;
+	return RV_NOFUNC;
+}
+
+//o------------------------------------------------------------------------------------------------o
+//| Function    - cScript::OnCorpseCreated()
+//| Purpose     - Global notification after a corpse exists and before normal onDeath handlers run
+//o------------------------------------------------------------------------------------------------o
+void cScript::OnCorpseCreated( CChar *dead, CItem *corpse )
+{
+	if( !ValidateObject( dead ) || !ValidateObject( corpse ) ||
+		!ExistAndVerify( seOnCorpseCreated, "onCorpseCreated" ))
+		return;
+
+	JS::RootedValueArray<2> params( targContext );
+	JS::RootedValue rval( targContext );
+	JS::RootedObject deadObj( targContext, JSEngine->AcquireObject( IUE_CHAR, dead, runTime ) );
+	JS::RootedObject corpseObj( targContext, JSEngine->AcquireObject( IUE_ITEM, corpse, runTime ) );
+	params[0].set( JS::ObjectOrNullValue( deadObj ) );
+	params[1].set( JS::ObjectOrNullValue( corpseObj ) );
+	if( !InvokeEvent( "onCorpseCreated", 2, params.begin(), rval.address() ))
+		SetEventExists( seOnCorpseCreated, false );
+}
+
+//o------------------------------------------------------------------------------------------------o
 //|	Function	-	cScript::OnLeaving()
 //o------------------------------------------------------------------------------------------------o
 //|	Purpose		-	Triggers for character with event attached when leaving a multi
@@ -2510,6 +2655,26 @@ bool cScript::OnLogin( CSocket *sockPlayer, CChar *pPlayer )
 	}
 
 	return ( retVal == true );
+}
+
+//o------------------------------------------------------------------------------------------------o
+//| Function	-	cScript::OnLoginComplete()
+//o------------------------------------------------------------------------------------------------o
+//| Purpose		-	Global notification after the normal login event pipeline has completed
+//o------------------------------------------------------------------------------------------------o
+void cScript::OnLoginComplete( CSocket *socket, CChar *player )
+{
+	if( socket == nullptr || !ValidateObject( player ) || !ExistAndVerify( seOnLoginComplete, "onLoginComplete" ))
+		return;
+
+	JS::RootedValueArray<2> params( targContext );
+	JS::RootedValue rval( targContext );
+	JS::RootedObject socketObj( targContext, JSEngine->AcquireObject( IUE_SOCK, socket, runTime ) );
+	JS::RootedObject playerObj( targContext, JSEngine->AcquireObject( IUE_CHAR, player, runTime ) );
+	params[0].set( JS::ObjectOrNullValue( socketObj ) );
+	params[1].set( JS::ObjectOrNullValue( playerObj ) );
+	if( !InvokeEvent( "onLoginComplete", 2, params.begin(), rval.address() ))
+		SetEventExists( seOnLoginComplete, false );
 }
 
 //o------------------------------------------------------------------------------------------------o

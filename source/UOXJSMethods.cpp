@@ -5241,15 +5241,15 @@ bool CChar_AddSkill( JSContext *cx, unsigned argc, JS::Value* vp )
 
 //o------------------------------------------------------------------------------------------------o
 //|	Function	-	CChar_AddExperience()
-//|	Prototype	-	int AddExperience( amount )
+//|	Prototype	-	int AddExperience( amount[, sourceType[, source]] )
 //o------------------------------------------------------------------------------------------------o
 //|	Purpose		-	Adds level-system experience and returns the number of levels gained
 //o------------------------------------------------------------------------------------------------o
 bool CChar_AddExperience( JSContext *cx, unsigned argc, JS::Value* vp )
 {
-	if( argc != 1 )
+	if( argc < 1 || argc > 3 )
 	{
-		ScriptError( cx, "AddExperience: Invalid number of arguments (takes 1)" );
+		ScriptError( cx, "AddExperience: Invalid number of arguments (takes 1 to 3)" );
 		return false;
 	}
 
@@ -5276,7 +5276,40 @@ bool CChar_AddExperience( JSContext *cx, unsigned argc, JS::Value* vp )
 		return false;
 	}
 
-	args.rval().setInt32( myChar->AddExperience( experienceAmount ));
+	UI08 sourceType = EXPERIENCESOURCE_GENERIC;
+	if( argc >= 2 )
+	{
+		if( !args.get( 1 ).isInt32() )
+		{
+			ScriptError( cx, "AddExperience: sourceType must be an ExperienceSourceType integer" );
+			return false;
+		}
+		const SI32 requestedSourceType = args.get( 1 ).toInt32();
+		if( requestedSourceType < EXPERIENCESOURCE_GENERIC || requestedSourceType > EXPERIENCESOURCE_GM )
+		{
+			ScriptError( cx, "AddExperience: sourceType is outside the ExperienceSourceType range" );
+			return false;
+		}
+		sourceType = static_cast<UI08>( requestedSourceType );
+	}
+
+	CChar *source = nullptr;
+	if( argc >= 3 && !args.get( 2 ).isNullOrUndefined() )
+	{
+		if( !HasWrapperClass( args.get( 2 ), &UOXChar_class ))
+		{
+			ScriptError( cx, "AddExperience: source must be a Character or null" );
+			return false;
+		}
+		source = GetWrappedObject<CChar>( args.get( 2 ), &UOXChar_class );
+		if( !ValidateObject( source ))
+		{
+			ScriptError( cx, "AddExperience: source is not a valid Character" );
+			return false;
+		}
+	}
+
+	args.rval().setInt32( myChar->AddExperience( experienceAmount, sourceType, source ));
 	return true;
 }
 

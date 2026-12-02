@@ -760,6 +760,15 @@
       "returns": "string | number | boolean | null"
     },
     {
+      "name": "CanLevelClassEquipItem",
+      "cppName": "SE_CanLevelClassEquipItem",
+      "params": { "num": 2, "list": [
+        { "name": "classId", "type": "number", "required": true },
+        { "name": "itemId", "type": "number", "required": true }
+      ] },
+      "returns": "boolean"
+    },
+    {
       "name": "GetLevelClassAbilityCount",
       "cppName": "SE_GetLevelClassAbilityCount",
       "params": { "num": 1, "list": [
@@ -4319,7 +4328,7 @@
       ],
       "methods": [
         { "name": "AddAggressorFlag",              "cppName": "CChar_AddAggressorFlag",              "params": { "num":  1, "list": [ { "name": "target", "type": "Character", "required": true } ] }, "returns": "void" },
-        { "name": "AddExperience",                 "cppName": "CChar_AddExperience",                 "params": { "num":  1, "list": [ { "name": "amount", "type": "number", "required": true } ] }, "returns": "number" },
+        { "name": "AddExperience",                 "cppName": "CChar_AddExperience",                 "params": { "num":  1, "max": 3, "list": [ { "name": "amount", "type": "number", "required": true }, { "name": "sourceType", "type": "ExperienceSourceType", "required": false }, { "name": "source", "type": "CharOrNull", "required": false } ] }, "returns": "number" },
         { "name": "AddFollower",                   "cppName": "CChar_AddFollower",                   "params": { "num":  1, "list": [ { "name": "target", "type": "Character", "required": true } ] }, "returns": "boolean" },
         { "name": "AddFriend",                     "cppName": "CChar_AddFriend",                     "params": { "num":  1, "list": [ { "name": "target", "type": "Character", "required": true } ] }, "returns": "boolean" },
         { "name": "AddPermaGreyFlag",              "cppName": "CChar_AddPermaGreyFlag",              "params": { "num":  1, "list": [ { "name": "target", "type": "Character", "required": true } ] }, "returns": "void" },
@@ -6296,6 +6305,27 @@
         { "label": "PETCOMMAND_TRANSFER", "value": 5 },
         { "label": "PETCOMMAND_FRIEND", "value": 6 },
         { "label": "PETCOMMAND_RELEASE", "value": 7 }
+      ]
+    },
+    {
+      "name": "ExperienceSourceType",
+      "values": [
+        { "label": "EXPERIENCESOURCE_GENERIC", "value": 0 },
+        { "label": "EXPERIENCESOURCE_KILL", "value": 1 },
+        { "label": "EXPERIENCESOURCE_QUEST", "value": 2 },
+        { "label": "EXPERIENCESOURCE_OBJECTIVE", "value": 3 },
+        { "label": "EXPERIENCESOURCE_ESCORT", "value": 4 },
+        { "label": "EXPERIENCESOURCE_EXPLORATION", "value": 5 },
+        { "label": "EXPERIENCESOURCE_PROFESSION", "value": 6 },
+        { "label": "EXPERIENCESOURCE_GM", "value": 7 }
+      ]
+    },
+    {
+      "name": "SpellCastType",
+      "values": [
+        { "label": "SPELLCAST_BOOK", "value": 0 },
+        { "label": "SPELLCAST_SCROLL", "value": 1 },
+        { "label": "SPELLCAST_WAND", "value": 2 }
       ]
     },
     {
@@ -8681,6 +8711,17 @@
       "returns": "boolean"
     },
     {
+      "name": "onLoginComplete",
+      "cppName": "OnLoginComplete",
+      "params": {
+        "list": [
+          { "name": "sockPlayer", "type": "Socket", "required": true },
+          { "name": "pPlayer", "type": "Character", "required": true }
+        ]
+      },
+      "returns": "void"
+    },
+    {
       "name": "onLogout",
       "cppName": "OnLogout",
       "params": {
@@ -8690,6 +8731,44 @@
         ]
       },
       "returns": "boolean"
+    },
+    {
+      "name": "onExperienceGain",
+      "cppName": "OnExperienceGain",
+      "params": {
+        "list": [
+          { "name": "player", "type": "Character", "required": true },
+          { "name": "source", "type": "CharOrNull", "required": true },
+          { "name": "sourceType", "type": "ExperienceSourceType", "required": true },
+          { "name": "currentAmount", "type": "number", "required": true }
+        ]
+      },
+      "returns": "number | null | undefined"
+    },
+    {
+      "name": "onCorpseCreated",
+      "cppName": "OnCorpseCreated",
+      "params": {
+        "list": [
+          { "name": "dead", "type": "Character", "required": true },
+          { "name": "corpse", "type": "Item", "required": true }
+        ]
+      },
+      "returns": "void"
+    },
+    {
+      "name": "onLevelChange",
+      "cppName": "OnLevelChange",
+      "params": {
+        "list": [
+          { "name": "player", "type": "Character", "required": true },
+          { "name": "oldLevel", "type": "number", "required": true },
+          { "name": "newLevel", "type": "number", "required": true },
+          { "name": "sourceType", "type": "ExperienceSourceType", "required": true },
+          { "name": "source", "type": "CharOrNull", "required": true }
+        ]
+      },
+      "returns": "void"
     },
     {
       "name": "onLoyaltyChange",
@@ -8738,6 +8817,18 @@
           { "name": "newOwner", "type": "Character", "required": true },
           { "name": "pet", "type": "Character", "required": true },
           { "name": "isMount", "type": "boolean", "required": true }
+        ]
+      },
+      "returns": "boolean | null | undefined"
+    },
+    {
+      "name": "onSpellAccess",
+      "cppName": "OnSpellAccess",
+      "params": {
+        "list": [
+          { "name": "caster", "type": "Character", "required": true },
+          { "name": "spellId", "type": "number", "required": true },
+          { "name": "spellType", "type": "SpellCastType", "required": true }
         ]
       },
       "returns": "boolean | null | undefined"

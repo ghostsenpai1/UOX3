@@ -370,7 +370,7 @@ declare global {
               willhunger:            boolean;
               willthirst:            boolean;
     AddAggressorFlag( target: Character ): void;
-    AddExperience( amount: number ): number;
+    AddExperience( amount: number, sourceType?: ExperienceSourceType, source?: CharOrNull ): number;
     AddFollower( target: Character ): boolean;
     AddFriend( target: Character ): boolean;
     AddPermaGreyFlag( target: Character ): void;
@@ -559,6 +559,16 @@ declare global {
     readonly  spell:       number;
   }
   type UOXCreateEntry = CreateEntry;
+  enum ExperienceSourceType {
+    EXPERIENCESOURCE_GENERIC = 0,
+    EXPERIENCESOURCE_KILL = 1,
+    EXPERIENCESOURCE_QUEST = 2,
+    EXPERIENCESOURCE_OBJECTIVE = 3,
+    EXPERIENCESOURCE_ESCORT = 4,
+    EXPERIENCESOURCE_EXPLORATION = 5,
+    EXPERIENCESOURCE_PROFESSION = 6,
+    EXPERIENCESOURCE_GM = 7,
+  }
   enum FontType {
     FNT_NULL = -1,
     FNT_BOLD = 0,
@@ -969,6 +979,16 @@ declare global {
   }
   type UOXParty_class = Party;
   type PartyOrNull = Party | null | undefined;
+  enum PetCommandType {
+    PETCOMMAND_GENERIC = 0,
+    PETCOMMAND_FOLLOW = 1,
+    PETCOMMAND_STAY = 2,
+    PETCOMMAND_GUARD = 3,
+    PETCOMMAND_ATTACK = 4,
+    PETCOMMAND_TRANSFER = 5,
+    PETCOMMAND_FRIEND = 6,
+    PETCOMMAND_RELEASE = 7,
+  }
   interface Race {
               armourClass:      number;
               genderRestrict:   number;
@@ -1248,6 +1268,11 @@ declare global {
     readonly  travelSpell:     boolean;
   }
   type UOXSpell = Spell;
+  enum SpellCastType {
+    SPELLCAST_BOOK = 0,
+    SPELLCAST_SCROLL = 1,
+    SPELLCAST_WAND = 2,
+  }
   enum TileFlags {
     TF_FLOORLEVEL = 0,  // Background
     TF_HOLDABLE = 1,    // Weapon
@@ -1536,16 +1561,6 @@ declare global {
     VT_PERMHIDDEN = 3, // Permanent Hidden (GM Hidden)
     VT_GHOSTHIDDEN = 4, // Hidden because the player is a ghost
   }
-  enum PetCommandType {
-    PETCOMMAND_GENERIC = 0,
-    PETCOMMAND_FOLLOW = 1,
-    PETCOMMAND_STAY = 2,
-    PETCOMMAND_GUARD = 3,
-    PETCOMMAND_ATTACK = 4,
-    PETCOMMAND_TRANSFER = 5,
-    PETCOMMAND_FRIEND = 6,
-    PETCOMMAND_RELEASE = 7,
-  }
   enum WeatherType {
     NONE = 0,
     PHYSICAL = 1,
@@ -1577,6 +1592,7 @@ declare global {
   function CalcMultiFromSer( byte1: number, byte2: number, byte3: number, byte4: number ): Multi;
   function CalcTargetedChar( src: Socket ): CharOrNull;
   function CalcTargetedItem( src: Socket ): ItemOrNull;
+  function CanLevelClassEquipItem( classId: number, itemId: number ): boolean;
   function CheckDynamicFlag( x: number, y: number, z: number, world: number, instanceId: number, toCheck: TileFlags ): boolean;
   function CheckInstaLog( x: number, y: number, world: number, instanceId: number ): boolean;
   function CheckStaticFlag( x: number, y: number, z: number, world: number, toCheck: TileFlags ): boolean;
@@ -1635,8 +1651,6 @@ declare global {
   function GetLevelClassProperty( classId: number, propertyName: string ): string | number | boolean | null;
   function GetLevelProfessionCount(): number;
   function GetLevelProfessionProperty( professionId: number, propertyName: string ): string | number | boolean | null;
-  function GetSpellCount(): number;
-  function GetSpellProperty( spellId: number, propertyName: string ): string | number | boolean | null;
   function GetMapElevation( x: number, y: number, world: number ): number;
   function GetMinute(): number;
   function GetMoongateFacetStatus( moongateFacet: number ): number;
@@ -1655,6 +1669,8 @@ declare global {
   function GetSpawnRegionCount(): number;
   function GetSpawnRegionFacetStatus( spawnRegionFacet: number ): number;
   function GetSpawnRegions( x: number, y: number, world: number, instance: number ): SpawnRegion[];
+  function GetSpellCount(): number;
+  function GetSpellProperty( spellId: number, propertyName: string ): string | number | boolean | null;
   function GetStartTime(): number;
   function GetTileHeight( tileID: number ): number;
   function GetTileIDAtMapCoord( x: number, y: number, worldNum: number ): number;
@@ -1729,6 +1745,7 @@ declare global {
   function onContextMenuRequest( tSock: Socket, baseObj: BaseObject ): boolean;
   function onContextMenuSelect( tSock: Socket, baseObj: BaseObject, popupEntry: number ): boolean;
   function onContRemoveItem( contItem: Item, item: Item, pickerUpper: Character ): void;
+  function onCorpseCreated( dead: Character, corpse: Item ): void;
   function onCreateDFN( thingCreated: BaseObject, thingType: 0 | 1 ): void;
   function onCreatePlayer( thingCreated: BaseObject, thingType: 0 | 1 ): void;
   function onCreateTile( thingCreated: BaseObject, thingType: 0 | 1 ): void;
@@ -1749,6 +1766,7 @@ declare global {
   function onEntrance( left: Multi, leaving: BaseObject ): boolean;
   function onEquip( equipper: Character, equipping: Item ): boolean;
   function onEquipAttempt( equipper: Character, equipping: Item ): boolean;
+  function onExperienceGain( player: Character, source: CharOrNull, sourceType: ExperienceSourceType, currentAmount: number ): number | null | undefined;
   function onFacetChange( mChar: Character, oldFacet: number, newFacet: number ): boolean;
   function onFall( pFall: Character ): void;
   function onFlagChange( pChanging: Character, newStatus: number, oldStatus: number ): boolean;
@@ -1762,13 +1780,12 @@ declare global {
   function onKill( killer: Character, killed: Character ): boolean;
   function onLeaveRegion( entering: Character, region: number ): void;
   function onLeaving( left: Multi, leaving: BaseObject ): boolean;
+  function onLevelChange( player: Character, oldLevel: number, newLevel: number, sourceType: ExperienceSourceType, source: CharOrNull ): void;
   function onLightChange( tObject: BaseObject, lightLevel: number ): boolean;
   function onLogin( sockPlayer: Socket, pPlayer: Character ): boolean;
+  function onLoginComplete( sockPlayer: Socket, pPlayer: Character ): void;
   function onLogout( sockPlayer: Socket, pPlayer: Character ): boolean;
   function onLoyaltyChange( pChanging: Character, newStatus: number ): boolean;
-  function onPetCommandResult( controller: Character, pet: Character, commandType: PetCommandType, succeeded: boolean, currentLoyaltyChange: number ): number | null | undefined;
-  function onPetControlChance( controller: Character, pet: Character, commandType: PetCommandType, currentChance: number ): number | null | undefined;
-  function onPetTransferAttempt( oldOwner: Character, newOwner: Character, pet: Character, isMount: boolean ): boolean | null | undefined;
   function onMakeItem( mSock: Socket, objChar: Character, objItem: Item, createEntryId: number ): void;
   function onMoveDetect( sourceObj: BaseObject, CharInRange: Character, rangeToChar: number, oldCharX: number, oldCharY: number ): boolean;
   function onMultiLogout( iMulti: Multi, cPlayer: Character ): boolean;
@@ -1776,6 +1793,9 @@ declare global {
   function onPacketReceive( mSock: Socket, packetNum: number ): boolean;
   function onPaperDoll( currChar: Character, targChar: Character ): boolean;
   function onPathfindEnd( npc: Character, pathfindResult: number ): boolean;
+  function onPetCommandResult( controller: Character, pet: Character, commandType: PetCommandType, succeeded: boolean, currentLoyaltyChange: number ): number | null | undefined;
+  function onPetControlChance( controller: Character, pet: Character, commandType: PetCommandType, currentChance: number ): number | null | undefined;
+  function onPetTransferAttempt( oldOwner: Character, newOwner: Character, pet: Character, isMount: boolean ): boolean | null | undefined;
   function onPickup( item: Item, pickerUpper: Character, objCont: BaseObject ): boolean;
   function onProfileRequest( myObj: Socket, profileOwner: Character ): string;
   function onProfileUpdate( myObj: Socket, profileText: string ): void;
@@ -1802,8 +1822,9 @@ declare global {
   function onSpeechInput( myChar: Character, myItem: Item, mySpeech: string, mySpeechId: number ): void;
   function onSpeedHackDetect( pChar: Character, deltaTime: number ): boolean;
   function onSpeedHackSuspicion( pChar: Character, grossDebt: number, deltaTime: number ): boolean;
-  function onSpellCast( sock: Socket, tChar: Character, direct: boolean, SpellId: number ): boolean;
+  function onSpellAccess( caster: Character, spellId: number, spellType: SpellCastType ): boolean | null | undefined;
   function onSpellCast( tChar: Character, SpellId: number ): number;
+  function onSpellCast( sock: Socket, tChar: Character, direct: boolean, SpellId: number ): boolean;
   function onSpellGain( book: Item, spellNum: number ): boolean;
   function onSpellLoss( book: Item, spellNum: number ): boolean;
   function onSpellSuccess( tChar: Character, SpellId: number ): boolean;

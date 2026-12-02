@@ -6663,7 +6663,7 @@ auto CChar::SetUnspentStatPoints( UI16 newValue ) -> void
 	}
 }
 
-auto CChar::AddExperience( UI64 amount ) -> UI16
+auto CChar::AddExperience( UI64 amount, UI08 sourceType, CChar *source ) -> UI16
 {
 	if( !IsValidPlayer() || !cwmWorldState->ServerData()->LevelSystemEnabled() || GetLevelClass() == CC_NONE || amount == 0 )
 		return 0;
@@ -6672,6 +6672,21 @@ auto CChar::AddExperience( UI64 amount ) -> UI16
 	if( GetLevel() >= levelCap )
 		return 0;
 	const UI16 startingLevel = GetLevel();
+
+	// Attached scripts may scale, replace, or cancel an award without requiring
+	// the source of that award to know which progression rules are active.
+	for( auto scriptTrig : GetScriptTriggers() )
+	{
+		cScript *toExecute = JSMapping->GetScript( scriptTrig );
+		if( toExecute != nullptr )
+		{
+			UI64 modifiedAmount = amount;
+			if( toExecute->OnExperienceGain( this, source, sourceType, amount, modifiedAmount ))
+				amount = modifiedAmount;
+		}
+	}
+	if( amount == 0 )
+		return 0;
 
 	if( std::numeric_limits<UI64>::max() - mPlayer->experience < amount )
 		mPlayer->experience = std::numeric_limits<UI64>::max();
@@ -6709,14 +6724,16 @@ auto CChar::AddExperience( UI64 amount ) -> UI16
 		}
 	}
 
+	UpdateRegion();
 	if( levelsGained > 0 )
 	{
-		cScript *abilityBarScript = JSMapping->GetScript( static_cast<UI16>( 2510 ));
-		if( abilityBarScript != nullptr )
-			abilityBarScript->CallParticularEvent( "RestoreAbilityBar", this );
+		for( auto scriptTrig : GetScriptTriggers() )
+		{
+			cScript *toExecute = JSMapping->GetScript( scriptTrig );
+			if( toExecute != nullptr )
+				toExecute->OnLevelChange( this, startingLevel, mPlayer->level, sourceType, source );
+		}
 	}
-
-	UpdateRegion();
 	return levelsGained;
 }
 
@@ -7053,7 +7070,7 @@ auto CChar::AddProfessionExperience( UI08 skillId, UI16 minSkill, UI16 maxSkill 
 	// Successful profession progress also advances the character level. Because
 	// actualAward becomes zero for recipes outside their useful difficulty range
 	// or for a mastered profession, trivial crafting/gathering cannot be farmed.
-	AddExperience( std::max<UI64>( 1, actualAward / 10 ));
+	AddExperience( std::max<UI64>( 1, actualAward / 10 ), EXPERIENCESOURCE_PROFESSION, this );
 	return actualAward;
 }
 
@@ -10381,7 +10398,7 @@ void CChar::Die( CChar *attacker, bool doRepsys )
 							remainder = 0;
 						}
 						if( playerExperience > 0 )
-							player->AddExperience( playerExperience );
+							player->AddExperience( playerExperience, EXPERIENCESOURCE_KILL, this );
 					}
 				}
 			}

@@ -27,7 +27,7 @@
 </div>
 
 <div style="text-align: center; margin-top: 0; margin-bottom: 0">
-	<p style="margin:0"><small>Last Updated: 30. November, 2026</small></p>
+	<p style="margin:0"><small>Last Updated: 1. December, 2026</small></p>
 	<p style="margin:0"><small>Written for UOX3 Version: v0.99.7f</small></p>
 </div>
 
@@ -9693,7 +9693,7 @@ CUSTOMINTTAG=levelXP 1200</code></pre>
 						<p>Equal-level kill XP is <code>NPC level * LEVELKILLXPPERLEVEL</code> unless <strong>levelXP</strong> overrides it. Difficulty applies a multiplier from 0% for gray enemies through 150% for red enemies. Nearby party members share the reward and receive a 10% group bonus per additional eligible member, up to 50%.</p>
 						<p>Non-combat XP is awarded by JSON quest completion and objectives, legacy escorts, first-time region exploration, and useful profession advancement. JSON quests can use <strong>levelXP</strong>, <strong>levelXPPercent</strong>, <strong>objectiveXP</strong>, <strong>objectiveXPPercent</strong>, <strong>escortWaypointXP</strong>, and <strong>escortWaypointXPPercent</strong> to override defaults.</p>
 						<h3>Loot and Equipment</h3>
-						<p>Magic-item generation uses NPC level bands instead of fame in level mode. Class equipment exists for all seven supplied classes at levels 5, 10, 20, 30, 40, and 50. Items may use <strong>LEVELREQUIRED</strong>, <strong>CLASSREQUIRED</strong>, and class masks; requirements appear in tooltips and are enforced by the native equip path. All level-specific loot and equip checks are bypassed in classic mode.</p>
+						<p>Magic-item generation uses NPC level bands instead of fame in level mode. Class equipment exists for all seven supplied classes at levels 5, 10, 20, 30, 40, and 50. Items may use <strong>LEVELREQUIRED</strong>, <strong>CLASSREQUIRED</strong>, and class masks; requirements appear in tooltips and are enforced by the level script through <strong>onEquipAttempt</strong>. The guaranteed global <strong>onCorpseCreated</strong> event routes level-equipment drops before normal death handlers. All level-specific loot and equip checks are bypassed in classic mode.</p>
 					</div>
 				</div> <!-- cd-faq__content -->
 			</li>
@@ -9737,7 +9737,7 @@ CUSTOMINTTAG=levelXP 1200</code></pre>
 							<li><strong>resetprofessions</strong> - remove all professions and profession progress.</li>
 						</ul>
 						<h3>JavaScript API</h3>
-						<p>Scripts can read character level state, grant XP, set class and level progress, allocate points, manage professions, enumerate class/ability/profession definitions, and read spell progression metadata. The complete signatures and return values are documented under <a href="jsdocs.html#functionsLevelSystem">Level System Functions</a>, <a href="jsdocs.html#methodsCharacter">Character Methods</a>, <a href="jsdocs.html#propCharacters">Character Properties</a>, and <a href="jsdocs.html#propSpells">Spell Properties</a>.</p>
+						<p>Scripts can read character level state, grant typed XP, set class and level progress, allocate points, manage professions, enumerate class/ability/profession definitions, and read spell progression metadata. New generic hooks expose <strong>onExperienceGain</strong>, <strong>onLevelChange</strong>, <strong>onSpellAccess</strong>, <strong>onLoginComplete</strong>, and <strong>onCorpseCreated</strong>. Equipment policy uses the existing <strong>onEquipAttempt</strong> event plus <strong>CanLevelClassEquipItem</strong>. The complete signatures and return values are documented under <a href="jsdocs.html#functionsLevelSystem">Level System Functions</a>, <a href="jsdocs.html#methodsCharacter">Character Methods</a>, <a href="jsdocs.html#propCharacters">Character Properties</a>, and <a href="jsdocs.html#propSpells">Spell Properties</a>.</p>
 					</div>
 				</div> <!-- cd-faq__content -->
 			</li>

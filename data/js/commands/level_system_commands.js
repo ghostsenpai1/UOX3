@@ -95,7 +95,7 @@ function onCallback0( socket, target )
 	if( !ValidPlayerTarget( socket, target ))
 		return;
 	const amount = socket.tempInt;
-	const levelsGained = target.AddExperience( amount );
+	const levelsGained = target.AddExperience( amount, EXPERIENCESOURCE_GM, socket.currentChar );
 	socket.SysMessage( "Added " + amount + " experience to " + target.name + " (" + levelsGained + " level(s) gained)." );
 	ShowTargetProgress( target );
 }

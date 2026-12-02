@@ -677,45 +677,6 @@ bool CPIEquipItem::Handle( void )
 	if( !ValidateObject( k ))
 		return true;
 
-	if( cwmWorldState->ServerData()->LevelSystemEnabled() && !k->IsNpc() && !k->IsGM() )
-	{
-		const CLevelClass *classProfile = Races->LevelClass( k->GetLevelClass() );
-		if( classProfile != nullptr && !classProfile->CanEquipItem( i->GetId() ))
-		{
-			tSock->SysMessage( "Your class cannot equip that item." );
-			Bounce( tSock, i );
-			return true;
-		}
-
-		const TAGMAPOBJECT levelRequiredTag = i->GetTag( "levelRequired" );
-		if( levelRequiredTag.m_ObjectType == TAGMAP_TYPE_INT && levelRequiredTag.m_IntValue > static_cast<SI32>( k->GetLevel() ))
-		{
-			tSock->SysMessage( "You must be level " + std::to_string( levelRequiredTag.m_IntValue ) + " to equip that item." );
-			Bounce( tSock, i );
-			return true;
-		}
-
-		const TAGMAPOBJECT classRequiredTag = i->GetTag( "classRequired" );
-		if( classRequiredTag.m_ObjectType == TAGMAP_TYPE_INT && classRequiredTag.m_IntValue > 0 &&
-			classRequiredTag.m_IntValue != static_cast<SI32>( k->GetLevelClass() ))
-		{
-			tSock->SysMessage( "Your class cannot equip that item." );
-			Bounce( tSock, i );
-			return true;
-		}
-
-		const TAGMAPOBJECT classMaskTag = i->GetTag( "levelClassMask" );
-		const UI08 levelClass = k->GetLevelClass();
-		if( classMaskTag.m_ObjectType == TAGMAP_TYPE_INT && classMaskTag.m_IntValue > 0 &&
-			( levelClass == CC_NONE || levelClass > 31 ||
-			( static_cast<UI32>( classMaskTag.m_IntValue ) & ( 1u << ( levelClass - 1 ))) == 0 ))
-		{
-			tSock->SysMessage( "Your class cannot equip that item." );
-			Bounce( tSock, i );
-			return true;
-		}
-	}
-
 	RACEID raceId = k->GetRace();
 	CRace *race = Races->Race( raceId );
 	if( !race->CanEquipItem( i->GetId() ))

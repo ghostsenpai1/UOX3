@@ -4025,7 +4025,7 @@ bool CMagic::SelectSpell( CSocket *mSock, SI32 num )
 
 	/*SI16 lowSkill = 0, highSkill = 0;*/
 	CChar *mChar = mSock->CurrcharObj();
-	if( !CheckLevelSpellAccess( mSock, mChar, num ))
+	if( !CheckSpellAccess( mSock, mChar, num ))
 		return false;
 
 	cScript *jsScript = JSMapping->GetScript( spells[num].JSScript() );
@@ -4404,35 +4404,21 @@ void CMagic::ConsumeSpellResources( CSocket *s, CChar *caster, SI08 curSpell )
 }
 
 //o------------------------------------------------------------------------------------------------o
-//|	Function	-	CMagic::CheckLevelSpellAccess()
+//|	Function	-	CMagic::CheckSpellAccess()
 //o------------------------------------------------------------------------------------------------o
-//|	Purpose		-	Enforces spell level and class-school access while level mode is enabled
+//|	Purpose		-	Gives attached scripts a chance to reject a spell before casting begins
 //o------------------------------------------------------------------------------------------------o
-bool CMagic::CheckLevelSpellAccess( CSocket *socket, CChar *caster, SI32 spellNumber ) const
+bool CMagic::CheckSpellAccess( CSocket *socket, CChar *caster, SI32 spellNumber ) const
 {
 	if( !ValidateObject( caster ) || spellNumber < 1 || static_cast<size_t>( spellNumber ) >= spells.size() )
 		return false;
 
-	const CSpellInfo &spell = spells[spellNumber];
-	if( !cwmWorldState->ServerData()->LevelSystemEnabled() || caster->IsNpc() || caster->IsGM() || spell.RequiredLevel() == 0 ||
-		( socket != nullptr && socket->CurrentSpellType() == 2 ))
+	const UI08 spellType = ( socket == nullptr ? SPELLCAST_BOOK : socket->CurrentSpellType() );
+	for( auto scriptTrig : caster->GetScriptTriggers() )
 	{
-		return true;
-	}
-
-	const CLevelClass *levelClass = Races->LevelClass( caster->GetLevelClass() );
-	if( levelClass == nullptr || levelClass->SkillTier( spell.CastingSkill() ) == 0 )
-	{
-		if( socket != nullptr )
-			socket->SysMessage( "Your class cannot cast that spell." );
-		return false;
-	}
-
-	if( caster->GetLevel() < spell.RequiredLevel() )
-	{
-		if( socket != nullptr )
-			socket->SysMessage( oldstrutil::format( "That spell unlocks at level %u.", spell.RequiredLevel() ));
-		return false;
+		cScript *toExecute = JSMapping->GetScript( scriptTrig );
+		if( toExecute != nullptr && toExecute->OnSpellAccess( caster, spellNumber, spellType ) == 0 )
+			return false;
 	}
 	return true;
 }
@@ -4491,7 +4477,7 @@ void CMagic::CastSpell( CSocket *s, CChar *caster )
 	// No spell! Abort
 	if( curSpell == -1 )
 		return;
-	if( !CheckLevelSpellAccess( s, caster, curSpell ))
+	if( !CheckSpellAccess( s, caster, curSpell ))
 	{
 		caster->StopSpell();
 		return;

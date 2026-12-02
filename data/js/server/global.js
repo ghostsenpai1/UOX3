@@ -8,18 +8,13 @@ const levelSystemEnabled = GetServerSetting( "LevelSystemEnabled" );
 const levelSystemScriptId = 2509;
 const coreClassAbilityScriptId = 2515;
 const levelNonCombatXPScriptId = 2516;
+const levelEquipmentScriptId = 2517;
 
 /** @type { ( sockPlayer: Socket, pPlayer: Character ) => boolean } */
 function onLogin( socket, pChar )
 {
 	const coreShardEra = EraStringToNum( GetServerSetting( "CoreShardEra" ));
 	const youngPlayerSystem = GetServerSetting( "YoungPlayerSystem" );
-	ConfigurePlayerLevelSystem( pChar );
-	if( levelSystemEnabled )
-	{
-		TriggerEvent( levelSystemScriptId, "ShowLevelSystemOnLogin", pChar );
-	}
-
 	// Display Admin Welcome Gump for characters on admin account, until a choice has been made
 	if( pChar.accountNum == 0 )
 	{
@@ -131,17 +126,34 @@ function onLogout( pSock, pChar )
 	}
 }
 
+/**
+ * This event always runs after the normal login pipeline, even when an attached
+ * script consumed onLogin. Keep final trigger attachment and restored UI here.
+ * @type { ( sockPlayer: Socket, pPlayer: Character ) => void }
+ */
+function onLoginComplete( socket, pChar )
+{
+	ConfigurePlayerLevelSystem( pChar );
+	if( levelSystemEnabled )
+		TriggerEvent( levelSystemScriptId, "ShowLevelSystemOnLogin", pChar );
+}
+
+/**
+ * Guaranteed corpse lifecycle notification that cannot be consumed by an
+ * attached NPC onDeath handler.
+ * @type { ( dead: Character, corpse: Item ) => void }
+ */
+function onCorpseCreated( dead, corpse )
+{
+	if( levelSystemEnabled && ValidateObject( dead ) && dead.npc && ValidateObject( corpse ))
+		TriggerEvent( levelEquipmentScriptId, "RollLevelEquipment", dead, corpse );
+}
+
 /** @type { ( thingCreated: BaseObject, thingType: 0 | 1 ) => void } */
 function onCreatePlayer( pChar )
 {
 	const coreShardEra = EraStringToNum( GetServerSetting( "CoreShardEra" ));
 	const youngPlayerSystem = GetServerSetting( "YoungPlayerSystem" );
-	ConfigurePlayerLevelSystem( pChar );
-	if( levelSystemEnabled )
-	{
-		TriggerEvent( levelSystemScriptId, "ShowLevelSystemOnLogin", pChar );
-	}
-
 	// If player character is created on a Young account, give them Young-specific items
 	if( youngPlayerSystem && pChar.account.isYoung )
 	{

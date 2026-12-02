@@ -910,7 +910,7 @@ public:
 	auto		GetExperienceToNextLevel() const -> UI64;
 	auto		GetUnspentStatPoints() const -> UI16;
 	auto		SetUnspentStatPoints( UI16 newValue ) -> void;
-	auto		AddExperience( UI64 amount ) -> UI16;
+	auto		AddExperience( UI64 amount, UI08 sourceType = EXPERIENCESOURCE_GENERIC, CChar *source = nullptr ) -> UI16;
 	auto		SpendLevelStatPoint( UI08 statId ) -> bool;
 	auto		SetLevelProgress( UI16 newLevel ) -> bool;
 	auto		ResetLevelProgress( bool clearClass ) -> void;

@@ -1067,7 +1067,7 @@ void MsgBoardQuestEscortArrive( CSocket *mSock, CChar *mNPC )
 	{
 		const UI64 experienceStep = static_cast<UI64>( cwmWorldState->ServerData()->LevelBaseExperience() ) *
 			std::max<UI16>( 1, mChar->GetLevel() );
-		mChar->AddExperience( std::max<UI64>( 1, experienceStep / 4 ));
+		mChar->AddExperience( std::max<UI64>( 1, experienceStep / 4 ), EXPERIENCESOURCE_ESCORT, mNPC );
 	}
 
 	// Take the NPC out of quest mode

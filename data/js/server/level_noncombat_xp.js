@@ -57,8 +57,8 @@ function ResolveNonCombatExperience( pUser, fixedAmount, percentAmount, defaultP
 	return Math.max( 1, Math.round( GetNextLevelExperienceStep( pUser ) * percentXP / 100 ));
 }
 
-/** @type { ( pUser: Character, amount: number ) => number } */
-function AwardNonCombatExperience( pUser, amount )
+/** @type { ( pUser: Character, amount: number, sourceType?: ExperienceSourceType ) => number } */
+function AwardNonCombatExperience( pUser, amount, sourceType )
 {
 	if( !CanReceiveNonCombatExperience( pUser ))
 	{
@@ -71,7 +71,7 @@ function AwardNonCombatExperience( pUser, amount )
 		return 0;
 	}
 
-	pUser.AddExperience( amount );
+	pUser.AddExperience( amount, sourceType == null ? EXPERIENCESOURCE_GENERIC : sourceType );
 	return amount;
 }
 
@@ -107,7 +107,7 @@ function AwardQuestCompletionExperience( pUser, questType, fixedAmount, percentA
 	}
 
 	return AwardNonCombatExperience( pUser, ResolveNonCombatExperience(
-		pUser, fixedAmount, percentAmount, GetDefaultQuestExperiencePercent( questType )));
+		pUser, fixedAmount, percentAmount, GetDefaultQuestExperiencePercent( questType )), EXPERIENCESOURCE_QUEST );
 }
 
 /** @type { ( pUser: Character, fixedAmount?: number|null, percentAmount?: number|null ) => number } */
@@ -119,7 +119,7 @@ function AwardQuestObjectiveExperience( pUser, fixedAmount, percentAmount )
 	}
 
 	return AwardNonCombatExperience( pUser, ResolveNonCombatExperience(
-		pUser, fixedAmount, percentAmount, defaultObjectiveXPPercent ));
+		pUser, fixedAmount, percentAmount, defaultObjectiveXPPercent ), EXPERIENCESOURCE_OBJECTIVE );
 }
 
 /** @type { ( pUser: Character, fixedAmount?: number|null, percentAmount?: number|null ) => number } */
@@ -131,7 +131,7 @@ function AwardEscortWaypointExperience( pUser, fixedAmount, percentAmount )
 	}
 
 	return AwardNonCombatExperience( pUser, ResolveNonCombatExperience(
-		pUser, fixedAmount, percentAmount, defaultEscortWaypointXPPercent ));
+		pUser, fixedAmount, percentAmount, defaultEscortWaypointXPPercent ), EXPERIENCESOURCE_ESCORT );
 }
 
 /** First entry to each region on each facet grants one persistent exploration reward. */
@@ -169,5 +169,5 @@ function onEnterRegion( pEntering, regionEntered )
 	}
 
 	AwardNonCombatExperience( pEntering, ResolveNonCombatExperience(
-		pEntering, null, null, explorationXPPercent ));
+		pEntering, null, null, explorationXPPercent ), EXPERIENCESOURCE_EXPLORATION );
 }
