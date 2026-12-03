@@ -4028,6 +4028,13 @@
           "readOnly": true
         },
         {
+          "name": "experienceReward",
+          "cppName": "CCP_EXPERIENCEREWARD",
+          "cppType": "JSPROP_ENUMPERMRO",
+          "type": "number",
+          "readOnly": true
+        },
+        {
           "name": "levelClass",
           "cppName": "CCP_LEVELCLASS",
           "cppType": "JSPROP_ENUMPERMRO",
@@ -5169,6 +5176,34 @@
           "cppName": "CIP_ARTIFACTRARITY",
           "cppType": "JSPROP_ENUMANDPERM",
           "type": "number"
+        },
+        {
+          "name": "requiredLevel",
+          "cppName": "CIP_REQUIREDLEVEL",
+          "cppType": "JSPROP_ENUMPERMRO",
+          "type": "number",
+          "readOnly": true
+        },
+        {
+          "name": "levelClassMask",
+          "cppName": "CIP_LEVELCLASSMASK",
+          "cppType": "JSPROP_ENUMPERMRO",
+          "type": "number",
+          "readOnly": true
+        },
+        {
+          "name": "gearTier",
+          "cppName": "CIP_GEARTIER",
+          "cppType": "JSPROP_ENUMPERMRO",
+          "type": "number",
+          "readOnly": true
+        },
+        {
+          "name": "gearSlot",
+          "cppName": "CIP_GEARSLOT",
+          "cppType": "JSPROP_ENUMPERMRO",
+          "type": "number",
+          "readOnly": true
         },
         {
           "name": "durabilityHpBonus",
@@ -8746,6 +8781,20 @@
       "returns": "number | null | undefined"
     },
     {
+      "name": "onKillExperience",
+      "cppName": "OnKillExperience",
+      "params": {
+        "list": [
+          { "name": "killer", "type": "Character", "required": true },
+          { "name": "killed", "type": "Character", "required": true },
+          { "name": "currentAmount", "type": "number", "required": true },
+          { "name": "partySize", "type": "number", "required": true },
+          { "name": "highestPartyLevel", "type": "number", "required": true }
+        ]
+      },
+      "returns": "number | null | undefined"
+    },
+    {
       "name": "onCorpseCreated",
       "cppName": "OnCorpseCreated",
       "params": {
@@ -8882,6 +8931,19 @@
         ]
       },
       "returns": "string"
+    },
+    {
+      "name": "onNameDisplay",
+      "cppName": "OnNameDisplay",
+      "params": {
+        "list": [
+          { "name": "viewer", "type": "Character", "required": true },
+          { "name": "target", "type": "Character", "required": true },
+          { "name": "currentName", "type": "string", "required": true },
+          { "name": "currentColour", "type": "number", "required": true }
+        ]
+      },
+      "returns": "{ name?: string; colour?: number } | string | number | null | undefined"
     },
     {
       "name": "onPacketReceive",

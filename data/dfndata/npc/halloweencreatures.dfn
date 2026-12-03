@@ -30,7 +30,7 @@ RUNS
 RACE=10
 FLAG=EVIL
 ORIGIN=aos
-CUSTOMINTTAG=npcLevel 18
+LEVELSYSTEM=18,-1
 }
 
 [halloweenzombie]
@@ -38,7 +38,7 @@ CUSTOMINTTAG=npcLevel 18
 GET=zombie
 LOOT=HalloweenLoot
 FLAG=EVIL
-CUSTOMINTTAG=npcLevel 4
+LEVELSYSTEM=4,-1
 }
 
 [halloweenwraith]
@@ -46,7 +46,7 @@ CUSTOMINTTAG=npcLevel 4
 GET=wraith
 LOOT=HalloweenLoot
 FLAG=EVIL
-CUSTOMINTTAG=npcLevel 9
+LEVELSYSTEM=9,-1
 }
 
 [halloweenshade]
@@ -54,7 +54,7 @@ CUSTOMINTTAG=npcLevel 9
 GET=halloweenwraith
 ID=0x001a
 COLOR=0x6677
-CUSTOMINTTAG=npcLevel 9
+LEVELSYSTEM=9,-1
 }
 
 [halloweenskeleton]
@@ -62,12 +62,12 @@ CUSTOMINTTAG=npcLevel 9
 GET=skeleton
 LOOT=HalloweenLoot
 FLAG=EVIL
-CUSTOMINTTAG=npcLevel 4
+LEVELSYSTEM=4,-1
 }
 
 [halloweenboneaxeman]
 {
 get=halloweenskeleton
 NAME=5123//a bone axeman
-CUSTOMINTTAG=npcLevel 4
+LEVELSYSTEM=4,-1
 }

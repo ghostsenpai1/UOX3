@@ -104,6 +104,8 @@ private:
 		UI08				questType;
 		UI08				questDestRegion;
 		UI08				questOrigRegion;
+		UI16				level;	// Explicit NPC level, or INVALIDID to derive it from fame
+		UI64				experienceReward;	// Explicit kill XP, or UI64 max to derive it from level
 		CBaseObject *		petGuarding;
 		cNPC_FLAG			npcFlag;
 		std::bitset<8>		boolFlags;
@@ -902,6 +904,10 @@ public:
 	auto		SetPlayTime( UI32 newValue ) -> void;
 	auto		GetLevel() const -> UI16;
 	auto		SetLevel( UI16 newValue ) -> void;
+	auto		GetExperienceReward() const -> UI64;
+	auto		SetExperienceReward( UI64 newValue ) -> void;
+	auto		ClearExperienceReward() -> void;
+	auto		HasExplicitExperienceReward() const -> bool;
 	auto		GetLevelClass() const -> UI08;
 	auto		SetLevelClass( UI08 newValue, bool forceChange = false ) -> bool;
 	auto		GetExperience() const -> UI64;

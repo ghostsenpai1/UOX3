@@ -43,7 +43,7 @@ NPCAI=2
 ORIGIN=td
 SCRIPT=3300// Random Magic Items
 SCRIPT=3508// Life Drain Aura
-CUSTOMINTTAG=npcLevel 42
+LEVELSYSTEM=42,-1
 }
 
 [pixie]
@@ -81,7 +81,7 @@ RACE=19
 FLAG=NEUTRAL
 ORIGIN=td
 SCRIPT=3509// Pixie onDeath Spells
-CUSTOMINTTAG=npcLevel 20
+LEVELSYSTEM=20,-1
 }
 
 [centaur]
@@ -114,7 +114,7 @@ RACE=19
 FLAG=NEUTRAL
 ORIGIN=td
 SCRIPT=3300// Magic Items
-CUSTOMINTTAG=npcLevel 18
+LEVELSYSTEM=18,-1
 }
 
 [ethwarrior]
@@ -153,7 +153,7 @@ FLAG=INNOCENT
 ORIGIN=td
 SCRIPT=3205// ethereal warrior AI
 SCRIPT=3300// Magic Items
-CUSTOMINTTAG=npcLevel 20
+LEVELSYSTEM=20,-1
 }
 
 [efreet]
@@ -193,7 +193,7 @@ FLAG=NEUTRAL
 WALKINGSPEED=0.4
 ORIGIN=t2a
 SCRIPT=3300// Magic Items
-CUSTOMINTTAG=npcLevel 28
+LEVELSYSTEM=28,-1
 }
 
 [hellcat]
@@ -231,7 +231,7 @@ FLAG=NEUTRAL
 CONTROLSLOTS=1
 ORIGIN=t2a
 SCRIPT=3507// Fire Breath
-CUSTOMINTTAG=npcLevel 5
+LEVELSYSTEM=5,-1
 }
 
 [largehellcat]
@@ -269,7 +269,7 @@ FLAG=NEUTRAL
 CONTROLSLOTS=1
 ORIGIN=t2a
 SCRIPT=3507// Fire Breath
-CUSTOMINTTAG=npcLevel 8
+LEVELSYSTEM=8,-1
 }
 
 [hellhound]
@@ -310,7 +310,7 @@ CONTROLSLOTS=1
 ORIGIN=t2a
 SCRIPT=3206// Pack AI
 SCRIPT=3507// Fire Breath
-CUSTOMINTTAG=npcLevel 10
+LEVELSYSTEM=10,-1
 }
 
 [stoneharpy]
@@ -342,7 +342,7 @@ CARVE=91
 RACE=18
 FLAG=NEUTRAL
 ORIGIN=t2a
-CUSTOMINTTAG=npcLevel 15
+LEVELSYSTEM=15,-1
 }
 
 [gazer]
@@ -380,7 +380,7 @@ CARVE=61
 RACE=18
 FLAG=NEUTRAL
 SCRIPT=3300// Magic Items
-CUSTOMINTTAG=npcLevel 12
+LEVELSYSTEM=12,-1
 }
 
 [gazerlarva]
@@ -409,7 +409,7 @@ FX2=20
 NPCAI=2
 FLAG=NEUTRAL
 ORIGIN=aos
-CUSTOMINTTAG=npcLevel 5
+LEVELSYSTEM=5,-1
 }
 
 [eldergazer]
@@ -443,7 +443,7 @@ TOPEACE=902 5
 RACE=18
 FLAG=NEUTRAL
 SCRIPT=3300// Magic Items
-CUSTOMINTTAG=npcLevel 28
+LEVELSYSTEM=28,-1
 }
 
 [harpy]
@@ -472,7 +472,7 @@ TOPEACE=564 5
 CARVE=63
 RACE=18
 FLAG=NEUTRAL
-CUSTOMINTTAG=npcLevel 8
+LEVELSYSTEM=8,-1
 }
 
 [headless]
@@ -502,7 +502,7 @@ CARVE=64
 RACE=18
 FLEEAT=-1
 FLAG=NEUTRAL
-CUSTOMINTTAG=npcLevel 3
+LEVELSYSTEM=3,-1
 }
 
 [slime]
@@ -543,14 +543,14 @@ FLAG=NEUTRAL
 CONTROLSLOTS=1
 SCRIPT=3203// Splitting NPCs
 SCRIPT=3506// Corrosive Damage
-CUSTOMINTTAG=npcLevel 2
+LEVELSYSTEM=2,-1
 }
 
 [jwilson]
 {
 GET=slime
 NAME=5108//a jwilson
-CUSTOMINTTAG=npcLevel 4
+LEVELSYSTEM=4,-1
 }
 
 [frostooze]
@@ -580,7 +580,7 @@ TOPEACE=145 5
 RACE=18
 FLAG=NEUTRAL
 ORIGIN=t2a
-CUSTOMINTTAG=npcLevel 3
+LEVELSYSTEM=3,-1
 }
 
 [wisp]
@@ -611,7 +611,7 @@ TOPEACE=820 5
 RACE=19
 FLAG=NEUTRAL
 SCRIPT=3001//monster speech
-CUSTOMINTTAG=npcLevel 18
+LEVELSYSTEM=18,-1
 }
 
 [shadowwisp]
@@ -643,7 +643,7 @@ RACE=19
 FLAG=NEUTRAL
 ORIGIN=lbr
 SCRIPT=3001//monster speech
-CUSTOMINTTAG=npcLevel 4
+LEVELSYSTEM=4,-1
 }
 
 [darkwisp]
@@ -676,7 +676,7 @@ RACE=19
 FLAG=EVIL
 ORIGIN=td
 SCRIPT=3001//monster speech
-CUSTOMINTTAG=npcLevel 10
+LEVELSYSTEM=10,-1
 }
 
 [evilmage]
@@ -709,7 +709,7 @@ NPCAI=11
 TOPROV=722
 TOPEACE=722 5
 FLAG=EVIL
-CUSTOMINTTAG=npcLevel 10
+LEVELSYSTEM=10,-1
 }
 
 [evilmagelord]
@@ -743,7 +743,7 @@ NPCAI=11
 TOPROV=796
 TOPEACE=796 5
 FLAG=EVIL
-CUSTOMINTTAG=npcLevel 28
+LEVELSYSTEM=28,-1
 }
 
 [tentacles_of_the_harrower]
@@ -778,7 +778,7 @@ TOPEACE=1500 5
 FLAG=EVIL
 SCRIPT=3300// Random Magic Items
 SCRIPT=3508// Life Drain
-CUSTOMINTTAG=npcLevel 44
+LEVELSYSTEM=44,-1
 }
 
 [base_plaguebeast]
@@ -806,5 +806,5 @@ GETML=plaguebeast_aos
 GETSA=plaguebeast_aos
 GETHS=plaguebeast_aos
 GETTOL=plaguebeast_aos
-CUSTOMINTTAG=npcLevel 24
+LEVELSYSTEM=24,-1
 }

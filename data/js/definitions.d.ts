@@ -233,6 +233,7 @@ declare global {
               direction:             number;
               emoteColour:           number;
     readonly  experience:            number;
+    readonly  experienceReward:      number;
     readonly  experienceToNextLevel: number;
               fame:                  number;
               flag:                  number;
@@ -699,6 +700,8 @@ declare global {
               durabilityHpBonus: number;
               entryMadeFrom:     number;
               event:             string;
+    readonly  gearSlot:          number;
+    readonly  gearTier:          number;
               good:              number;
               healthBonus:       number;
               healthLeech:       number;
@@ -720,6 +723,7 @@ declare global {
               isWipeable:        boolean;
               itemsinside:       number;
               layer:             number;
+    readonly  levelClassMask:    number;
               lodamage:          number;
               lowerStateReq:     number;
               madeWith:          number;
@@ -738,6 +742,7 @@ declare global {
               movable:           number;
               name2:             string;
               rank:              number;
+    readonly  requiredLevel:     number;
               resistCold:        number;
               resistHeat:        number;
               resistLight:       number;
@@ -1778,6 +1783,7 @@ declare global {
   function onIterate( obj: Character | Item, mSock: Socket ): boolean;
   function onIterateSpawnRegions( toCheck: SpawnRegion, socket: SocketOrNull ): boolean;
   function onKill( killer: Character, killed: Character ): boolean;
+  function onKillExperience( killer: Character, killed: Character, currentAmount: number, partySize: number, highestPartyLevel: number ): number | null | undefined;
   function onLeaveRegion( entering: Character, region: number ): void;
   function onLeaving( left: Multi, leaving: BaseObject ): boolean;
   function onLevelChange( player: Character, oldLevel: number, newLevel: number, sourceType: ExperienceSourceType, source: CharOrNull ): void;
@@ -1789,6 +1795,7 @@ declare global {
   function onMakeItem( mSock: Socket, objChar: Character, objItem: Item, createEntryId: number ): void;
   function onMoveDetect( sourceObj: BaseObject, CharInRange: Character, rangeToChar: number, oldCharX: number, oldCharY: number ): boolean;
   function onMultiLogout( iMulti: Multi, cPlayer: Character ): boolean;
+  function onNameDisplay( viewer: Character, target: Character, currentName: string, currentColour: number ): { name?: string; colour?: number } | string | number | null | undefined;
   function onNameRequest( myObj: BaseObject, nameRequester: Character, requestSource: number ): string;
   function onPacketReceive( mSock: Socket, packetNum: number ): boolean;
   function onPaperDoll( currChar: Character, targChar: Character ): boolean;

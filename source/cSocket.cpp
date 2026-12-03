@@ -10,6 +10,8 @@
 #include "classes.h"
 #include "Dictionary.h"
 #include "CJSEngine.h"
+#include "CJSMapping.h"
+#include "cScript.h"
 #include "StringUtility.hpp"
 #include "typedefs.h"
 
@@ -2321,26 +2323,21 @@ void CSocket::ShowCharName( CChar *i, bool showSer )
 	}
 
 	COLOUR charNameColour = GetFlagColour( mChar, i );
-	if( cwmWorldState->ServerData()->LevelSystemEnabled() && i->IsNpc() && !i->IsTamed() &&
-		!ValidateObject( i->GetOwnerObj() ) && !i->IsInvulnerable() && i->GetNpcAiType() != AI_PLAYERVENDOR &&
-		i->GetNpcAiType() != AI_GUARD && i->GetNpcAiType() != AI_DUMMY )
+	// Viewer-attached scripts may customize the final single-click name and hue.
+	// This keeps level labels, faction markers, disguise systems, and similar UI
+	// policy out of the packet layer while retaining the normal name assembly.
+	for( const auto scriptId : mChar->GetScriptTriggers() )
 	{
-		const UI16 npcLevel = i->GetLevel();
-		const UI16 playerLevel = mChar->GetLevel();
-		if( npcLevel > 0 && playerLevel > 0 )
+		cScript *toExecute = JSMapping->GetScript( scriptId );
+		if( toExecute != nullptr )
 		{
-			charName = oldstrutil::format( "[Level %u] %s", npcLevel, charName.c_str() );
-			const SI32 levelDifference = static_cast<SI32>( npcLevel ) - static_cast<SI32>( playerLevel );
-			if( levelDifference <= -5 )
-				charNameColour = 0x03B2; // Gray: trivial.
-			else if( levelDifference <= -2 )
-				charNameColour = 0x003F; // Green: easier.
-			else if( levelDifference <= 2 )
-				charNameColour = 0x0035; // Yellow: near the player's level.
-			else if( levelDifference <= 4 )
-				charNameColour = 0x0090; // Orange: difficult.
-			else
-				charNameColour = 0x0022; // Red: much higher level.
+			std::string modifiedName;
+			COLOUR modifiedColour = charNameColour;
+			if( toExecute->OnNameDisplay( mChar, i, charName, charNameColour, modifiedName, modifiedColour ))
+			{
+				charName = modifiedName;
+				charNameColour = modifiedColour;
+			}
 		}
 	}
 

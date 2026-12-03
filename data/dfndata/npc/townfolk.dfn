@@ -6,25 +6,25 @@
 [artist]
 {
 GET=m_artist f_artist
-CUSTOMINTTAG=npcLevel 0
+LEVELSYSTEM=0,-1
 }
 
 [brigand]
 {
 GET=m_brigand f_brigand
-CUSTOMINTTAG=npcLevel 10
+LEVELSYSTEM=10,-1
 }
 
 [beggar]
 {
 GET=m_beggar f_beggar
-CUSTOMINTTAG=npcLevel 0
+LEVELSYSTEM=0,-1
 }
 
 [peasant]
 {
 GET=m_peasant f_peasant
-CUSTOMINTTAG=npcLevel 0
+LEVELSYSTEM=0,-1
 }
 
 //[cashual]
@@ -35,31 +35,31 @@ CUSTOMINTTAG=npcLevel 0
 [chaosdragoon]
 {
 GET=m_chaosdragoon f_chaosdragoon
-CUSTOMINTTAG=npcLevel 22
+LEVELSYSTEM=22,-1
 }
 
 [chaosdragoonelite]
 {
 GET=m_chaosdragoonelite f_chaosdragoonelite
-CUSTOMINTTAG=npcLevel 30
+LEVELSYSTEM=30,-1
 }
 
 [executioner]
 {
 GET=m_executioner f_executioner
-CUSTOMINTTAG=npcLevel 22
+LEVELSYSTEM=22,-1
 }
 
 [fighter]
 {
 GET=m_fighter f_fighter
-CUSTOMINTTAG=npcLevel 8
+LEVELSYSTEM=8,-1
 }
 
 [gambler]
 {
 GET=m_gambler f_gambler
-CUSTOMINTTAG=npcLevel 0
+LEVELSYSTEM=0,-1
 }
 
 //[glassblower]
@@ -70,31 +70,31 @@ CUSTOMINTTAG=npcLevel 0
 [golemcontroller]
 {
 GET=m_golemcontroller f_golemcontroller
-CUSTOMINTTAG=npcLevel 18
+LEVELSYSTEM=18,-1
 }
 
 [guard]
 {
 GET=m_guard f_guard
-CUSTOMINTTAG=npcLevel 50
+LEVELSYSTEM=50,-1
 }
 
 [gypsy]
 {
 GET=m_gypsy f_gypsy
-CUSTOMINTTAG=npcLevel 0
+LEVELSYSTEM=0,-1
 }
 
 [jailer]
 {
 GET=m_jailer f_jailer
-CUSTOMINTTAG=npcLevel 0
+LEVELSYSTEM=0,-1
 }
 
 [judge]
 {
 GET=m_judge f_judge
-CUSTOMINTTAG=npcLevel 0
+LEVELSYSTEM=0,-1
 }
 
 //[laborer]
@@ -105,7 +105,7 @@ CUSTOMINTTAG=npcLevel 0
 [mayor]
 {
 GET=m_mayor f_mayor
-CUSTOMINTTAG=npcLevel 0
+LEVELSYSTEM=0,-1
 }
 
 //[miller]
@@ -121,31 +121,31 @@ CUSTOMINTTAG=npcLevel 0
 [monk]
 {
 GET=m_monk f_monk
-CUSTOMINTTAG=npcLevel 0
+LEVELSYSTEM=0,-1
 }
 
 [murderer-archmage]
 {
 GET=m_murderer-archmage f_murderer-archmage
-CUSTOMINTTAG=npcLevel 18
+LEVELSYSTEM=18,-1
 }
 
 [noble]
 {
 GET=m_noble f_noble
-CUSTOMINTTAG=npcLevel 0
+LEVELSYSTEM=0,-1
 }
 
 [paladin]
 {
 GET=m_paladin f_paladin
-CUSTOMINTTAG=npcLevel 10
+LEVELSYSTEM=10,-1
 }
 
 [pirate]
 {
 GET=m_pirate f_pirate
-CUSTOMINTTAG=npcLevel 8
+LEVELSYSTEM=8,-1
 }
 
 //[priest]
@@ -156,19 +156,19 @@ CUSTOMINTTAG=npcLevel 8
 [ranger]
 {
 GET=m_ranger f_ranger
-CUSTOMINTTAG=npcLevel 8
+LEVELSYSTEM=8,-1
 }
 
 [prisoner]
 {
 GET=m_prisoner f_prisoner
-CUSTOMINTTAG=npcLevel 0
+LEVELSYSTEM=0,-1
 }
 
 [sailor]
 {
 GET=m_sailor f_sailor
-CUSTOMINTTAG=npcLevel 0
+LEVELSYSTEM=0,-1
 }
 
 //[scholar]
@@ -179,7 +179,7 @@ CUSTOMINTTAG=npcLevel 0
 [sculptor]
 {
 GET=m_sculptor f_sculptor
-CUSTOMINTTAG=npcLevel 0
+LEVELSYSTEM=0,-1
 }
 
 //[servant]
@@ -190,35 +190,35 @@ CUSTOMINTTAG=npcLevel 0
 [seeker]
 {
 GET=m_seeker f_seeker
-CUSTOMINTTAG=npcLevel 0
+LEVELSYSTEM=0,-1
 }
 
 [shepherd]
 {
 GET=m_shepherd f_shepherd
-CUSTOMINTTAG=npcLevel 0
+LEVELSYSTEM=0,-1
 }
 
 [warrior]
 {
 GET=m_warrior f_warrior
-CUSTOMINTTAG=npcLevel 8
+LEVELSYSTEM=8,-1
 }
 
 [thief]
 {
 GET=m_thief f_thief
-CUSTOMINTTAG=npcLevel 8
+LEVELSYSTEM=8,-1
 }
 
 [townthief]
 {
 GET=m_townthief f_townthief
-CUSTOMINTTAG=npcLevel 0
+LEVELSYSTEM=0,-1
 }
 
 [towncrier]
 {
 GET=m_towncrier f_towncrier
-CUSTOMINTTAG=npcLevel 0
+LEVELSYSTEM=0,-1
 }

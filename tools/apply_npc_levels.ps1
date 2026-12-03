@@ -322,9 +322,30 @@ foreach ($file in $files)
 		if (-not $script:levelCounts.ContainsKey($level)) { $script:levelCounts[$level] = 0 }
 		$script:levelCounts[$level]++
 
-		$tagLine = "CUSTOMINTTAG=npcLevel $level"
-		if ($body -match "(?mi)^\s*CUSTOMINTTAG\s*=\s*npcLevel\s+[^\r\n]*")
+		$experienceReward = "-1"
+		$levelSystemMatch = [regex]::Match($body, "(?mi)^\s*LEVELSYSTEM\s*=\s*[^,\r\n]+,\s*(?<xp>-?\d+)")
+		$legacyExperienceMatch = [regex]::Match($body, "(?mi)^\s*CUSTOMINTTAG\s*=\s*levelXP\s+(?<xp>-?\d+)")
+		if ($levelSystemMatch.Success)
 		{
+			$experienceReward = $levelSystemMatch.Groups["xp"].Value
+		}
+		elseif ($legacyExperienceMatch.Success)
+		{
+			$experienceReward = $legacyExperienceMatch.Groups["xp"].Value
+		}
+
+		$tagLine = "LEVELSYSTEM=$level,$experienceReward"
+		if ($body -match "(?mi)^\s*LEVELSYSTEM\s*=\s*[^\r\n]*")
+		{
+			$body = [regex]::Replace($body, "(?mi)^\s*LEVELSYSTEM\s*=\s*[^\r\n]*", $tagLine, 1)
+		}
+		elseif ($body -match "(?mi)^\s*LEVEL\s*=\s*[^\r\n]*")
+		{
+			$body = [regex]::Replace($body, "(?mi)^\s*LEVEL\s*=\s*[^\r\n]*", $tagLine, 1)
+		}
+		elseif ($body -match "(?mi)^\s*CUSTOMINTTAG\s*=\s*npcLevel\s+[^\r\n]*")
+		{
+			# Migrate legacy level definitions while reapplying the tier table.
 			$body = [regex]::Replace($body, "(?mi)^\s*CUSTOMINTTAG\s*=\s*npcLevel\s+[^\r\n]*", $tagLine, 1)
 		}
 		else
@@ -335,6 +356,7 @@ foreach ($file in $files)
 			$closingBrace = $closingMatch.Index
 			$body = $body.Insert($closingBrace, $tagLine + $newline)
 		}
+		$body = [regex]::Replace($body, "(?mi)^[ \t]*CUSTOMINTTAG\s*=\s*levelXP\s+[^\r\n]*(?:\r?\n)?", "", 1)
 		return $match.Groups["header"].Value + $body
 	})
 

@@ -332,7 +332,6 @@ function CallAlphaCompanion( pUser )
 	alpha.willthirst = false;
 	alpha.isDispellable = true;
 	alpha.shouldSave = false;
-	alpha.SetTag( "npcLevel", 0 );
 	alpha.SetTag( "rangerAlpha", 1 );
 	alpha.SetTag( "rangerAlphaOwner", pUser.serial.toString() );
 	alpha.AddScriptTrigger( coreAbilityScriptId );

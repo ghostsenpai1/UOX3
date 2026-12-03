@@ -53,7 +53,7 @@ CARVE=26
 RACE=9
 FOOD=horse
 CONTROLSLOTS=1
-CUSTOMINTTAG=npcLevel 2
+LEVELSYSTEM=2,-1
 }
 
 [brownhorse]
@@ -61,7 +61,7 @@ CUSTOMINTTAG=npcLevel 2
 GET=horse
 NAME=#//a horse
 ID=0x00C8
-CUSTOMINTTAG=npcLevel 3
+LEVELSYSTEM=3,-1
 }
 
 [grayhorse]
@@ -69,7 +69,7 @@ CUSTOMINTTAG=npcLevel 3
 GET=horse
 NAME=#//a horse
 ID=0x00E2
-CUSTOMINTTAG=npcLevel 3
+LEVELSYSTEM=3,-1
 }
 
 [darkhorse]
@@ -77,7 +77,7 @@ CUSTOMINTTAG=npcLevel 3
 GET=horse
 NAME=#//a horse
 ID=0x00CC
-CUSTOMINTTAG=npcLevel 3
+LEVELSYSTEM=3,-1
 }
 
 [etherealhorse]
@@ -87,7 +87,7 @@ NAME=#//an ethereal horse
 ID=0x0073
 SKIN=0x4001
 ORIGIN=t2a
-CUSTOMINTTAG=npcLevel 2
+LEVELSYSTEM=2,-1
 }
 
 [llama]
@@ -113,7 +113,7 @@ TOPROV=170
 TOPEACE=170 5
 CARVE=30
 RACE=9
-CUSTOMINTTAG=npcLevel 2
+LEVELSYSTEM=2,-1
 }
 
 [ethereallama]
@@ -123,7 +123,7 @@ NAME=#//an ethereal llama
 ID=0x00aa
 SKIN=0x4001
 ORIGIN=t2a
-CUSTOMINTTAG=npcLevel 3
+LEVELSYSTEM=3,-1
 }
 
 [frenziedostard]
@@ -156,7 +156,7 @@ CARVE=11
 RACE=9
 FLAG=NEUTRAL
 ORIGIN=t2a
-CUSTOMINTTAG=npcLevel 6
+LEVELSYSTEM=6,-1
 }
 
 [forestostard]
@@ -186,7 +186,7 @@ FOOD=horse
 CARVE=11
 RACE=9
 ORIGIN=t2a
-CUSTOMINTTAG=npcLevel 6
+LEVELSYSTEM=6,-1
 }
 
 [desertostard]
@@ -214,7 +214,7 @@ FOOD=horse
 CARVE=11
 RACE=9
 ORIGIN=t2a
-CUSTOMINTTAG=npcLevel 6
+LEVELSYSTEM=6,-1
 }
 
 [etherealostard]
@@ -224,7 +224,7 @@ NAME=#//an ethereal ostard
 ID=0x00AB
 SKIN=0x4001
 ORIGIN=t2a
-CUSTOMINTTAG=npcLevel 6
+LEVELSYSTEM=6,-1
 }
 
 [nightmare]
@@ -264,7 +264,7 @@ FLAG=NEUTRAL
 CONTROLSLOTS=2
 ORIGIN=t2a
 SCRIPT=3507
-CUSTOMINTTAG=npcLevel 30
+LEVELSYSTEM=30,-1
 }
 
 [darknightmare]
@@ -272,7 +272,7 @@ CUSTOMINTTAG=npcLevel 30
 GET=nightmare
 NAME=#//a nightmare
 ID=0x00b1
-CUSTOMINTTAG=npcLevel 30
+LEVELSYSTEM=30,-1
 }
 
 [manenightmare]
@@ -280,7 +280,7 @@ CUSTOMINTTAG=npcLevel 30
 GET=nightmare
 NAME=#//a nightmare
 ID=0x00b2
-CUSTOMINTTAG=npcLevel 30
+LEVELSYSTEM=30,-1
 }
 
 [purenightmare]
@@ -288,7 +288,7 @@ CUSTOMINTTAG=npcLevel 30
 GET=nightmare
 NAME=#//a nightmare
 ID=0x00b3
-CUSTOMINTTAG=npcLevel 30
+LEVELSYSTEM=30,-1
 }
 
 [unicorn]
@@ -328,7 +328,7 @@ NPCAI=5
 ORIGIN=td
 SCRIPT=3106
 SCRIPT=3300
-CUSTOMINTTAG=npcLevel 30
+LEVELSYSTEM=30,-1
 }
 
 [etherealunicorn]
@@ -339,7 +339,7 @@ ID=0x00c0
 SKIN=0x4001
 CONTROLSLOTS=1
 ORIGIN=aos
-CUSTOMINTTAG=npcLevel 30
+LEVELSYSTEM=30,-1
 }
 
 [kirin]
@@ -379,7 +379,7 @@ NPCAI=5
 ORIGIN=td
 SCRIPT=3106
 SCRIPT=3300
-CUSTOMINTTAG=npcLevel 30
+LEVELSYSTEM=30,-1
 }
 
 [warhorse1]
@@ -404,28 +404,28 @@ TOPEACE=657 5
 TOTAME=291
 TAMELEVEL=10
 ORIGIN=uor
-CUSTOMINTTAG=npcLevel 10
+LEVELSYSTEM=10,-1
 }
 
 [warhorse2]
 { //Circle of Mages Warhorse
 GET=warhorse1
 ID=0x0077
-CUSTOMINTTAG=npcLevel 10
+LEVELSYSTEM=10,-1
 }
 
 [warhorse3]
 { //Minax Warhorse
 GET=warhorse1
 ID=0x0078
-CUSTOMINTTAG=npcLevel 10
+LEVELSYSTEM=10,-1
 }
 
 [warhorse4]
 { //Shadowlords Warhorse
 GET=warhorse1
 ID=0x0079
-CUSTOMINTTAG=npcLevel 10
+LEVELSYSTEM=10,-1
 }
 
 [darksteed]
@@ -459,7 +459,7 @@ FLAG=NEUTRAL
 CONTROLSLOTS=2
 ORIGIN=t2a
 SCRIPT=3507
-CUSTOMINTTAG=npcLevel 32
+LEVELSYSTEM=32,-1
 }
 
 [silversteed]
@@ -493,7 +493,7 @@ FLAG=NEUTRAL
 CONTROLSLOTS=2
 ORIGIN=t2a
 SCRIPT=3507
-CUSTOMINTTAG=npcLevel 32
+LEVELSYSTEM=32,-1
 }
 
 [skeletalmount]
@@ -523,7 +523,7 @@ RACE=9
 FLAG=NEUTRAL
 CONTROLSLOTS=2
 ORIGIN=aos
-CUSTOMINTTAG=npcLevel 30
+LEVELSYSTEM=30,-1
 }
 
 [giantbeetle]
@@ -550,7 +550,7 @@ NPCAI=2
 FLAG=NEUTRAL
 CONTROLSLOTS=3
 ORIGIN=aos
-CUSTOMINTTAG=npcLevel 20
+LEVELSYSTEM=20,-1
 }
 
 [etherealgiantbeetle]
@@ -560,7 +560,7 @@ NAME=#//an ethereal giant beetle
 ID=0x00C3
 SKIN=0x4001
 CONTROLSLOTS=1
-CUSTOMINTTAG=npcLevel 20
+LEVELSYSTEM=20,-1
 }
 
 [firebeetle]
@@ -580,7 +580,7 @@ TOPEACE=840 5
 TOTAME=939
 TAMELEVEL=22
 ORIGIN=se
-CUSTOMINTTAG=npcLevel 22
+LEVELSYSTEM=22,-1
 }
 
 [firesteed]
@@ -610,7 +610,7 @@ TAMELEVEL=34
 CONTROLSLOTS=2
 ORIGIN=aos
 SCRIPT=3507
-CUSTOMINTTAG=npcLevel 34
+LEVELSYSTEM=34,-1
 }
 
 [ridgeback]
@@ -636,7 +636,7 @@ TAMELEVEL=3
 CARVE=40
 CONTROLSLOTS=1
 ORIGIN=td
-CUSTOMINTTAG=npcLevel 3
+LEVELSYSTEM=3,-1
 }
 
 [savageridgeback]
@@ -645,7 +645,7 @@ GET=ridgeback
 NAME=#//a savage ridgeback
 ID=0x00BC
 CARVE=41
-CUSTOMINTTAG=npcLevel 3
+LEVELSYSTEM=3,-1
 }
 
 [etherealridgeback]
@@ -655,7 +655,7 @@ NAME=#//an ethereal ridgeback
 ID=0x00C1
 SKIN=0x4001
 ORIGIN=aos
-CUSTOMINTTAG=npcLevel 3
+LEVELSYSTEM=3,-1
 }
 
 [swampdragon]
@@ -684,7 +684,7 @@ CARVE=47
 FOOD=meat
 CONTROLSLOTS=1
 ORIGIN=lbr
-CUSTOMINTTAG=npcLevel 15
+LEVELSYSTEM=15,-1
 }
 
 [armoredswampdragon]
@@ -693,7 +693,7 @@ GET=swampdragon
 NAME=#//an armoured swamp dragon
 ID=0x031f
 DEF=60
-CUSTOMINTTAG=npcLevel 15
+LEVELSYSTEM=15,-1
 }
 
 [etherealswampdragon]
@@ -703,7 +703,7 @@ NAME=#//an ethereal swamp dragon
 ID=0x00C2
 SKIN=0x4001
 ORIGIN=aos
-CUSTOMINTTAG=npcLevel 15
+LEVELSYSTEM=15,-1
 }
 
 [reptalon]
@@ -730,7 +730,7 @@ CONTROLSLOTS=4
 ORIGIN=ml
 SCRIPT=3300
 SCRIPT=3507
-CUSTOMINTTAG=npcLevel 42
+LEVELSYSTEM=42,-1
 }
 
 [etherealreptalon]
@@ -740,7 +740,7 @@ NAME=5110//an ethereal reptalon
 ID=0x0114
 SKIN=0x4001
 CONTROLSLOTS=1
-CUSTOMINTTAG=npcLevel 42
+LEVELSYSTEM=42,-1
 }
 
 [cusidhe]
@@ -768,7 +768,7 @@ TOTAME=1020
 TAMELEVEL=44
 ORIGIN=ml
 SCRIPT=3106
-CUSTOMINTTAG=npcLevel 44
+LEVELSYSTEM=44,-1
 }
 
 [etherealcusidhe]
@@ -777,7 +777,7 @@ GET=cusidhe
 NAME=5111//an ethereal cu sidhe
 ID=0x0115
 SKIN=0x4001
-CUSTOMINTTAG=npcLevel 44
+LEVELSYSTEM=44,-1
 }
 
 [chargerofthefallen]
@@ -801,7 +801,7 @@ TOPEACE=1250 5
 TOTAME=1199
 TAMELEVEL=44
 ORIGIN=ml
-CUSTOMINTTAG=npcLevel 44
+LEVELSYSTEM=44,-1
 }
 
 [etherealkirin]
@@ -812,7 +812,7 @@ ID=0x00BF
 SKIN=0x4001
 CONTROLSLOTS=1
 ORIGIN=aos
-CUSTOMINTTAG=npcLevel 30
+LEVELSYSTEM=30,-1
 }
 
 [etherealpolarbear]
@@ -822,7 +822,7 @@ NAME=an ethereal polar bear
 ID=0x00d5
 SKIN=0x4001
 ORIGIN=ml
-CUSTOMINTTAG=npcLevel 7
+LEVELSYSTEM=7,-1
 }
 
 [etherealboura]
@@ -832,7 +832,7 @@ NAME=an ethereal boura
 ID=0x02cb
 SKIN=0x4001
 ORIGIN=hs
-CUSTOMINTTAG=npcLevel 3
+LEVELSYSTEM=3,-1
 }
 
 [etherealchargerofthefallen]
@@ -842,7 +842,7 @@ NAME=an ethereal charger of the fallen
 ID=0x011c
 SKIN=0x4001
 ORIGIN=ml
-CUSTOMINTTAG=npcLevel 44
+LEVELSYSTEM=44,-1
 }
 
 [etherealtiger]
@@ -852,7 +852,7 @@ NAME=an ethereal tiger
 ID=0x04e7
 SKIN=0x4001
 ORIGIN=hs
-CUSTOMINTTAG=npcLevel 3
+LEVELSYSTEM=3,-1
 }
 
 //hiryu - Base NPC with shared DFN tags
@@ -877,7 +877,7 @@ GETML=hiryu_se
 GETSA=hiryu_se
 GETHS=hiryu_se
 GETTOL=hiryu_se
-CUSTOMINTTAG=npcLevel 36
+LEVELSYSTEM=36,-1
 }
 
 [lesserhiryu]
@@ -893,5 +893,5 @@ GETML=lesser_hiryu_se
 GETSA=lesser_hiryu_se
 GETHS=lesser_hiryu_se
 GETTOL=lesser_hiryu_se
-CUSTOMINTTAG=npcLevel 28
+LEVELSYSTEM=28,-1
 }

@@ -142,6 +142,72 @@ function FormatSpellSchoolName( school )
 	return school.charAt( 0 ) + school.slice( 1 ).toLowerCase();
 }
 
+function GetLevelDifficultyPercent( levelDifference )
+{
+	if( levelDifference <= -5 ) return 0;
+	if( levelDifference <= -2 ) return 50;
+	if( levelDifference <= 2 ) return 100;
+	if( levelDifference <= 4 ) return 125;
+	return 150;
+}
+
+function GetLevelDifficultyColour( levelDifference )
+{
+	if( levelDifference <= -5 ) return 0x03B2; // Gray: trivial.
+	if( levelDifference <= -2 ) return 0x003F; // Green: easier.
+	if( levelDifference <= 2 ) return 0x0035; // Yellow: near-level.
+	if( levelDifference <= 4 ) return 0x0090; // Orange: difficult.
+	return 0x0022; // Red: much higher level.
+}
+
+/**
+ * Apply level difficulty and party bonuses before the engine splits kill XP.
+ * Other attached scripts may replace this formula through the same event.
+ * @param {Character} killer
+ * @param {Character} killed
+ * @param {number} currentAmount
+ * @param {number} partySize
+ * @param {number} highestPartyLevel
+ * @returns {number|null}
+ */
+function onKillExperience( killer, killed, currentAmount, partySize, highestPartyLevel )
+{
+	if( !GetServerSetting( "LevelSystemEnabled" ) || !ValidateObject( killer ) || !ValidateObject( killed ))
+		return null;
+
+	const npcLevel = killed.level;
+	const difficultyPercent = npcLevel > 0 ? GetLevelDifficultyPercent( npcLevel - highestPartyLevel ) : 100;
+	const difficultyAdjusted = Math.floor( currentAmount * difficultyPercent / 100 );
+	const groupBonusPercent = 100 + Math.min( Math.max( partySize - 1, 0 ), 5 ) * 10;
+	return Math.floor( difficultyAdjusted * groupBonusPercent / 100 );
+}
+
+/**
+ * Add viewer-specific NPC level labels without hard-coding them in packet code.
+ * @param {Character} viewer
+ * @param {Character} target
+ * @param {string} currentName
+ * @param {number} currentColour
+ * @returns {{name:string, colour:number}|null}
+ */
+function onNameDisplay( viewer, target, currentName, currentColour )
+{
+	if( !GetServerSetting( "LevelSystemEnabled" ) || !ValidateObject( viewer ) || !ValidateObject( target ) ||
+		!target.npc || target.tamed || ValidateObject( target.owner ) || !target.vulnerable ||
+		target.aitype == 4 || target.aitype == 7 || target.aitype == 17 )
+		return null;
+
+	const npcLevel = target.level;
+	const viewerLevel = viewer.level;
+	if( npcLevel <= 0 || viewerLevel <= 0 )
+		return null;
+
+	return {
+		name: "[Level " + npcLevel + "] " + currentName,
+		colour: GetLevelDifficultyColour( npcLevel - viewerLevel )
+	};
+}
+
 /**
  * Enforce class and level equipment rules through the normal pre-equip hook.
  * Returning false makes the core bounce the item back to its previous holder.
@@ -162,7 +228,7 @@ function onEquipAttempt( pUser, item )
 		return false;
 	}
 
-	const levelRequired = Number( item.GetTag( "levelRequired" ) || 0 );
+	const levelRequired = Number( item.requiredLevel || item.GetTag( "levelRequired" ) || 0 );
 	if( levelRequired > pUser.level )
 	{
 		if( pUser.socket != null )
@@ -171,14 +237,9 @@ function onEquipAttempt( pUser, item )
 	}
 
 	const classRequired = Number( item.GetTag( "classRequired" ) || 0 );
-	if( classRequired > 0 && classRequired != pUser.levelClass )
-	{
-		if( pUser.socket != null )
-			pUser.socket.SysMessage( "Your class cannot equip that item." );
-		return false;
-	}
-
-	const classMask = Number( item.GetTag( "levelClassMask" ) || 0 );
+	let classMask = Number( item.levelClassMask || item.GetTag( "levelClassMask" ) || 0 ) >>> 0;
+	if( classMask == 0 && classRequired > 0 && classRequired <= 31 )
+		classMask = ( 1 << ( classRequired - 1 )) >>> 0;
 	if( classMask > 0 )
 	{
 		const classId = pUser.levelClass;

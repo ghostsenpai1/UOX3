@@ -49,7 +49,7 @@ GETML=orc_tol
 GETSA=orc_tol
 GETHS=orc_tol
 GETTOL=orc_tol
-CUSTOMINTTAG=npcLevel 6
+LEVELSYSTEM=6,-1
 }
 
 // Orc - Variant with club
@@ -58,7 +58,7 @@ CUSTOMINTTAG=npcLevel 6
 GET=orc
 ID=0x0029
 EQUIPITEM=0x13b4
-CUSTOMINTTAG=npcLevel 6
+LEVELSYSTEM=6,-1
 }
 
 // Orc Captain - Base NPC with shared DFN tags
@@ -93,7 +93,7 @@ GETML=orccaptain_tol
 GETSA=orccaptain_tol
 GETHS=orccaptain_tol
 GETTOL=orccaptain_tol
-CUSTOMINTTAG=npcLevel 7
+LEVELSYSTEM=7,-1
 }
 
 // Orc Mage - Base NPC with shared DFN tags
@@ -123,7 +123,7 @@ GETML=orcmage_tol
 GETSA=orcmage_tol
 GETHS=orcmage_tol
 GETTOL=orcmage_tol
-CUSTOMINTTAG=npcLevel 8
+LEVELSYSTEM=8,-1
 }
 
 // Orc Lord - Base NPC with shared DFN tags
@@ -157,7 +157,7 @@ GETML=orclord_tol
 GETSA=orclord_tol
 GETHS=orclord_tol
 GETTOL=orclord_tol
-CUSTOMINTTAG=npcLevel 10
+LEVELSYSTEM=10,-1
 }
 
 // Orc Bomber - Base NPC with shared DFN tags
@@ -186,7 +186,7 @@ GETML=orcbomber_tol
 GETSA=orcbomber_tol
 GETHS=orcbomber_tol
 GETTOL=orcbomber_tol
-CUSTOMINTTAG=npcLevel 8
+LEVELSYSTEM=8,-1
 }
 
 // Orc Scout - Base NPC with shared DFN tags
@@ -218,7 +218,7 @@ GETML=orcscout_tol
 GETSA=orcscout_tol
 GETHS=orcscout_tol
 GETTOL=orcscout_tol
-CUSTOMINTTAG=npcLevel 7
+LEVELSYSTEM=7,-1
 }
 
 // Orc Brute - Base NPC with shared DFN tags
@@ -251,7 +251,7 @@ GETML=orcbrute_tol
 GETSA=orcbrute_tol
 GETHS=orcbrute_tol
 GETTOL=orcbrute_tol
-CUSTOMINTTAG=npcLevel 16
+LEVELSYSTEM=16,-1
 }
 
 // Orc Chopper - Base NPC with shared DFN tags
@@ -284,7 +284,7 @@ GETML=orcchopper_tol
 GETSA=orcchopper_tol
 GETHS=orcchopper_tol
 GETTOL=orcchopper_tol
-CUSTOMINTTAG=npcLevel 8
+LEVELSYSTEM=8,-1
 }
 
 //------------------------------------------------------------------------------------------------//
@@ -319,7 +319,7 @@ GETML=lizardman_tol
 GETSA=lizardman_tol
 GETHS=lizardman_tol
 GETTOL=lizardman_tol
-CUSTOMINTTAG=npcLevel 6
+LEVELSYSTEM=6,-1
 }
 
 // Lizardman - Spear variant
@@ -329,7 +329,7 @@ GET=lizardman
 ID=0x0023
 EQUIPITEM=0x1402
 FENCING=500 700
-CUSTOMINTTAG=npcLevel 6
+LEVELSYSTEM=6,-1
 }
 
 // Lizardman - Mace variant
@@ -339,7 +339,7 @@ GET=lizardman
 ID=0x0024
 EQUIPITEM=0x1406
 MACEFIGHTING=500 700
-CUSTOMINTTAG=npcLevel 6
+LEVELSYSTEM=6,-1
 }
 
 //------------------------------------------------------------------------------------------------//
@@ -374,7 +374,7 @@ GETML=ratman_tol
 GETSA=ratman_tol
 GETHS=ratman_tol
 GETTOL=ratman_tol
-CUSTOMINTTAG=npcLevel 6
+LEVELSYSTEM=6,-1
 }
 
 // Ratman - Mace variant
@@ -384,7 +384,7 @@ GET=ratman
 ID=0x002c
 EQUIPITEM=0x0f5c
 MACEFIGHTING=500 750
-CUSTOMINTTAG=npcLevel 6
+LEVELSYSTEM=6,-1
 }
 
 // Ratman - Sword variant
@@ -394,7 +394,7 @@ GET=ratman
 ID=0x002d
 EQUIPITEM=0x0f60
 SWORDSMANSHIP=500 750
-CUSTOMINTTAG=npcLevel 6
+LEVELSYSTEM=6,-1
 }
 
 // Ratman Mage - Base NPC with shared DFN tags
@@ -430,7 +430,7 @@ GETML=ratmanmage_tol
 GETSA=ratmanmage_tol
 GETHS=ratmanmage_tol
 GETTOL=ratmanmage_tol
-CUSTOMINTTAG=npcLevel 8
+LEVELSYSTEM=8,-1
 }
 
 // Ratman Archer - Base NPC with shared DFN tags
@@ -463,7 +463,7 @@ GETML=ratmanarcher_tol
 GETSA=ratmanarcher_tol
 GETHS=ratmanarcher_tol
 GETTOL=ratmanarcher_tol
-CUSTOMINTTAG=npcLevel 7
+LEVELSYSTEM=7,-1
 }
 
 // Kapp - Base NPC with shared DFN tags
@@ -489,7 +489,7 @@ GETML=kappa_se
 GETSA=kappa_se
 GETHS=kappa_se
 GETTOL=kappa_se
-CUSTOMINTTAG=npcLevel 8
+LEVELSYSTEM=8,-1
 }
 
 // yomotsu elder - Base NPC with shared DFN tags
@@ -518,7 +518,7 @@ GETML=yomotsuelder_se
 GETSA=yomotsuelder_se
 GETHS=yomotsuelder_se
 GETTOL=yomotsuelder_se
-CUSTOMINTTAG=npcLevel 28
+LEVELSYSTEM=28,-1
 }
 
 // yomotsu priest - Base NPC with shared DFN tags
@@ -546,7 +546,7 @@ GETML=yomotsupriest_se
 GETSA=yomotsupriest_se
 GETHS=yomotsupriest_se
 GETTOL=yomotsupriest_se
-CUSTOMINTTAG=npcLevel 26
+LEVELSYSTEM=26,-1
 }
 
 // yomotsu warrior - Base NPC with shared DFN tags
@@ -572,7 +572,7 @@ GETML=yomotsuwarrior_se
 GETSA=yomotsuwarrior_se
 GETHS=yomotsuwarrior_se
 GETTOL=yomotsuwarrior_se
-CUSTOMINTTAG=npcLevel 24
+LEVELSYSTEM=24,-1
 }
 
 //fan dancer - Base NPC with shared DFN tags
@@ -597,5 +597,5 @@ GETML=fandancer_se
 GETSA=fandancer_se
 GETHS=fandancer_se
 GETTOL=fandancer_se
-CUSTOMINTTAG=npcLevel 28
+LEVELSYSTEM=28,-1
 }

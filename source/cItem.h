@@ -55,6 +55,10 @@ protected:
 	SI16			durabilityHpBonus;
 
 	SI16			lowerStatReq;
+	UI16			requiredLevel;		// Optional level-system equipment requirement
+	UI32			levelClassMask;		// Bits 0-30 represent level classes 1-31; zero permits all
+	UI08			gearTier;			// Shard-defined level equipment tier
+	UI08			gearSlot;			// Shard-defined level equipment slot
 
 	SI32			weightMax;		// Maximum weight a container can hold
 	SI32			baseWeight;		// Base weight of item. Applied when item is created for the first time, based on weight. Primarily used to determine base weight of containers
@@ -135,6 +139,14 @@ public:
 
 	SI16			GetLowerStatReq( void ) const;
 	void			SetLowerStatReq( SI16 newValue );
+	auto			GetRequiredLevel() const -> UI16;
+	auto			SetRequiredLevel( UI16 newValue ) -> void;
+	auto			GetLevelClassMask() const -> UI32;
+	auto			SetLevelClassMask( UI32 newValue ) -> void;
+	auto			GetGearTier() const -> UI08;
+	auto			SetGearTier( UI08 newValue ) -> void;
+	auto			GetGearSlot() const -> UI08;
+	auto			SetGearSlot( UI08 newValue ) -> void;
 
 	auto			GetStealable() const -> UI08;
 	auto			SetStealable( UI08 newValue ) -> void;

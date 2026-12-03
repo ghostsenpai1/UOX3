@@ -7,7 +7,6 @@
 const levelEquipmentRequirements = [5, 10, 20, 30, 40, 50];
 const levelEquipmentDropChance = [2, 3, 4, 6, 10, 18];
 const levelEquipmentTierNames = ["Recruit", "Adventurer", "Dungeon", "Veteran", "Heroic", "Mythic"];
-const levelEquipmentClassNames = ["", "Warrior", "Mage", "Rogue", "Ranger", "Druid", "Cleric", "Bard"];
 const levelEquipmentClassKeys = ["warrior", "mage", "rogue", "ranger", "druid", "cleric", "bard"];
 const levelEquipmentSlotKeys = ["weapon", "chest", "head"];
 
@@ -66,16 +65,33 @@ function onTooltip( levelItem, pSocket )
 	if( !GetServerSetting( "LevelSystemEnabled" ) || !ValidateObject( levelItem ))
 		return "";
 
-	var requiredLevel = parseInt( levelItem.GetTag( "levelRequired" ), 10 ) || 0;
+	var requiredLevel = Number( levelItem.requiredLevel || levelItem.GetTag( "levelRequired" ) || 0 );
+	var classMask = Number( levelItem.levelClassMask || levelItem.GetTag( "levelClassMask" ) || 0 ) >>> 0;
 	var requiredClass = parseInt( levelItem.GetTag( "classRequired" ), 10 ) || 0;
-	var tier = parseInt( levelItem.GetTag( "levelGearTier" ), 10 ) || 0;
+	if( classMask == 0 && requiredClass > 0 && requiredClass <= 31 )
+		classMask = ( 1 << ( requiredClass - 1 )) >>> 0;
+	var tier = Number( levelItem.gearTier || levelItem.GetTag( "levelGearTier" ) || 0 );
 	var tooltipLines = [];
 	if( tier > 0 && tier <= levelEquipmentTierNames.length )
 		tooltipLines.push( levelEquipmentTierNames[tier - 1] + " level gear" );
 	if( requiredLevel > 0 )
 		tooltipLines.push( "Requires level " + requiredLevel );
-	if( requiredClass > 0 && requiredClass < levelEquipmentClassNames.length )
-		tooltipLines.push( "Class: " + levelEquipmentClassNames[requiredClass] );
+	if( classMask == 0x80000000 )
+	{
+		tooltipLines.push( "Class: None" );
+	}
+	else if( classMask > 0 )
+	{
+		var classNames = [];
+		var classCount = Math.min( 31, GetLevelClassCount() );
+		for( var classId = 1; classId <= classCount; ++classId )
+		{
+			if(( classMask & ( 1 << ( classId - 1 ))) != 0 )
+				classNames.push( String( GetLevelClassProperty( classId, "NAME" ) || ( "Class " + classId )));
+		}
+		if( classNames.length > 0 )
+			tooltipLines.push( "Class: " + classNames.join( ", " ));
+	}
 	return tooltipLines.join( "\n" );
 }
 

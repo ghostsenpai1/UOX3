@@ -397,18 +397,18 @@ ITEMS=0x13B9,0x13BA
 `ALLOWEQUIPLIST` entries, only graphic IDs in those allow lists may be equipped.
 Allow lists take precedence over ban lists.
 
-Individual item definitions can also use persistent integer tags:
+Individual item definitions use one positional property:
 
 ```dfn
-CUSTOMINTTAG=levelRequired 20
-CUSTOMINTTAG=classRequired 1
-CUSTOMINTTAG=levelClassMask 9
+LEVELSYSTEM=20,WARRIOR|CLERIC,3,CHEST
 ```
 
-- `levelRequired` sets the minimum character level.
-- `classRequired` permits one exact class ID.
-- `levelClassMask` permits several of classes 1 through 31: bit 0 is class 1,
-  bit 1 is class 2, and so on. The example value `9` permits classes 1 and 4.
+The four positions are required level, allowed class list, gear tier, and gear
+slot. Separate multiple class names or IDs with `|`. `ALL` permits every class
+and `NONE` prevents every class. The supplied slot names are `WEAPON`, `CHEST`,
+and `HEAD`; numeric slot IDs are also accepted. These values are parsed into
+native item properties exposed to scripts as `requiredLevel`, `levelClassMask`,
+`gearTier`, and `gearSlot`.
 
 These checks apply while the level system is enabled. GMs bypass them.
 
@@ -416,19 +416,23 @@ These checks apply while the level system is enabled. GMs bypass them.
 
 Unowned, untamed NPCs award XP when killed. Pet and summon kills credit the
 owning player. By default, reward XP is `NPC level * LEVELKILLXPPERLEVEL`.
-Override the base reward in an NPC definition with:
+Set both the NPC level and its base XP reward in one definition property:
 
 ```dfn
-CUSTOMINTTAG=levelXP 250
+LEVELSYSTEM=12,250
 ```
 
-Set `levelXP` to `0` for NPCs that must never award XP. PvP and owned NPCs do
-not award level XP.
+The first position is the NPC level and the second is the base XP reward. Use
+`-1` in either position to derive the normal value from fame or
+`LEVELKILLXPPERLEVEL`. Use `0` for an NPC that should hide its level or award no
+XP. PvP and owned NPCs do not award level XP.
 
-The NPC's difficulty color also controls its XP multiplier. Gray enemies award
-no XP, green enemies award 50%, yellow enemies award 100%, orange enemies award
-125%, and red enemies award 150%. For a party, difficulty is measured against
-the highest-level eligible nearby member to prevent power-leveling exploits.
+The supplied level script controls the difficulty and party multipliers through
+`onKillExperience`. Gray enemies award no XP, green enemies award 50%, yellow
+enemies award 100%, orange enemies award 125%, and red enemies award 150%. For
+a party, difficulty is measured against the highest-level eligible nearby
+member to prevent power-leveling exploits. Other systems may replace that
+formula in JS without changing combat code.
 
 ### NPC levels and difficulty colors
 
@@ -443,15 +447,18 @@ colored relative to the viewing player's level:
 - Red: at least 5 levels above.
 
 NPC levels default to `ceil(max(0, fame) / 300)`, clamped from 1 through the
-configured player level cap. Set an exact level or hide the level on an
-individual NPC with a persistent integer tag:
+configured player level cap. Define an exact level and XP together with:
 
 ```dfn
-CUSTOMINTTAG=npcLevel 35
-CUSTOMINTTAG=levelXP 1200
+LEVELSYSTEM=35,1200
 ```
 
-Use `CUSTOMINTTAG=npcLevel 0` for an NPC that should not display a level.
+Use `LEVELSYSTEM=0,-1` for an NPC that should neither display a level nor award
+automatic kill XP. A hidden-level NPC that should still award XP needs an explicit
+second value, such as `LEVELSYSTEM=0,250`. The parsed level and reward are stored
+in native NPC state and persist when the world is saved. `LEVEL=N`,
+`CUSTOMINTTAG=npcLevel N`, and `CUSTOMINTTAG=levelXP N` remain temporary
+migration aliases, but new definitions should use only `LEVELSYSTEM`.
 Tamed creatures, summons, player vendors, guards, training dummies, and
 invulnerable NPCs retain their normal names. With `LEVELSYSTEMENABLED=0`, NPC
 levels and difficulty colors are entirely bypassed and normal notoriety hues
@@ -462,7 +469,7 @@ range. Ambient animals occupy levels 1-3, starter creatures levels 3-8,
 dungeon enemies progress through the teens and twenties, dragons and major
 daemons occupy the upper thirties and forties, and champion bosses are level
 50. Civilian, vendor, and quest NPC definitions use level `0`. Expansion
-variants carry matching tags so changing `NPCCORE` does not change a
+variants carry matching levels so changing `NPCCORE` does not change a
 creature's intended level.
 
 `tools/apply_npc_levels.ps1` contains the curated tier table and validates the
@@ -471,9 +478,9 @@ reapply the table after adding NPC definitions. Existing NPCs need to be
 respawned before newly added DFN tags are present on those instances.
 
 Nearby, online party members in the same world and instance share the reward.
-Each additional eligible member adds 10% group XP, up to a 50% bonus, before
-the result is divided evenly. Only characters with a selected class can accept
-XP.
+The supplied JS policy adds 10% group XP per additional eligible member, up to
+a 50% bonus, before the core divides the result evenly. Only characters with a
+selected class can accept XP.
 
 ### Level-aware magic loot
 
@@ -664,8 +671,10 @@ command script.
 
 ## Script integration
 
-Characters expose `level`, `experience`, `unspentStatPoints`, and the read-only
-`levelClass` property. Relevant methods are `AddExperience`,
+Characters expose `level`, `experience`, `experienceReward`,
+`unspentStatPoints`, and the read-only `levelClass` property. The
+`experienceReward` property returns an NPC's explicit reward or its calculated
+default. Relevant methods are `AddExperience`,
 `SpendLevelStatPoint`, `SetLevelClass`, `SetLevelProgress`, and
 `ResetLevelProgress`.
 
@@ -681,9 +690,9 @@ are `NAME`, `DESCRIPTION`, `PRIMARYSKILLS`, `CORESKILLS`, `SUPPORTSKILLS`,
 
 `CanLevelClassEquipItem(classId, itemId)` checks the class graphic allow/deny
 lists loaded from `classes.dfn`. The supplied `onEquipAttempt` handler combines
-that result with the item's `levelRequired`, `classRequired`, and
-`levelClassMask` tags. Returning `false` from the handler causes the normal core
-equip path to bounce the item.
+that result with the item's native `requiredLevel` and `levelClassMask`
+properties parsed from `LEVELSYSTEM`. Returning `false` from the handler causes
+the normal core equip path to bounce the item.
 
 Two guaranteed global lifecycle events remove the remaining level-script IDs
 from C++: `onLoginComplete(socket, player)` runs after the normal login event
@@ -692,6 +701,15 @@ pipeline even when an attached script consumed `onLogin`, and
 normal `onDeath` handlers. The global script uses them to attach level-system
 triggers, restore UI, and route level-equipment drops. Other shard systems may
 reuse the same events.
+
+Two viewer/combat policy events keep additional rules out of the core.
+`onKillExperience(killer, killed, currentAmount, partySize,
+highestPartyLevel)` replaces the total kill reward before party splitting.
+`onNameDisplay(viewer, target, currentName, currentColour)` may return a name,
+a hue, or an object containing either value immediately before the completed
+single-click name is sent. The supplied level script implements difficulty XP,
+party bonuses, NPC level labels, and difficulty hues with these events. No
+fixed level-script number is looked up by the C++ paths.
 
 Ability definitions are exposed through
 `GetLevelClassAbilityCount(classId)` and

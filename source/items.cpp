@@ -9,6 +9,7 @@
 #include "cEffects.h"
 #include "CPacketSend.h"
 #include "classes.h"
+#include "cRaces.h"
 #include "regions.h"
 #include "ObjectFactory.h"
 #include "StringUtility.hpp"
@@ -19,6 +20,95 @@ cItem *Items = nullptr;
 
 ItemTypes FindItemTypeFromTag( const std::string& strToFind );
 void SetRandomName( CBaseObject *s, const std::string& namelist );
+
+namespace
+{
+	constexpr UI32 LEVEL_CLASS_NONE_MASK = 0x80000000u;
+
+	bool ParseLevelSystemUnsigned( const std::string &input, UI64 maximum, UI64 &output )
+	{
+		try
+		{
+			const std::string value = oldstrutil::trim( oldstrutil::removeTrailing( input, "//" ));
+			size_t parsed = 0;
+			const UI64 result = std::stoull( value, &parsed, 0 );
+			if( parsed != value.size() || result > maximum )
+				return false;
+			output = result;
+			return true;
+		}
+		catch( const std::exception & )
+		{
+			return false;
+		}
+	}
+
+	bool ResolveLevelClassMask( const std::string &input, UI32 &classMask )
+	{
+		const std::string classList = oldstrutil::upper( oldstrutil::trim( input ));
+		if( classList == "ALL" )
+		{
+			classMask = 0;
+			return true;
+		}
+		if( classList == "NONE" )
+		{
+			classMask = LEVEL_CLASS_NONE_MASK;
+			return true;
+		}
+
+		classMask = 0;
+		for( const auto &entry : oldstrutil::sections( classList, "|" ))
+		{
+			const std::string className = oldstrutil::upper( oldstrutil::trim( entry ));
+			if( className.empty() )
+				return false;
+
+			UI08 classId = 0;
+			UI64 numericClassId = 0;
+			if( ParseLevelSystemUnsigned( className, 31, numericClassId ))
+			{
+				classId = static_cast<UI08>( numericClassId );
+			}
+			else if( Races != nullptr )
+			{
+				for( UI08 candidate = 1; candidate <= std::min<UI08>( 31, Races->LevelClassCount() ); ++candidate )
+				{
+					const CLevelClass *levelClass = Races->LevelClass( candidate );
+					if( levelClass != nullptr && oldstrutil::upper( levelClass->Name() ) == className )
+					{
+						classId = candidate;
+						break;
+					}
+				}
+			}
+
+			if( classId == 0 || classId > 31 || Races == nullptr || Races->LevelClass( classId ) == nullptr )
+				return false;
+			classMask |= ( 1u << ( classId - 1 ));
+		}
+		return classMask != 0;
+	}
+
+	bool ResolveLevelGearSlot( const std::string &input, UI08 &gearSlot )
+	{
+		const std::string slotName = oldstrutil::upper( oldstrutil::trim( input ));
+		if( slotName == "WEAPON" )
+			gearSlot = 1;
+		else if( slotName == "CHEST" )
+			gearSlot = 2;
+		else if( slotName == "HEAD" )
+			gearSlot = 3;
+		else
+		{
+			UI64 numericSlot = 0;
+			if( !ParseLevelSystemUnsigned( slotName, std::numeric_limits<UI08>::max(), numericSlot ))
+				return false;
+			gearSlot = static_cast<UI08>( numericSlot );
+		}
+		return true;
+	}
+}
 
 //o------------------------------------------------------------------------------------------------o
 //|	Function	-	bool ApplySpawnItemSection( CSpawnItem *applyTo, const DFNTAGS tag, const SI32 ndata, const SI32 odata, const std::string &cdata )
@@ -421,6 +511,29 @@ auto ApplyItemSection( CItem *applyTo, CScriptSection *toApply, std::string sect
 			case DFNTAG_INTADD:			applyTo->SetIntelligence2( static_cast<SI16>( ndata ));	break;
 			case DFNTAG_LODAMAGE:		applyTo->SetLoDamage( static_cast<SI16>( ndata ));		break;
 			case DFNTAG_LAYER:			applyTo->SetLayer( static_cast<ItemLayers>( ndata ));	break;
+			case DFNTAG_LEVELSYSTEM:
+			{
+				auto values = oldstrutil::sections( oldstrutil::trim( oldstrutil::removeTrailing( cdata, "//" )), "," );
+				UI64 requiredLevel = 0;
+				UI64 gearTier = 0;
+				UI32 classMask = 0;
+				UI08 gearSlot = 0;
+				if( values.size() != 4 ||
+					!ParseLevelSystemUnsigned( values[0], std::numeric_limits<UI16>::max(), requiredLevel ) ||
+					!ResolveLevelClassMask( values[1], classMask ) ||
+					!ParseLevelSystemUnsigned( values[2], std::numeric_limits<UI08>::max(), gearTier ) ||
+					!ResolveLevelGearSlot( values[3], gearSlot ))
+				{
+					Console.Warning( oldstrutil::format( "Invalid LEVELSYSTEM data in item script [%s] - expected <level>,<class|class>,<tier>,<slot>", sectionId.c_str() ));
+					break;
+				}
+
+				applyTo->SetRequiredLevel( static_cast<UI16>( requiredLevel ));
+				applyTo->SetLevelClassMask( classMask );
+				applyTo->SetGearTier( static_cast<UI08>( gearTier ));
+				applyTo->SetGearSlot( gearSlot );
+				break;
+			}
 			case DFNTAG_LIGHT:			applyTo->SetWeatherDamage( LIGHT, ndata != 0 );			break;
 			case DFNTAG_LIGHTNING:		applyTo->SetWeatherDamage( LIGHTNING, ndata != 0 );		break;
 			case DFNTAG_LOWERSTATREQ:	applyTo->SetLowerStatReq( static_cast<SI16>( ndata ));	break;

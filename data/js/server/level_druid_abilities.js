@@ -155,7 +155,6 @@ function SummonDruidFollower( pUser, npcSection, duration, summonKind, skipLimit
 	follower.willthirst = false;
 	follower.isDispellable = true;
 	follower.shouldSave = false;
-	follower.SetTag( "npcLevel", 0 );
 	follower.SetTag( "druidSummon", 1 );
 	follower.SetTag( "druidSummonKind", summonKind );
 	follower.SetTag( "druidSummoner", pUser.serial.toString() );

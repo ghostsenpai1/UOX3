@@ -28,7 +28,7 @@
 </div>
 
 <div style="text-align: center; margin-top: 0; margin-bottom: 0">
-	<p style="margin:0"><small>Last Updated: 1. December, 2026</small></p>
+	<p style="margin:0"><small>Last Updated: 2. December, 2026</small></p>
 	<p style="margin:0"><small>Written for UOX3 Version: v0.99.7f</small></p>
 </div>
 
@@ -55,6 +55,12 @@
 					<input type="checkbox" id="spoiler_docs_updates"/>
 					<label for="spoiler_docs_updates">Latest Documentation Updates <i class="fas fa-angle-down"></i></label>
 					<div class="spoiler">
+						<h4>December 2nd, 2026</h4>
+						<ul>
+							<li>Added <strong>onKillExperience</strong> so scripts can replace kill difficulty and party reward policy before the core divides the award.</li>
+							<li>Added <strong>onNameDisplay</strong> so viewer scripts can customize final single-click character names and hues.</li>
+							<li>Added the native NPC DFN <strong>LEVEL</strong> property and migrated the bundled NPC definitions away from the <strong>npcLevel</strong> custom tag.</li>
+						</ul>
 						<h4>December 1st, 2026</h4>
 						<ul>
 							<li>Added <strong>onExperienceGain</strong>, <strong>onLevelChange</strong>, <strong>onSpellAccess</strong>, <strong>onLoginComplete</strong>, and <strong>onCorpseCreated</strong>.</li>
@@ -3442,6 +3448,26 @@ function onPacketReceive( pSocket, packetNum, subCommand )
 			</li>
 
 			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#eventOnKillExperience" id="eventOnKillExperience"><span>onKillExperience</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>function onKillExperience( killer, killed, currentAmount, partySize, highestPartyLevel )</em></p></div>
+						<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Allows attached scripts to replace the total kill XP award, including difficulty scaling and party bonuses, before it is divided among eligible players.</p></div>
+						<div class="settingsDiv"><p><span class="hl">When Triggered</span></p><p>After the core identifies eligible nearby party members and calculates the base NPC reward. Scripts attached to the credited killer run first, followed by scripts attached to the killed NPC. Duplicate script IDs run once; each numeric return becomes <strong>currentAmount</strong> for the next script.</p></div>
+						<div class="settingsDiv"><p><span class="hl">Return Values</span></p><ul><li><strong>return number</strong> to replace the total award. Zero cancels it; negative values clamp to zero.</li><li><strong>return nothing/null</strong> to leave the current amount unchanged.</li></ul></div>
+						<div class="settingsDiv"><p><span class="hl">Notes</span></p><p><strong>partySize</strong> includes only eligible online members in range, in the same world and instance. <strong>highestPartyLevel</strong> helps scripts prevent low-level characters from receiving inflated difficulty rewards while grouped with a higher-level character. The core divides the final total and then each player's normal <a href="#eventOnExperienceGain">onExperienceGain</a> pipeline runs.</p></div>
+						<div class="settingsDiv"><p><span class="hl">Example of usage</span></p><pre><code class="language-javascript">function onKillExperience( killer, killed, currentAmount, partySize, highestPartyLevel )
+{
+	const difference = killed.level - highestPartyLevel;
+	if( difference &lt;= -5 )
+		return 0;
+	return currentAmount * ( 100 + Math.min( partySize - 1, 5 ) * 10 ) / 100;
+}</code></pre></div>
+					</div>
+				</div>
+			</li>
+
+			<li class="cd-faq__item">
 				<a class="cd-faq__trigger" href="#eventOnLevelChange" id="eventOnLevelChange"><span>onLevelChange</span></a>
 				<div class="cd-faq__content">
 					<div class="text-component">
@@ -3471,6 +3497,25 @@ function onPacketReceive( pSocket, packetNum, subCommand )
 	if( spellType != SPELLCAST_WAND &amp;&amp; caster.GetTag( "silenced" ))
 		return false;
 	return true;
+}</code></pre></div>
+					</div>
+				</div>
+			</li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#eventOnNameDisplay" id="eventOnNameDisplay"><span>onNameDisplay</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>function onNameDisplay( viewer, target, currentName, currentColour )</em></p></div>
+						<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Allows scripts attached to the viewer to customize the final character name and hue sent by a single-click name request. This supports level labels, faction markers, disguise systems, and other viewer-specific presentation without packet-layer changes.</p></div>
+						<div class="settingsDiv"><p><span class="hl">When Triggered</span></p><p>After UOX3 assembles the normal character name, titles, guild text, and notoriety hue, immediately before the name packet is sent. Viewer scripts run in trigger order; changes from one handler become the input to the next.</p></div>
+						<div class="settingsDiv"><p><span class="hl">Return Values</span></p><ul><li><strong>return { name, colour }</strong> to replace either or both values.</li><li><strong>return string</strong> to replace only the name.</li><li><strong>return number</strong> to replace only the hue.</li><li><strong>return nothing/null</strong> to keep both values unchanged.</li></ul></div>
+						<div class="settingsDiv"><p><span class="hl">Notes</span></p><p>This differs from <a href="#eventOnNameRequest">onNameRequest</a>, which is attached to the requested object and can replace its base name. <strong>onNameDisplay</strong> receives the completed viewer-specific line and does not suppress the packet.</p></div>
+						<div class="settingsDiv"><p><span class="hl">Example of usage</span></p><pre><code class="language-javascript">function onNameDisplay( viewer, target, currentName, currentColour )
+{
+	if( target.npc &amp;&amp; target.level &gt; 0 )
+		return { name: "[Level " + target.level + "] " + currentName, colour: 0x0035 };
+	return null;
 }</code></pre></div>
 					</div>
 				</div>

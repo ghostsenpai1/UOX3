@@ -528,6 +528,7 @@ DECL_GET_SET( CCharacter, willthirst )
 DECL_GET_SET( CCharacter, worldnumber )
 DECL_GET( CCharacter, attack )
 DECL_GET( CCharacter, level )
+DECL_GET( CCharacter, experienceReward )
 DECL_GET( CCharacter, levelClass )
 DECL_GET( CCharacter, experience )
 DECL_GET( CCharacter, experienceToNextLevel )
@@ -563,6 +564,10 @@ DECL_GET_SET( CItem, ammoHue )
 DECL_GET_SET( CItem, ammoID )
 DECL_GET_SET( CItem, amount )
 DECL_GET_SET( CItem, artifactRarity )
+DECL_GET( CItem, requiredLevel )
+DECL_GET( CItem, levelClassMask )
+DECL_GET( CItem, gearTier )
+DECL_GET( CItem, gearSlot )
 DECL_GET_SET( CItem, att )
 DECL_GET_SET( CItem, bans )
 DECL_GET_SET( CItem, banX )
@@ -1322,6 +1327,7 @@ inline JSPropertySpec CCharacterProps[] =
   UX_PSGS( CCharacter, createdOn,             JSPROP_ENUMANDPERM ),
   UX_PSGS( CCharacter, playTime,              JSPROP_ENUMANDPERM ),
   UX_PSG( CCharacter, level,                  JSPROP_ENUMPERMRO ),
+  UX_PSG( CCharacter, experienceReward,       JSPROP_ENUMPERMRO ),
   UX_PSG( CCharacter, levelClass,             JSPROP_ENUMPERMRO ),
   UX_PSG( CCharacter, experience,             JSPROP_ENUMPERMRO ),
   UX_PSG( CCharacter, experienceToNextLevel,  JSPROP_ENUMPERMRO ),
@@ -1452,6 +1458,10 @@ inline JSPropertySpec CItemProps[] =
   UX_PSGS( CItem, staminaBonus,        JSPROP_ENUMANDPERM ),
   UX_PSGS( CItem, manaBonus,           JSPROP_ENUMANDPERM ),
   UX_PSGS( CItem, artifactRarity,      JSPROP_ENUMANDPERM ),
+  UX_PSG( CItem, requiredLevel,        JSPROP_ENUMPERMRO ),
+  UX_PSG( CItem, levelClassMask,       JSPROP_ENUMPERMRO ),
+  UX_PSG( CItem, gearTier,             JSPROP_ENUMPERMRO ),
+  UX_PSG( CItem, gearSlot,             JSPROP_ENUMPERMRO ),
   UX_PSGS( CItem, durabilityHpBonus,   JSPROP_ENUMANDPERM ),
   UX_PSGS( CItem, multi,               JSPROP_ENUMANDPERM ),
   UX_PSGS( CItem, maxRange,            JSPROP_ENUMANDPERM ),

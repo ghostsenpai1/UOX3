@@ -100,6 +100,10 @@ const UI16			DEFITEM_POISONCHARGES = 0;
 const SI16			DEFITEM_DURABLITITYHPBONUS = 0;
 
 const SI16			DEFITEM_LOWERSTATREQ	= 0;
+const UI16			DEFITEM_REQUIREDLEVEL	= 0;
+const UI32			DEFITEM_LEVELCLASSMASK	= 0;
+const UI08			DEFITEM_GEARTIER		= 0;
+const UI08			DEFITEM_GEARSLOT		= 0;
 const UI16          DEFBASE_GUMPTYPE    = 0;
 const SI16          DEFBASE_PACKXMIN    = -1;
 const SI16          DEFBASE_PACKXMAX    = -1;
@@ -121,7 +125,8 @@ spd( DEFITEM_SPEED ), maxHp( DEFITEM_MAXHP ), amount( DEFITEM_AMOUNT ),
 layer( DEFITEM_LAYER ), type( DEFITEM_TYPE ), offspell( DEFITEM_OFFSPELL ), entryMadeFrom( DEFITEM_ENTRYMADEFROM ),
 creator( DEFITEM_CREATOR ), gridLoc( DEFITEM_GRIDLOC ), weightMax( DEFITEM_WEIGHTMAX ), baseWeight( DEFITEM_BASEWEIGHT ), maxItems( DEFITEM_MAXITEMS ),
 maxRange( DEFITEM_MAXRANGE ), baseRange( DEFITEM_BASERANGE ), maxUses( DEFITEM_MAXUSES ), usesLeft( DEFITEM_USESLEFT ), regionNum( DEFITEM_REGIONNUM ), 
-tempLastTraded( DEFITEM_TEMPLASTTRADED ), stealable( DEFITEM_STEALABLE ), artifactRarity( DEFITEM_ARTIFACTRARITY ), lowerStatReq( DEFITEM_LOWERSTATREQ ), 
+tempLastTraded( DEFITEM_TEMPLASTTRADED ), stealable( DEFITEM_STEALABLE ), artifactRarity( DEFITEM_ARTIFACTRARITY ), lowerStatReq( DEFITEM_LOWERSTATREQ ),
+requiredLevel( DEFITEM_REQUIREDLEVEL ), levelClassMask( DEFITEM_LEVELCLASSMASK ), gearTier( DEFITEM_GEARTIER ), gearSlot( DEFITEM_GEARSLOT ),
 durabilityHpBonus( DEFITEM_DURABLITITYHPBONUS ), poisonCharges( DEFITEM_POISONCHARGES ), packXMin( DEFBASE_PACKXMIN ), packXMax( DEFBASE_PACKXMAX ), packYMin( DEFBASE_PACKYMIN ), packYMax( DEFBASE_PACKYMAX ), packZ( DEFBASE_PACKZ )
 {
 	spells[0]	= spells[1] = spells[2] = 0;
@@ -689,6 +694,50 @@ SI16 CItem::GetLowerStatReq( void ) const
 void CItem::SetLowerStatReq( SI16 newValue )
 {
 	lowerStatReq = newValue;
+	UpdateRegion();
+}
+
+auto CItem::GetRequiredLevel() const -> UI16
+{
+	return requiredLevel;
+}
+
+auto CItem::SetRequiredLevel( UI16 newValue ) -> void
+{
+	requiredLevel = newValue;
+	UpdateRegion();
+}
+
+auto CItem::GetLevelClassMask() const -> UI32
+{
+	return levelClassMask;
+}
+
+auto CItem::SetLevelClassMask( UI32 newValue ) -> void
+{
+	levelClassMask = newValue;
+	UpdateRegion();
+}
+
+auto CItem::GetGearTier() const -> UI08
+{
+	return gearTier;
+}
+
+auto CItem::SetGearTier( UI08 newValue ) -> void
+{
+	gearTier = newValue;
+	UpdateRegion();
+}
+
+auto CItem::GetGearSlot() const -> UI08
+{
+	return gearSlot;
+}
+
+auto CItem::SetGearSlot( UI08 newValue ) -> void
+{
+	gearSlot = newValue;
 	UpdateRegion();
 }
 
@@ -1880,6 +1929,10 @@ auto CItem::CopyData( CItem *target ) -> void
 	target->SetMaxUses( GetMaxUses() );
 	target->SetUsesLeft( GetUsesLeft() );
 	target->SetLowerStatReq( GetLowerStatReq() );
+	target->SetRequiredLevel( GetRequiredLevel() );
+	target->SetLevelClassMask( GetLevelClassMask() );
+	target->SetGearTier( GetGearTier() );
+	target->SetGearSlot( GetGearSlot() );
 	target->SetStealable( GetStealable() );
 	target->SetPoisonCharges( GetPoisonCharges() );
 
@@ -1990,6 +2043,14 @@ bool CItem::DumpBody( std::ostream &outStream ) const
 	outStream << "EntryMadeFrom=" + std::to_string( EntryMadeFrom() ) + newLine;
 	outStream << "Stealable=" + std::to_string( GetStealable() ) + newLine;
 	outStream << "PoisonCharges" + std::to_string( GetPoisonCharges() ) + newLine;
+	if( GetRequiredLevel() > 0 )
+		outStream << "RequiredLevel=" + std::to_string( GetRequiredLevel() ) + newLine;
+	if( GetLevelClassMask() > 0 )
+		outStream << "LevelClassMask=" + std::to_string( GetLevelClassMask() ) + newLine;
+	if( GetGearTier() > 0 )
+		outStream << "GearTier=" + std::to_string( GetGearTier() ) + newLine;
+	if( GetGearSlot() > 0 )
+		outStream << "GearSlot=" + std::to_string( GetGearSlot() ) + newLine;
 
 	return true;
 }
@@ -2158,7 +2219,17 @@ bool CItem::HandleLine( std::string &UTag, std::string &data )
 				}
 				break;
 			case 'G':
-				if( UTag == "GRIDLOC" )
+				if( UTag == "GEARTIER" )
+				{
+					SetGearTier( static_cast<UI08>( std::stoul( oldstrutil::trim( oldstrutil::removeTrailing( data, "//" )), nullptr, 0 )));
+					rValue = true;
+				}
+				else if( UTag == "GEARSLOT" )
+				{
+					SetGearSlot( static_cast<UI08>( std::stoul( oldstrutil::trim( oldstrutil::removeTrailing( data, "//" )), nullptr, 0 )));
+					rValue = true;
+				}
+				else if( UTag == "GRIDLOC" )
 				{
 					SetGridLocation( static_cast<SI08>( std::stoi(oldstrutil::trim( oldstrutil::removeTrailing( data, "//" )), nullptr, 0 )));
 					rValue = true;
@@ -2227,7 +2298,12 @@ bool CItem::HandleLine( std::string &UTag, std::string &data )
 				}
 				break;
 			case 'L':
-				if( UTag == "LAYER" )
+				if( UTag == "LEVELCLASSMASK" )
+				{
+					SetLevelClassMask( static_cast<UI32>( std::stoul( oldstrutil::trim( oldstrutil::removeTrailing( data, "//" )), nullptr, 0 )));
+					rValue = true;
+				}
+				else if( UTag == "LAYER" )
 				{
 					layer = static_cast<ItemLayers>( std::stoul( oldstrutil::trim( oldstrutil::removeTrailing( data, "//" )), nullptr, 0 ));
 					rValue = true;
@@ -2374,7 +2450,12 @@ bool CItem::HandleLine( std::string &UTag, std::string &data )
 				}
 				break;
 			case 'R':
-				if( UTag == "RESTOCK" )
+				if( UTag == "REQUIREDLEVEL" )
+				{
+					SetRequiredLevel( static_cast<UI16>( std::stoul( oldstrutil::trim( oldstrutil::removeTrailing( data, "//" )), nullptr, 0 )));
+					rValue = true;
+				}
+				else if( UTag == "RESTOCK" )
 				{
 					SetRestock( static_cast<UI16>( std::stoul( oldstrutil::trim( oldstrutil::removeTrailing( data, "//" )), nullptr, 0 )));
 					rValue = true;

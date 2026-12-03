@@ -136,8 +136,10 @@ enum ScriptEvent
 	seOnPetCommandResult,
 	seOnPetTransferAttempt,
 	seOnExperienceGain,
+	seOnKillExperience,
 	seOnLevelChange,
 	seOnSpellAccess,
+	seOnNameDisplay,
 	seOnLoginComplete,
 	seOnCorpseCreated,
 	seOnPaperDoll,
@@ -353,8 +355,10 @@ public:
 	bool		OnPetCommandResult( CChar *controller, CChar *pet, UI08 commandType, bool succeeded, SI32 currentLoyaltyChange, SI32 &newLoyaltyChange );
 	SI08		OnPetTransferAttempt( CChar *oldOwner, CChar *newOwner, CChar *pet, bool isMount );
 	bool		OnExperienceGain( CChar *player, CChar *source, UI08 sourceType, UI64 currentAmount, UI64 &newAmount );
+	bool		OnKillExperience( CChar *killer, CChar *killed, UI64 currentAmount, UI16 partySize, UI16 highestPartyLevel, UI64 &newAmount );
 	void		OnLevelChange( CChar *player, UI16 oldLevel, UI16 newLevel, UI08 sourceType, CChar *source );
 	SI08		OnSpellAccess( CChar *caster, SI32 spellId, UI08 spellType );
+	bool		OnNameDisplay( CChar *viewer, CChar *target, const std::string &currentName, COLOUR currentColour, std::string &newName, COLOUR &newColour );
 	void		OnLoginComplete( CSocket *socket, CChar *player );
 	void		OnCorpseCreated( CChar *dead, CItem *corpse );
 

@@ -1,7 +1,7 @@
 [ambitious_black_solen_queen_lbr]
 {//Quest Npc
 GET=base_ambitious_black_solen_queen
-CUSTOMINTTAG=npcLevel 32
+LEVELSYSTEM=32,-1
 }
 
 [black_infilrator_queen_lbr]
@@ -23,7 +23,7 @@ FAME=6500
 KARM=-6500
 TOPROV=497
 TOPEACE=497 5
-CUSTOMINTTAG=npcLevel 26
+LEVELSYSTEM=26,-1
 }
 
 [black_solen_infilrator_warrior_lbr]
@@ -45,7 +45,7 @@ FAME=3000
 KARM=-3000
 TOPROV=415
 TOPEACE=415 5
-CUSTOMINTTAG=npcLevel 24
+LEVELSYSTEM=24,-1
 }
 
 [black_queen_lbr]
@@ -68,7 +68,7 @@ FAME=4500
 KARM=-4500
 TOPROV=497
 TOPEACE=497 5
-CUSTOMINTTAG=npcLevel 24
+LEVELSYSTEM=24,-1
 }
 
 [black_solen_warrior_lbr]
@@ -91,7 +91,7 @@ FAME=3000
 KARM=-3000
 TOPROV=345
 TOPEACE=345 5
-CUSTOMINTTAG=npcLevel 20
+LEVELSYSTEM=20,-1
 }
 
 [black_solen_worker_lbr]
@@ -113,19 +113,19 @@ FAME=1500
 KARM=-1500
 TOPROV=345
 TOPEACE=345 5
-CUSTOMINTTAG=npcLevel 16
+LEVELSYSTEM=16,-1
 }
 
 [black_solen_matriarch_lbr]
 {//Quest Npc
 GET=base_black_solen_matriarch
-CUSTOMINTTAG=npcLevel 32
+LEVELSYSTEM=32,-1
 }
 
 [ambitious_red_solen_queen_lbr]
 {//Quest Npc
 GET=base_ambitious_red_solen_queen
-CUSTOMINTTAG=npcLevel 32
+LEVELSYSTEM=32,-1
 }
 
 [red_infilrator_queen_lbr]
@@ -147,7 +147,7 @@ FAME=6500
 KARM=-6500
 TOPROV=497
 TOPEACE=497 5
-CUSTOMINTTAG=npcLevel 26
+LEVELSYSTEM=26,-1
 }
 
 [red_solen_infilrator_warrior_lbr]
@@ -169,7 +169,7 @@ FAME=3000
 KARM=-3000
 TOPROV=415
 TOPEACE=415 5
-CUSTOMINTTAG=npcLevel 24
+LEVELSYSTEM=24,-1
 }
 
 [red_queen_lbr]
@@ -192,7 +192,7 @@ FAME=4500
 KARM=-4500
 TOPROV=497
 TOPEACE=497 5
-CUSTOMINTTAG=npcLevel 24
+LEVELSYSTEM=24,-1
 }
 
 [red_solen_warrior_lbr]
@@ -215,7 +215,7 @@ FAME=3000
 KARM=-3000
 TOPROV=345
 TOPEACE=345 5
-CUSTOMINTTAG=npcLevel 20
+LEVELSYSTEM=20,-1
 }
 
 [red_solen_worker_lbr]
@@ -237,11 +237,11 @@ FAME=1500
 KARM=-1500
 TOPROV=345
 TOPEACE=345 5
-CUSTOMINTTAG=npcLevel 16
+LEVELSYSTEM=16,-1
 }
 
 [red_solen_matriarch_lbr]
 {//Quest Npc
 GET=base_red_solen_matriarch
-CUSTOMINTTAG=npcLevel 32
+LEVELSYSTEM=32,-1
 }

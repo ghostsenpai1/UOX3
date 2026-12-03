@@ -1444,6 +1444,47 @@ auto CCharStuff::ApplyNpcSection( CChar *applyTo, CScriptSection *NpcCreation, s
 				break;
 			case DFNTAG_ITEMID:				skillToSet = ITEMID;					break;
 			case DFNTAG_KARMA:				applyTo->SetKarma( static_cast<SI16>( ndata ));		break;
+			case DFNTAG_LEVEL:
+				if( !isGate )
+				{
+					applyTo->SetLevel( static_cast<UI16>( std::clamp<SI32>( ndata, 0, std::numeric_limits<UI16>::max() )));
+				}
+				break;
+			case DFNTAG_LEVELSYSTEM:
+				if( !isGate )
+				{
+					auto values = oldstrutil::sections( oldstrutil::trim( oldstrutil::removeTrailing( cdata, "//" )), "," );
+					if( values.size() != 2 )
+					{
+						Console.Warning( oldstrutil::format( "Invalid LEVELSYSTEM data in NPC script [%s] - expected <level>,<xp>", sectionId.c_str() ));
+						break;
+					}
+
+					try
+					{
+						const std::string levelText = oldstrutil::trim( values[0] );
+						const std::string experienceText = oldstrutil::trim( values[1] );
+						size_t levelParsed = 0;
+						size_t experienceParsed = 0;
+						const SI64 levelValue = std::stoll( levelText, &levelParsed, 0 );
+						const SI64 experienceValue = std::stoll( experienceText, &experienceParsed, 0 );
+						if( levelParsed != levelText.size() || experienceParsed != experienceText.size() )
+							throw std::invalid_argument( "LEVELSYSTEM value" );
+						if( levelValue < -1 || levelValue > std::numeric_limits<UI16>::max() || experienceValue < -1 )
+							throw std::out_of_range( "LEVELSYSTEM value" );
+
+						applyTo->SetLevel( levelValue < 0 ? INVALIDID : static_cast<UI16>( levelValue ));
+						if( experienceValue < 0 )
+							applyTo->ClearExperienceReward();
+						else
+							applyTo->SetExperienceReward( static_cast<UI64>( experienceValue ));
+					}
+					catch( const std::exception & )
+					{
+						Console.Warning( oldstrutil::format( "Invalid LEVELSYSTEM data in NPC script [%s] - expected <level>,<xp> using -1 for automatic values", sectionId.c_str() ));
+					}
+				}
+				break;
 			case DFNTAG_PACKITEM:
 				[[fallthrough]];
 			case DFNTAG_LOOT:
@@ -2028,6 +2069,12 @@ auto CCharStuff::ApplyNpcSection( CChar *applyTo, CScriptSection *NpcCreation, s
 					customTag.m_ObjectType = TAGMAP_TYPE_INT;
 					customTag.m_StringValue = "";
 					applyTo->SetTag( customTagName, customTag );
+					// Temporary definition aliases. Convert legacy level-system tags
+					// into native state as the NPC is created.
+					if( customTagName == "npcLevel" )
+						applyTo->SetLevel( static_cast<UI16>( std::clamp<SI32>( customTag.m_IntValue, 0, std::numeric_limits<UI16>::max() )));
+					else if( customTagName == "levelXP" )
+						applyTo->SetExperienceReward( static_cast<UI64>( std::max<SI32>( 0, customTag.m_IntValue )));
 					if( count > 2 )
 					{
 						Console.Warning( oldstrutil::format( "Multiple values detected for CUSTOMINTTAG in NPC script [%s] - only first value will be used! Supported data format: <tagName> <value>", sectionId.c_str() ));

@@ -207,6 +207,8 @@ const UI32			DEFNPC_HOLDG 				= 0;
 const UI08			DEFNPC_QUESTTYPE			= 0;
 const UI08			DEFNPC_QUESTDESTREGION 		= 0;
 const UI08			DEFNPC_QUESTORIGREGION		= 0;
+const UI16			DEFNPC_LEVEL				= INVALIDID;
+const UI64			DEFNPC_EXPERIENCEREWARD		= std::numeric_limits<UI64>::max();
 const SI16			DEFNPC_WANDERAREA			= -1;
 const cNPC_FLAG		DEFNPC_NPCFLAG				= fNPC_NEUTRAL;
 const UI16			DEFNPC_BOOLFLAG				= 0;
@@ -225,15 +227,17 @@ const UI16			DEFNPC_PATHTARGX			= 0;
 const UI16			DEFNPC_PATHTARGY			= 0;
 
 CChar::NPCValues_st::NPCValues_st() : wanderMode( DEFNPC_WANDER ), oldWanderMode( DEFNPC_OLDWANDER ), fTarg( DEFNPC_FTARG ), fz( DEFNPC_FZ1 ),
-aiType( DEFNPC_AITYPE ), spellAttack( DEFNPC_SPATTACK ), spellDelay( DEFNPC_SPADELAY ), taming( DEFNPC_TAMING ), fleeAt( DEFNPC_FLEEAT ),
+spawnX( DEFNPC_SPAWNX ), spawnY( DEFNPC_SPAWNY ), spawnZ( DEFNPC_SPAWNZ ), aiType( DEFNPC_AITYPE ), spellAttack( DEFNPC_SPATTACK ),
+spellDelay( DEFNPC_SPADELAY ), taming( DEFNPC_TAMING ), fleeAt( DEFNPC_FLEEAT ),
 reAttackAt( DEFNPC_REATTACKAT ), fleeDistance( DEFNPC_FLEEDISTANCE ), splitNum( DEFNPC_SPLIT ), splitChance( DEFNPC_SPLITCHANCE ), trainingPlayerIn( DEFNPC_TRAININGPLAYERIN ),
-goldOnHand( DEFNPC_HOLDG ), questType( DEFNPC_QUESTTYPE ), questDestRegion( DEFNPC_QUESTDESTREGION ), questOrigRegion( DEFNPC_QUESTORIGREGION ),
+goldOnHand( DEFNPC_HOLDG ), questType( DEFNPC_QUESTTYPE ), questDestRegion( DEFNPC_QUESTDESTREGION ), questOrigRegion( DEFNPC_QUESTORIGREGION ), level( DEFNPC_LEVEL ),
+experienceReward( DEFNPC_EXPERIENCEREWARD ),
 petGuarding( nullptr ), npcFlag( DEFNPC_NPCFLAG ), boolFlags( DEFNPC_BOOLFLAG ), peaceing( DEFNPC_PEACEING ), provoing( DEFNPC_PROVOING ),
 tamedHungerRate( DEFNPC_TAMEDHUNGERRATE ), tamedThirstRate( DEFNPC_TAMEDTHIRSTRATE ), hungerWildChance( DEFNPC_HUNGERWILDCHANCE ), 
 thirstWildChance( DEFNPC_THIRSTWILDCHANCE ), walkingSpeed( DEFNPC_MOVEMENTSPEED ), runningSpeed( DEFNPC_MOVEMENTSPEED ), 
 fleeingSpeed( DEFNPC_MOVEMENTSPEED ), pathFail( DEFNPC_PATHFAIL ), pathResult( DEFNPC_PATHRESULT ), pathTargX( DEFNPC_PATHTARGX ), pathTargY( DEFNPC_PATHTARGY ),
 controlSlots( DEFNPC_CONTROLSLOTS ), maxLoyalty( DEFNPC_MAXLOYALTY ), loyalty( DEFNPC_LOYALTY ), orneriness( DEFNPC_ORNERINESS ), mountedWalkingSpeed( DEFNPC_MOVEMENTSPEED ),
-mountedRunningSpeed( DEFNPC_MOVEMENTSPEED ), mountedFleeingSpeed( DEFNPC_MOVEMENTSPEED ), spawnX( DEFNPC_SPAWNX ), spawnY( DEFNPC_SPAWNY ), spawnZ( DEFNPC_SPAWNZ )
+mountedRunningSpeed( DEFNPC_MOVEMENTSPEED ), mountedFleeingSpeed( DEFNPC_MOVEMENTSPEED )
 {
 	fx[0] = fx[1] = fy[0] = fy[1] = DEFNPC_WANDERAREA;
 	petFriends.resize( 0 );
@@ -2672,7 +2676,13 @@ void CChar::CopyData( CChar *target )
 	target->SetLastOn( GetLastOn() );
 	target->SetLastOnSecs( GetLastOnSecs() );
 	target->SetPlayTime( GetPlayTime() );
-	target->SetLevel( GetLevel() );
+	if( IsValidPlayer() && target->IsValidPlayer() )
+		target->SetLevel( GetLevel() );
+	else if( IsValidNPC() && target->IsValidNPC() )
+	{
+		target->mNPC->level = mNPC->level;
+		target->mNPC->experienceReward = mNPC->experienceReward;
+	}
 	target->SetLevelClass( GetLevelClass(), true );
 	target->SetExperience( GetExperience() );
 	target->SetUnspentStatPoints( GetUnspentStatPoints() );
@@ -3601,6 +3611,10 @@ void CChar::NPCValues_st::DumpBody( std::ostream& outStream )
 	outStream << "SPAttack=" + std::to_string( spellAttack ) + "," + std::to_string( spellDelay ) + newLine;
 	outStream << "QuestType=" + std::to_string( questType ) + newLine;
 	outStream << "QuestRegions=" + std::to_string( questOrigRegion ) + "," + std::to_string( questDestRegion ) + newLine;
+	if( level != INVALIDID )
+		outStream << "Level=" + std::to_string( level ) + newLine;
+	if( experienceReward != DEFNPC_EXPERIENCEREWARD )
+		outStream << "ExperienceReward=" + std::to_string( experienceReward ) + newLine;
 	outStream << "FleeAt=" + std::to_string( fleeAt ) + newLine;
 	outStream << "ReAttackAt=" + std::to_string( reAttackAt ) + newLine;
 	outStream << "NPCFlag=" + std::to_string( npcFlag ) + newLine;
@@ -4801,7 +4815,12 @@ bool CChar::HandleLine( std::string &UTag, std::string &data )
 				}
 				break;
 			case 'E':
-				if( UTag == "EXPERIENCE" )
+				if( UTag == "EXPERIENCEREWARD" )
+				{
+					SetExperienceReward( static_cast<UI64>( std::stoull( oldstrutil::trim( oldstrutil::removeTrailing( data, "//" )), nullptr, 0 )));
+					rValue = true;
+				}
+				else if( UTag == "EXPERIENCE" )
 				{
 					SetExperience( static_cast<UI64>( std::stoull( oldstrutil::trim( oldstrutil::removeTrailing( data, "//" )), nullptr, 0 )));
 					rValue = true;
@@ -6564,19 +6583,13 @@ auto CChar::GetLevel() const -> UI16
 	if( IsValidPlayer() )
 		return mPlayer->level;
 
-	// NPC levels exist only while level mode is active. An explicit npcLevel tag
-	// takes precedence; zero hides the level for that NPC. Otherwise fame acts as
-	// the existing shard data's combat-difficulty signal, at 300 fame per level.
-	if( IsNpc() && cwmWorldState->ServerData()->LevelSystemEnabled() )
+	// NPC levels exist only while level mode is active. LEVEL in the NPC DFN is
+	// stored as native character state; zero hides the level. When LEVEL is
+	// omitted, fame remains the fallback difficulty signal at 300 fame per level.
+	if( IsValidNPC() && cwmWorldState->ServerData()->LevelSystemEnabled() )
 	{
-		const auto tagMap = GetTagMap();
-		const auto npcLevelTag = tagMap.find( "npcLevel" );
-		if( npcLevelTag != tagMap.end() && npcLevelTag->second.m_ObjectType == TAGMAP_TYPE_INT )
-		{
-			if( npcLevelTag->second.m_IntValue <= 0 )
-				return 0;
-			return static_cast<UI16>( std::min<SI32>( npcLevelTag->second.m_IntValue, std::numeric_limits<UI16>::max() ));
-		}
+		if( mNPC->level != INVALIDID )
+			return mNPC->level;
 
 		const UI32 positiveFame = static_cast<UI32>( std::max<SI32>( 0, GetFame() ));
 		const UI32 derivedLevel = std::max<UI32>( 1, ( positiveFame + 299 ) / 300 );
@@ -6595,6 +6608,38 @@ auto CChar::SetLevel( UI16 newValue ) -> void
 		mPlayer->level = std::max<UI16>( newValue, 1 );
 		UpdateRegion();
 	}
+	else if( IsValidNPC() )
+	{
+		mNPC->level = newValue;
+	}
+}
+
+auto CChar::GetExperienceReward() const -> UI64
+{
+	if( !IsValidNPC() || !cwmWorldState->ServerData()->LevelSystemEnabled() )
+		return 0;
+
+	if( HasExplicitExperienceReward() )
+		return mNPC->experienceReward;
+
+	return static_cast<UI64>( GetLevel() ) * cwmWorldState->ServerData()->LevelKillExperiencePerLevel();
+}
+
+auto CChar::SetExperienceReward( UI64 newValue ) -> void
+{
+	if( IsValidNPC() )
+		mNPC->experienceReward = newValue;
+}
+
+auto CChar::ClearExperienceReward() -> void
+{
+	if( IsValidNPC() )
+		mNPC->experienceReward = DEFNPC_EXPERIENCEREWARD;
+}
+
+auto CChar::HasExplicitExperienceReward() const -> bool
+{
+	return IsValidNPC() && mNPC->experienceReward != DEFNPC_EXPERIENCEREWARD;
 }
 
 auto CChar::GetLevelClass() const -> UI08
@@ -10331,62 +10376,65 @@ void CChar::Die( CChar *attacker, bool doRepsys )
 			if( ValidateObject( experienceRecipient ) && !experienceRecipient->IsNpc() && experienceRecipient != this &&
 				experienceRecipient->GetLevelClass() != CC_NONE )
 			{
-				const UI16 npcLevel = GetLevel();
-				UI64 experienceReward = static_cast<UI64>( npcLevel ) * cwmWorldState->ServerData()->LevelKillExperiencePerLevel();
-				const auto tagMap = GetTagMap();
-				const auto levelExperienceTag = tagMap.find( "levelXP" );
-				if( levelExperienceTag != tagMap.end() && levelExperienceTag->second.m_ObjectType == TAGMAP_TYPE_INT )
-					experienceReward = static_cast<UI64>( std::max<SI32>( 0, levelExperienceTag->second.m_IntValue ));
-
-				if( experienceReward > 0 )
+				UI64 experienceReward = GetExperienceReward();
+				// Temporary migration alias for shard definitions that still use
+				// CUSTOMINTTAG=levelXP. LEVELSYSTEM should be used for new data.
+				if( !HasExplicitExperienceReward() )
 				{
-					std::vector<CChar *> eligiblePlayers;
-					Party *recipientParty = PartyFactory::GetSingleton().Get( experienceRecipient );
-					if( recipientParty != nullptr )
+					const auto tagMap = GetTagMap();
+					const auto levelExperienceTag = tagMap.find( "levelXP" );
+					if( levelExperienceTag != tagMap.end() && levelExperienceTag->second.m_ObjectType == TAGMAP_TYPE_INT )
+						experienceReward = static_cast<UI64>( std::max<SI32>( 0, levelExperienceTag->second.m_IntValue ));
+				}
+
+				std::vector<CChar *> eligiblePlayers;
+				Party *recipientParty = PartyFactory::GetSingleton().Get( experienceRecipient );
+				if( recipientParty != nullptr )
+				{
+					for( CPartyEntry *entry : *recipientParty->MemberList() )
 					{
-						for( CPartyEntry *entry : *recipientParty->MemberList() )
+						CChar *partyMember = ( entry != nullptr ? entry->Member() : nullptr );
+						if( ValidateObject( partyMember ) && !partyMember->IsNpc() && partyMember->GetLevelClass() != CC_NONE && partyMember->GetSocket() != nullptr &&
+							partyMember->WorldNumber() == WorldNumber() && partyMember->GetInstanceId() == GetInstanceId() &&
+							ObjInRange( partyMember, this, DIST_SAMESCREEN ))
 						{
-							CChar *partyMember = ( entry != nullptr ? entry->Member() : nullptr );
-							if( ValidateObject( partyMember ) && !partyMember->IsNpc() && partyMember->GetLevelClass() != CC_NONE && partyMember->GetSocket() != nullptr &&
-								partyMember->WorldNumber() == WorldNumber() && partyMember->GetInstanceId() == GetInstanceId() &&
-								ObjInRange( partyMember, this, DIST_SAMESCREEN ))
-							{
-								eligiblePlayers.push_back( partyMember );
-							}
+							eligiblePlayers.push_back( partyMember );
 						}
 					}
+				}
 
-					if( std::find( eligiblePlayers.begin(), eligiblePlayers.end(), experienceRecipient ) == eligiblePlayers.end() )
-						eligiblePlayers.push_back( experienceRecipient );
+				if( std::find( eligiblePlayers.begin(), eligiblePlayers.end(), experienceRecipient ) == eligiblePlayers.end() )
+					eligiblePlayers.push_back( experienceRecipient );
 
-					// Use the highest nearby party-member level for the difficulty modifier.
-					// This prevents a low-level character from receiving red-monster XP while
-					// being carried by a high-level group member.
-					UI16 highestPlayerLevel = 1;
-					for( CChar *player : eligiblePlayers )
-						highestPlayerLevel = std::max<UI16>( highestPlayerLevel, player->GetLevel() );
+				// The engine identifies eligible party members and supplies their context,
+				// while attached scripts own the reward formula. This keeps party/difficulty
+				// policy replaceable without changing combat code.
+				UI16 highestPlayerLevel = 1;
+				for( CChar *player : eligiblePlayers )
+					highestPlayerLevel = std::max<UI16>( highestPlayerLevel, player->GetLevel() );
 
-					UI64 difficultyPercent = 100;
-					if( npcLevel > 0 )
+				std::vector<UI16> experienceScripts = experienceRecipient->GetScriptTriggers();
+				for( const auto scriptId : GetScriptTriggers() )
+				{
+					if( std::find( experienceScripts.begin(), experienceScripts.end(), scriptId ) == experienceScripts.end() )
+						experienceScripts.push_back( scriptId );
+				}
+
+				UI64 groupExperience = experienceReward;
+				const UI16 partySize = static_cast<UI16>( std::min<size_t>( eligiblePlayers.size(), std::numeric_limits<UI16>::max() ));
+				for( const auto scriptId : experienceScripts )
+				{
+					cScript *toExecute = JSMapping->GetScript( scriptId );
+					if( toExecute != nullptr )
 					{
-						const SI32 levelDifference = static_cast<SI32>( npcLevel ) - static_cast<SI32>( highestPlayerLevel );
-						if( levelDifference <= -5 )
-							difficultyPercent = 0;
-						else if( levelDifference <= -2 )
-							difficultyPercent = 50;
-						else if( levelDifference <= 2 )
-							difficultyPercent = 100;
-						else if( levelDifference <= 4 )
-							difficultyPercent = 125;
-						else
-							difficultyPercent = 150;
+						UI64 modifiedExperience = groupExperience;
+						if( toExecute->OnKillExperience( experienceRecipient, this, groupExperience, partySize, highestPlayerLevel, modifiedExperience ))
+							groupExperience = modifiedExperience;
 					}
-					experienceReward = experienceReward * difficultyPercent / 100;
+				}
 
-					// Each additional nearby party member adds 10% group XP, capped at 50%,
-					// before the reward is divided evenly. Any remainder goes to the killer.
-					const UI64 groupBonusPercent = 100 + std::min<size_t>( eligiblePlayers.size() > 0 ? eligiblePlayers.size() - 1 : 0, 5 ) * 10;
-					const UI64 groupExperience = experienceReward * groupBonusPercent / 100;
+				if( groupExperience > 0 )
+				{
 					const UI64 sharedExperience = groupExperience / eligiblePlayers.size();
 					UI64 remainder = groupExperience % eligiblePlayers.size();
 					for( CChar *player : eligiblePlayers )

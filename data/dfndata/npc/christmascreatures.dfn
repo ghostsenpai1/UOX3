@@ -3,7 +3,7 @@
 GET=reaper
 NAME=a winter reaper
 SKIN=2498
-CUSTOMINTTAG=npcLevel 14
+LEVELSYSTEM=14,-1
 }
 
 [krampus]
@@ -53,7 +53,7 @@ FOOD=meat
 CARVE=57
 FLAG=EVIL
 RUNS
-CUSTOMINTTAG=npcLevel 50
+LEVELSYSTEM=50,-1
 }
 
 [krampus_minion]
@@ -93,5 +93,5 @@ FOOD=meat
 CARVE=57
 FLAG=EVIL
 RUNS
-CUSTOMINTTAG=npcLevel 26
+LEVELSYSTEM=26,-1
 }

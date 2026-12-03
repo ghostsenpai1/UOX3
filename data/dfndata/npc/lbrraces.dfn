@@ -31,7 +31,7 @@ TOPEACE=726 5
 RACE=21
 FLAG=EVIL
 ORIGIN=lbr
-CUSTOMINTTAG=npcLevel 24
+LEVELSYSTEM=24,-1
 }
 
 [jukalord]
@@ -70,7 +70,7 @@ FOOD=carnivore
 RACE=21
 FLAG=EVIL
 ORIGIN=lbr
-CUSTOMINTTAG=npcLevel 36
+LEVELSYSTEM=36,-1
 }
 
 [jukamage]
@@ -110,7 +110,7 @@ FOOD=carnivore
 RACE=21
 FLAG=EVIL
 ORIGIN=lbr
-CUSTOMINTTAG=npcLevel 36
+LEVELSYSTEM=36,-1
 }
 
 // Meer
@@ -151,7 +151,7 @@ RACE=20
 FLAG=NEUTRAL
 ORIGIN=lbr
 SCRIPT=3300
-CUSTOMINTTAG=npcLevel 38
+LEVELSYSTEM=38,-1
 }
 
 [meerwarrior]
@@ -181,7 +181,7 @@ FOOD=carnivore
 RACE=20
 FLAG=GOOD
 ORIGIN=lbr
-CUSTOMINTTAG=npcLevel 15
+LEVELSYSTEM=15,-1
 }
 
 [meercaptain]
@@ -213,7 +213,7 @@ FOOD=carnivore
 RACE=20
 FLAG=GOOD
 ORIGIN=lbr
-CUSTOMINTTAG=npcLevel 15
+LEVELSYSTEM=15,-1
 }
 
 [meermage]
@@ -252,7 +252,7 @@ RACE=20
 FLAG=NEUTRAL
 ORIGIN=lbr
 SCRIPT=3300
-CUSTOMINTTAG=npcLevel 28
+LEVELSYSTEM=28,-1
 }
 
 [blackthornjuggernaut]
@@ -288,7 +288,7 @@ NPCAI=2
 FLAG=EVIL
 ORIGIN=lbr
 SCRIPT=3511// Colossal Blow
-CUSTOMINTTAG=npcLevel 34
+LEVELSYSTEM=34,-1
 }
 
 [betrayer]
@@ -328,6 +328,6 @@ ORIGIN=lbr
 SCRIPT=3503// Damage Aura
 SCRIPT=3511// Colossal Blow
 SCRIPT=3300// Random Magic Items
-CUSTOMINTTAG=npcLevel 36
+LEVELSYSTEM=36,-1
 }
 

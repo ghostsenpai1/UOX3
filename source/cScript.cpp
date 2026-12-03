@@ -2133,6 +2133,38 @@ bool cScript::OnExperienceGain( CChar *player, CChar *source, UI08 sourceType, U
 }
 
 //o------------------------------------------------------------------------------------------------o
+//| Function    - cScript::OnKillExperience()
+//| Purpose     - Allows combat systems to replace the total kill award before party splitting
+//o------------------------------------------------------------------------------------------------o
+bool cScript::OnKillExperience( CChar *killer, CChar *killed, UI64 currentAmount, UI16 partySize, UI16 highestPartyLevel, UI64 &newAmount )
+{
+	if( !ValidateObject( killer ) || !ValidateObject( killed ) || !ExistAndVerify( seOnKillExperience, "onKillExperience" ))
+		return false;
+
+	JS::RootedValueArray<5> params( targContext );
+	JS::RootedValue rval( targContext );
+	JS::RootedObject killerObj( targContext, JSEngine->AcquireObject( IUE_CHAR, killer, runTime ) );
+	JS::RootedObject killedObj( targContext, JSEngine->AcquireObject( IUE_CHAR, killed, runTime ) );
+	params[0].set( JS::ObjectOrNullValue( killerObj ) );
+	params[1].set( JS::ObjectOrNullValue( killedObj ) );
+	params[2].set( JS::DoubleValue( static_cast<double>( currentAmount )));
+	params[3].set( JS::Int32Value( partySize ) );
+	params[4].set( JS::Int32Value( highestPartyLevel ) );
+
+	if( !InvokeEvent( "onKillExperience", 5, params.begin(), rval.address() ))
+	{
+		SetEventExists( seOnKillExperience, false );
+		return false;
+	}
+	if( !rval.isNumber() || !std::isfinite( rval.toNumber() ))
+		return false;
+
+	constexpr double maxSafeInteger = 9007199254740991.0;
+	newAmount = static_cast<UI64>( std::clamp( rval.toNumber(), 0.0, maxSafeInteger ));
+	return true;
+}
+
+//o------------------------------------------------------------------------------------------------o
 //| Function    - cScript::OnLevelChange()
 //| Purpose     - Notifies attached scripts after a character's level changes
 //o------------------------------------------------------------------------------------------------o
@@ -2188,6 +2220,65 @@ SI08 cScript::OnSpellAccess( CChar *caster, SI32 spellId, UI08 spellType )
 	if( rval.isInt32() )
 		return rval.toInt32() == 0 ? 0 : 1;
 	return RV_NOFUNC;
+}
+
+//o------------------------------------------------------------------------------------------------o
+//| Function    - cScript::OnNameDisplay()
+//| Purpose     - Allows viewer scripts to replace a character's displayed name and/or colour
+//o------------------------------------------------------------------------------------------------o
+bool cScript::OnNameDisplay( CChar *viewer, CChar *target, const std::string &currentName, COLOUR currentColour, std::string &newName, COLOUR &newColour )
+{
+	if( !ValidateObject( viewer ) || !ValidateObject( target ) || !ExistAndVerify( seOnNameDisplay, "onNameDisplay" ))
+		return false;
+
+	JS::RootedValueArray<4> params( targContext );
+	JS::RootedValue rval( targContext );
+	JS::RootedObject viewerObj( targContext, JSEngine->AcquireObject( IUE_CHAR, viewer, runTime ) );
+	JS::RootedObject targetObj( targContext, JSEngine->AcquireObject( IUE_CHAR, target, runTime ) );
+	JS::RootedString nameString( targContext, JS_NewStringCopyN( targContext, currentName.c_str(), currentName.size() ));
+	if( nameString == nullptr )
+		return false;
+	params[0].set( JS::ObjectOrNullValue( viewerObj ) );
+	params[1].set( JS::ObjectOrNullValue( targetObj ) );
+	params[2].setString( nameString );
+	params[3].set( JS::Int32Value( currentColour ) );
+
+	if( !InvokeEvent( "onNameDisplay", 4, params.begin(), rval.address() ))
+	{
+		SetEventExists( seOnNameDisplay, false );
+		return false;
+	}
+
+	newName = currentName;
+	newColour = currentColour;
+	bool changed = false;
+	if( rval.isString() )
+	{
+		newName = JS_GetStringBytes( targContext, rval );
+		return true;
+	}
+	if( rval.isNumber() && std::isfinite( rval.toNumber() ))
+	{
+		newColour = static_cast<COLOUR>( std::clamp( rval.toNumber(), 0.0, static_cast<double>( std::numeric_limits<COLOUR>::max() )));
+		return true;
+	}
+	if( !rval.isObject() )
+		return false;
+
+	JS::RootedObject resultObj( targContext, &rval.toObject() );
+	JS::RootedValue nameValue( targContext );
+	if( JS_GetProperty( targContext, resultObj, "name", &nameValue ) && nameValue.isString() )
+	{
+		newName = JS_GetStringBytes( targContext, nameValue );
+		changed = true;
+	}
+	JS::RootedValue colourValue( targContext );
+	if( JS_GetProperty( targContext, resultObj, "colour", &colourValue ) && colourValue.isNumber() && std::isfinite( colourValue.toNumber() ))
+	{
+		newColour = static_cast<COLOUR>( std::clamp( colourValue.toNumber(), 0.0, static_cast<double>( std::numeric_limits<COLOUR>::max() )));
+		changed = true;
+	}
+	return changed;
 }
 
 //o------------------------------------------------------------------------------------------------o
