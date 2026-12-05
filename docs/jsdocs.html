@@ -3509,12 +3509,12 @@ function onPacketReceive( pSocket, packetNum, subCommand )
 						<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>function onNameDisplay( viewer, target, currentName, currentColour )</em></p></div>
 						<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Allows scripts attached to the viewer to customize the final character name and hue sent by a single-click name request. This supports level labels, faction markers, disguise systems, and other viewer-specific presentation without packet-layer changes.</p></div>
 						<div class="settingsDiv"><p><span class="hl">When Triggered</span></p><p>After UOX3 assembles the normal character name, titles, guild text, and notoriety hue, immediately before the name packet is sent. Viewer scripts run in trigger order; changes from one handler become the input to the next.</p></div>
-						<div class="settingsDiv"><p><span class="hl">Return Values</span></p><ul><li><strong>return { name, colour }</strong> to replace either or both values.</li><li><strong>return string</strong> to replace only the name.</li><li><strong>return number</strong> to replace only the hue.</li><li><strong>return nothing/null</strong> to keep both values unchanged.</li></ul></div>
-						<div class="settingsDiv"><p><span class="hl">Notes</span></p><p>This differs from <a href="#eventOnNameRequest">onNameRequest</a>, which is attached to the requested object and can replace its base name. <strong>onNameDisplay</strong> receives the completed viewer-specific line and does not suppress the packet.</p></div>
+						<div class="settingsDiv"><p><span class="hl">Return Values</span></p><ul><li><strong>return { name, colour, label, labelColour }</strong> to replace the name/hue and/or add a separately colored overhead label.</li><li><strong>return string</strong> to replace only the name.</li><li><strong>return number</strong> to replace only the name hue.</li><li><strong>return nothing/null</strong> to keep the display unchanged.</li></ul></div>
+						<div class="settingsDiv"><p><span class="hl">Notes</span></p><p>A non-empty <strong>label</strong> is sent as its own overhead line because an Ultima Online text packet supports only one hue. This lets a difficulty-colored level label coexist with the normal notoriety-colored name. This differs from <a href="#eventOnNameRequest">onNameRequest</a>, which is attached to the requested object and can replace its base name.</p></div>
 						<div class="settingsDiv"><p><span class="hl">Example of usage</span></p><pre><code class="language-javascript">function onNameDisplay( viewer, target, currentName, currentColour )
 {
 	if( target.npc &amp;&amp; target.level &gt; 0 )
-		return { name: "[Level " + target.level + "] " + currentName, colour: 0x0035 };
+		return { label: "[Level " + target.level + "]", labelColour: 0x0035 };
 	return null;
 }</code></pre></div>
 					</div>
@@ -7300,12 +7300,30 @@ function onSpellCast( socket, character, directCast, spellNum )
 						</div>
 
 						<div class="spoilerWrapper">
+							<input type="checkbox" id="spoiler_function_level_GetLevelClassId"/>
+							<label for="spoiler_function_level_GetLevelClassId">GetLevelClassId <i class="fas fa-angle-down"></i></label>
+							<div class="spoiler">
+								<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>int GetLevelClassId( identifier );</em></p></div>
+								<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Resolves a class's stable <strong>KEY</strong> or display name to its current numeric ID. Returns 0 when no class matches.</p></div>
+							</div>
+						</div>
+
+						<div class="spoilerWrapper">
+							<input type="checkbox" id="spoiler_function_level_GetLevelSystemProperty"/>
+							<label for="spoiler_function_level_GetLevelSystemProperty">GetLevelSystemProperty <i class="fas fa-angle-down"></i></label>
+							<div class="spoiler">
+								<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>string|null GetLevelSystemProperty( propertyName );</em></p></div>
+								<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Returns a shard-tunable raw value from the <code>[LEVEL SYSTEM]</code> section of <span class="hl">classes.dfn</span>, or null when undefined.</p></div>
+							</div>
+						</div>
+
+						<div class="spoilerWrapper">
 							<input type="checkbox" id="spoiler_function_level_GetLevelClassProperty"/>
 							<label for="spoiler_function_level_GetLevelClassProperty">GetLevelClassProperty <i class="fas fa-angle-down"></i></label>
 							<div class="spoiler">
 								<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>string|int|bool|null GetLevelClassProperty( classId, propertyName );</em></p></div>
 								<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Reads a property from a loaded class definition.</p></div>
-								<div class="settingsDiv"><p><span class="hl">Supported Properties</span></p><p><code>NAME</code>, <code>DESCRIPTION</code>, <code>PRIMARYSKILLS</code>, <code>CORESKILLS</code>, <code>SUPPORTSKILLS</code>, <code>HEALTHPERLEVEL</code>, <code>MANAPERLEVEL</code>, <code>STAMINAPERLEVEL</code>, <code>CANTAME</code>, <code>PRIMARYCAP</code>, <code>CORECAP</code>, <code>SUPPORTCAP</code>, and <code>OTHERCAP</code>.</p></div>
+								<div class="settingsDiv"><p><span class="hl">Supported Properties</span></p><p><code>KEY</code>, <code>NAME</code>, <code>DESCRIPTION</code>, <code>PRIMARYSKILLS</code>, <code>CORESKILLS</code>, <code>SUPPORTSKILLS</code>, <code>HEALTHPERLEVEL</code>, <code>MANAPERLEVEL</code>, <code>STAMINAPERLEVEL</code>, <code>CANTAME</code>, <code>PRIMARYCAP</code>, <code>CORECAP</code>, <code>SUPPORTCAP</code>, and <code>OTHERCAP</code>.</p></div>
 							</div>
 						</div>
 
@@ -10445,6 +10463,8 @@ myChar.UpdateStats( 2 );</code></pre>
 									<ul>
 										<li><code>int AddExperience( amount[, sourceType[, source]] )</code> - adds character XP and returns the number of levels gained. <code>sourceType</code> is Generic 0, Kill 1, Quest 2, Objective 3, Escort 4, Exploration 5, Profession 6, or GM 7; <code>source</code> is an optional Character or null. The award passes through <a href="#eventOnExperienceGain">onExperienceGain</a> and successful level-ups fire <a href="#eventOnLevelChange">onLevelChange</a>.</li>
 										<li><code>bool SpendLevelStatPoint( statId )</code> - spends one point; IDs 0-5 are Strength, Dexterity, Intelligence, maximum Health, maximum Stamina, and maximum Mana. Returns false without deducting a point if the change fails.</li>
+										<li><code>int GetLevelStatAllocation( statId )</code> - returns the number of purchased points tracked in one of the six progression buckets.</li>
+										<li><code>int ResetLevelStatAllocations( refundPoints )</code> - removes all tracked attribute/resource purchases, optionally refunds them, and returns the number removed.</li>
 										<li><code>bool SetLevelClass( classId[, forceChange] )</code> - selects a class. Pass <code>true</code> for trusted migration/admin scripts that must replace an existing class.</li>
 										<li><code>bool SetLevelProgress( level )</code> - sets level and synchronizes total XP to that level.</li>
 										<li><code>void ResetLevelProgress( clearClass )</code> - resets level, XP, and unspent points; optionally clears the class. Purchased attributes/resources are not subtracted.</li>
@@ -16818,6 +16838,10 @@ myObject.propertyName = newValue;
 						<div class="settingsDiv">
 							<p><span class="hl">.level</span> <strong>(int)</strong><br>
 							Get the character's current level-system level (Read-Only)</p>
+						</div>
+						<div class="settingsDiv">
+							<p><span class="hl">.tameLevel</span> <strong>(int)</strong><br>
+							Get an NPC's explicit level-mode taming requirement; 0 means use the NPC combat level (Read-Only)</p>
 						</div>
 						<div class="settingsDiv">
 							<p><span class="hl">.levelClass</span> <strong>(int)</strong><br>

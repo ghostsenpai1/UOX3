@@ -4,9 +4,14 @@
 // Level-system character experience awarded outside combat. This script is
 // attached to players only while LEVELSYSTEMENABLED is active, but every public
 // entry point also checks the setting so TriggerEvent callers remain safe.
-const explorationXPPercent = 2;
-const defaultObjectiveXPPercent = 5;
-const defaultEscortWaypointXPPercent = 3;
+function GetLevelXPSetting( propertyName, defaultValue )
+{
+	var rawValue = GetLevelSystemProperty( propertyName );
+	if( rawValue == null )
+		return defaultValue;
+	var configuredValue = Number( rawValue );
+	return isFinite( configuredValue ) && configuredValue >= 0 ? configuredValue : defaultValue;
+}
 
 /** @type { ( pUser: Character ) => boolean } */
 function CanReceiveNonCombatExperience( pUser )
@@ -82,19 +87,19 @@ function GetDefaultQuestExperiencePercent( questType )
 	{
 		case "collect":
 		case "delivery":
-			return 15;
+			return GetLevelXPSetting( "QUESTXPCOLLECT", 15 );
 		case "timecollect":
 		case "kill":
 		case "skillgain":
 		case "tame":
-			return 20;
+			return GetLevelXPSetting( "QUESTXPSTANDARD", 20 );
 		case "timekills":
 		case "escort":
-			return 25;
+			return GetLevelXPSetting( "QUESTXPESCORT", 25 );
 		case "multi":
-			return 30;
+			return GetLevelXPSetting( "QUESTXPMULTI", 30 );
 		default:
-			return 20;
+			return GetLevelXPSetting( "QUESTXPSTANDARD", 20 );
 	}
 }
 
@@ -119,7 +124,7 @@ function AwardQuestObjectiveExperience( pUser, fixedAmount, percentAmount )
 	}
 
 	return AwardNonCombatExperience( pUser, ResolveNonCombatExperience(
-		pUser, fixedAmount, percentAmount, defaultObjectiveXPPercent ), EXPERIENCESOURCE_OBJECTIVE );
+		pUser, fixedAmount, percentAmount, GetLevelXPSetting( "OBJECTIVEXPPERCENT", 5 )), EXPERIENCESOURCE_OBJECTIVE );
 }
 
 /** @type { ( pUser: Character, fixedAmount?: number|null, percentAmount?: number|null ) => number } */
@@ -131,7 +136,7 @@ function AwardEscortWaypointExperience( pUser, fixedAmount, percentAmount )
 	}
 
 	return AwardNonCombatExperience( pUser, ResolveNonCombatExperience(
-		pUser, fixedAmount, percentAmount, defaultEscortWaypointXPPercent ), EXPERIENCESOURCE_ESCORT );
+		pUser, fixedAmount, percentAmount, GetLevelXPSetting( "ESCORTWAYPOINTXPPERCENT", 3 )), EXPERIENCESOURCE_ESCORT );
 }
 
 /** First entry to each region on each facet grants one persistent exploration reward. */
@@ -169,5 +174,5 @@ function onEnterRegion( pEntering, regionEntered )
 	}
 
 	AwardNonCombatExperience( pEntering, ResolveNonCombatExperience(
-		pEntering, null, null, explorationXPPercent ), EXPERIENCESOURCE_EXPLORATION );
+		pEntering, null, null, GetLevelXPSetting( "EXPLORATIONXPPERCENT", 2 )), EXPERIENCESOURCE_EXPLORATION );
 }

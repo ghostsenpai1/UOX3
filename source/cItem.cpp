@@ -2674,6 +2674,46 @@ void CItem::PostLoadProcessing( void )
 	}
 	SetCont( tmpObj );
 
+	// Import legacy level-equipment tags from existing world saves, then remove
+	// them so subsequent saves use only the native item fields.
+	const auto savedTags = GetTagMap();
+	auto migrateIntegerTag = [this, &savedTags]( const std::string &tagName, auto applyValue )
+	{
+		const auto foundTag = savedTags.find( tagName );
+		if( foundTag == savedTags.end() )
+			return;
+		if( foundTag->second.m_ObjectType == TAGMAP_TYPE_INT && foundTag->second.m_IntValue >= 0 )
+			applyValue( static_cast<UI32>( foundTag->second.m_IntValue ));
+		TAGMAPOBJECT removeTag = foundTag->second;
+		removeTag.m_Destroy = true;
+		SetTag( tagName, removeTag );
+	};
+	migrateIntegerTag( "levelRequired", [this]( UI32 value )
+	{
+		if( GetRequiredLevel() == 0 )
+			SetRequiredLevel( static_cast<UI16>( std::min<UI32>( value, std::numeric_limits<UI16>::max() )));
+	} );
+	migrateIntegerTag( "levelClassMask", [this]( UI32 value )
+	{
+		if( GetLevelClassMask() == 0 )
+			SetLevelClassMask( value );
+	} );
+	migrateIntegerTag( "classRequired", [this]( UI32 value )
+	{
+		if( GetLevelClassMask() == 0 && value > 0 && value <= 31 )
+			SetLevelClassMask( 1u << ( value - 1 ));
+	} );
+	migrateIntegerTag( "levelGearTier", [this]( UI32 value )
+	{
+		if( GetGearTier() == 0 )
+			SetGearTier( static_cast<UI08>( std::min<UI32>( value, std::numeric_limits<UI08>::max() )));
+	} );
+	migrateIntegerTag( "levelGearSlot", [this]( UI32 value )
+	{
+		if( GetGearSlot() == 0 )
+			SetGearSlot( static_cast<UI08>( std::min<UI32>( value, std::numeric_limits<UI08>::max() )));
+	} );
+
 	Items->StoreItemRandomValue( this, nullptr );
 	CheckItemIntegrity();
 	SetPostLoaded( true );

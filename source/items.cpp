@@ -71,17 +71,7 @@ namespace
 				classId = static_cast<UI08>( numericClassId );
 			}
 			else if( Races != nullptr )
-			{
-				for( UI08 candidate = 1; candidate <= std::min<UI08>( 31, Races->LevelClassCount() ); ++candidate )
-				{
-					const CLevelClass *levelClass = Races->LevelClass( candidate );
-					if( levelClass != nullptr && oldstrutil::upper( levelClass->Name() ) == className )
-					{
-						classId = candidate;
-						break;
-					}
-				}
-			}
+				classId = Races->LevelClassId( className );
 
 			if( classId == 0 || classId > 31 || Races == nullptr || Races->LevelClass( classId ) == nullptr )
 				return false;

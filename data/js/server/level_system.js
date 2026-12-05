@@ -7,7 +7,11 @@ const classesPerPage = 4;
 const abilitiesPerPage = 4;
 const professionsPerPage = 4;
 const spellsPerPage = 6;
-const rangerClassId = 4;
+
+function GetRangerClassId()
+{
+	return GetLevelClassId( "RANGER" );
+}
 
 /** Load display and progression data from dfndata/race/classes.dfn. */
 function GetClassProfile( classId )
@@ -188,7 +192,7 @@ function onKillExperience( killer, killed, currentAmount, partySize, highestPart
  * @param {Character} target
  * @param {string} currentName
  * @param {number} currentColour
- * @returns {{name:string, colour:number}|null}
+ * @returns {{label:string, labelColour:number}|null}
  */
 function onNameDisplay( viewer, target, currentName, currentColour )
 {
@@ -203,8 +207,8 @@ function onNameDisplay( viewer, target, currentName, currentColour )
 		return null;
 
 	return {
-		name: "[Level " + npcLevel + "] " + currentName,
-		colour: GetLevelDifficultyColour( npcLevel - viewerLevel )
+		label: "[Level " + npcLevel + "]",
+		labelColour: GetLevelDifficultyColour( npcLevel - viewerLevel )
 	};
 }
 
@@ -228,7 +232,7 @@ function onEquipAttempt( pUser, item )
 		return false;
 	}
 
-	const levelRequired = Number( item.requiredLevel || item.GetTag( "levelRequired" ) || 0 );
+	const levelRequired = Number( item.requiredLevel || 0 );
 	if( levelRequired > pUser.level )
 	{
 		if( pUser.socket != null )
@@ -236,10 +240,7 @@ function onEquipAttempt( pUser, item )
 		return false;
 	}
 
-	const classRequired = Number( item.GetTag( "classRequired" ) || 0 );
-	let classMask = Number( item.levelClassMask || item.GetTag( "levelClassMask" ) || 0 ) >>> 0;
-	if( classMask == 0 && classRequired > 0 && classRequired <= 31 )
-		classMask = ( 1 << ( classRequired - 1 )) >>> 0;
+	const classMask = Number( item.levelClassMask || 0 ) >>> 0;
 	if( classMask > 0 )
 	{
 		const classId = pUser.levelClass;
@@ -1069,7 +1070,7 @@ function onGumpPress( pSocket, buttonId, gumpData )
 function onPetControlChance( controller, pet, commandType, currentChance )
 {
 	if( !GetServerSetting( "LevelSystemEnabled" ) || !ValidateObject( controller ) ||
-		!ValidateObject( pet ) || controller.npc || controller.levelClass != rangerClassId )
+		!ValidateObject( pet ) || controller.npc || controller.levelClass != GetRangerClassId() )
 		return null;
 
 	// Summoned creatures and naturally easy pets keep their guaranteed result.
@@ -1094,7 +1095,7 @@ function onPetControlChance( controller, pet, commandType, currentChance )
 function onPetCommandResult( controller, pet, commandType, succeeded, currentLoyaltyChange )
 {
 	if( !GetServerSetting( "LevelSystemEnabled" ) || !ValidateObject( controller ) ||
-		!ValidateObject( pet ) || controller.npc || controller.levelClass != rangerClassId )
+		!ValidateObject( pet ) || controller.npc || controller.levelClass != GetRangerClassId() )
 		return null;
 	if( succeeded || currentLoyaltyChange >= 0 )
 		return currentLoyaltyChange;
@@ -1119,5 +1120,5 @@ function onPetTransferAttempt( oldOwner, newOwner, pet, isMount )
 		return null;
 	if( isMount )
 		return true;
-	return !newOwner.npc && newOwner.levelClass == rangerClassId && newOwner.level >= pet.level;
+	return !newOwner.npc && newOwner.levelClass == GetRangerClassId() && newOwner.level >= pet.level;
 }

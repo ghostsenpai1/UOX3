@@ -1993,15 +1993,8 @@ auto CCharStuff::ApplyNpcSection( CChar *applyTo, CScriptSection *NpcCreation, s
 			case DFNTAG_TAILORING:			skillToSet = TAILORING;					break;
 			case DFNTAG_TAMING:				skillToSet = TAMING;					break;
 			case DFNTAG_TAMELEVEL:
-			{
-				TAGMAPOBJECT tameLevelTag;
-				tameLevelTag.m_Destroy = false;
-				tameLevelTag.m_IntValue = std::max<SI32>( 1, ndata );
-				tameLevelTag.m_ObjectType = TAGMAP_TYPE_INT;
-				tameLevelTag.m_StringValue = "";
-				applyTo->SetTag( "tameLevel", tameLevelTag );
+				applyTo->SetTameLevel( static_cast<UI16>( std::clamp<SI32>( ndata, 1, std::numeric_limits<UI16>::max() )));
 				break;
-			}
 			case DFNTAG_TASTEID:			skillToSet = TASTEID;					break;
 			case DFNTAG_TINKERING:			skillToSet = TINKERING;					break;
 			case DFNTAG_TRACKING:			skillToSet = TRACKING;					break;
@@ -2068,13 +2061,16 @@ auto CCharStuff::ApplyNpcSection( CChar *applyTo, CScriptSection *NpcCreation, s
 					customTag.m_IntValue = std::stoi( customTagStringValue );
 					customTag.m_ObjectType = TAGMAP_TYPE_INT;
 					customTag.m_StringValue = "";
-					applyTo->SetTag( customTagName, customTag );
-					// Temporary definition aliases. Convert legacy level-system tags
-					// into native state as the NPC is created.
+					// Legacy level-system aliases are imported directly into native state
+					// instead of creating another persistent custom tag.
 					if( customTagName == "npcLevel" )
 						applyTo->SetLevel( static_cast<UI16>( std::clamp<SI32>( customTag.m_IntValue, 0, std::numeric_limits<UI16>::max() )));
 					else if( customTagName == "levelXP" )
 						applyTo->SetExperienceReward( static_cast<UI64>( std::max<SI32>( 0, customTag.m_IntValue )));
+					else if( customTagName == "tameLevel" )
+						applyTo->SetTameLevel( static_cast<UI16>( std::clamp<SI32>( customTag.m_IntValue, 0, std::numeric_limits<UI16>::max() )));
+					else
+						applyTo->SetTag( customTagName, customTag );
 					if( count > 2 )
 					{
 						Console.Warning( oldstrutil::format( "Multiple values detected for CUSTOMINTTAG in NPC script [%s] - only first value will be used! Supported data format: <tagName> <value>", sectionId.c_str() ));

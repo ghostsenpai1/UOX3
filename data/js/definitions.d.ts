@@ -354,6 +354,7 @@ declare global {
               tamed:                 boolean;
               tamedHungerRate:       number;
               tamedThirstRate:       number;
+    readonly  tameLevel:             number;
               target:                CharOrNull;
               tempdex:               number;
               tempint:               number;
@@ -413,6 +414,7 @@ declare global {
     Gate( x: number, y: number, z: number, world: number, instance?: number ): void;
     GetFollowerList(): Character[];
     GetFriendList(): Character[];
+    GetLevelStatAllocation( statId: number ): number;
     GetPetList(): Character[];
     GetProfessionCount(): number;
     GetProfessionExperience( professionId: number ): number;
@@ -446,6 +448,7 @@ declare global {
     RemovePermaGreyFlag( target: Character ): void;
     RemoveSpell( spellId: number ): void;
     ResetLevelProgress( clearClass: boolean ): void;
+    ResetLevelStatAllocations( refundPoints: boolean ): number;
     ResetProfessions(): void;
     Resurrect(): void;
     RunTo( target: Item, maxSteps: number ): void;
@@ -1653,9 +1656,11 @@ declare global {
   function GetLevelClassAbilityCount( classId: number ): number;
   function GetLevelClassAbilityProperty( classId: number, abilityIndex: number, propertyName: string ): string | number | null;
   function GetLevelClassCount(): number;
+  function GetLevelClassId( identifier: string ): number;
   function GetLevelClassProperty( classId: number, propertyName: string ): string | number | boolean | null;
   function GetLevelProfessionCount(): number;
   function GetLevelProfessionProperty( professionId: number, propertyName: string ): string | number | boolean | null;
+  function GetLevelSystemProperty( propertyName: string ): string | null;
   function GetMapElevation( x: number, y: number, world: number ): number;
   function GetMinute(): number;
   function GetMoongateFacetStatus( moongateFacet: number ): number;
@@ -1795,7 +1800,7 @@ declare global {
   function onMakeItem( mSock: Socket, objChar: Character, objItem: Item, createEntryId: number ): void;
   function onMoveDetect( sourceObj: BaseObject, CharInRange: Character, rangeToChar: number, oldCharX: number, oldCharY: number ): boolean;
   function onMultiLogout( iMulti: Multi, cPlayer: Character ): boolean;
-  function onNameDisplay( viewer: Character, target: Character, currentName: string, currentColour: number ): { name?: string; colour?: number } | string | number | null | undefined;
+  function onNameDisplay( viewer: Character, target: Character, currentName: string, currentColour: number ): { name?: string; colour?: number; label?: string; labelColour?: number } | string | number | null | undefined;
   function onNameRequest( myObj: BaseObject, nameRequester: Character, requestSource: number ): string;
   function onPacketReceive( mSock: Socket, packetNum: number ): boolean;
   function onPaperDoll( currChar: Character, targChar: Character ): boolean;

@@ -751,6 +751,22 @@
       "returns": "number"
     },
     {
+      "name": "GetLevelClassId",
+      "cppName": "SE_GetLevelClassId",
+      "params": { "num": 1, "list": [
+        { "name": "identifier", "type": "string", "required": true }
+      ] },
+      "returns": "number"
+    },
+    {
+      "name": "GetLevelSystemProperty",
+      "cppName": "SE_GetLevelSystemProperty",
+      "params": { "num": 1, "list": [
+        { "name": "propertyName", "type": "string", "required": true }
+      ] },
+      "returns": "string | null"
+    },
+    {
       "name": "GetLevelClassProperty",
       "cppName": "SE_GetLevelClassProperty",
       "params": { "num": 2, "list": [
@@ -4035,6 +4051,13 @@
           "readOnly": true
         },
         {
+          "name": "tameLevel",
+          "cppName": "CCP_TAMELEVEL",
+          "cppType": "JSPROP_ENUMPERMRO",
+          "type": "number",
+          "readOnly": true
+        },
+        {
           "name": "levelClass",
           "cppName": "CCP_LEVELCLASS",
           "cppType": "JSPROP_ENUMPERMRO",
@@ -4355,6 +4378,8 @@
         { "name": "HasProfession",                  "cppName": "CChar_HasProfession",                  "params": { "num":  1, "list": [ { "name": "professionId", "type": "number", "required": true } ] }, "returns": "boolean" },
         { "name": "LearnProfession",                "cppName": "CChar_LearnProfession",                "params": { "num":  1, "max": 2, "list": [ { "name": "professionId", "type": "number", "required": true }, { "name": "forceLearn", "type": "boolean", "required": false } ] }, "returns": "boolean" },
         { "name": "ResetLevelProgress",             "cppName": "CChar_ResetLevelProgress",             "params": { "num":  1, "list": [ { "name": "clearClass", "type": "boolean", "required": true } ] }, "returns": "void" },
+        { "name": "GetLevelStatAllocation",         "cppName": "CChar_GetLevelStatAllocation",         "params": { "num":  1, "list": [ { "name": "statId", "type": "number", "required": true } ] }, "returns": "number" },
+        { "name": "ResetLevelStatAllocations",      "cppName": "CChar_ResetLevelStatAllocations",      "params": { "num":  1, "list": [ { "name": "refundPoints", "type": "boolean", "required": true } ] }, "returns": "number" },
         { "name": "ResetProfessions",               "cppName": "CChar_ResetProfessions",               "params": { "num":  0, "list": [] }, "returns": "void" },
         { "name": "SetLevelClass",                  "cppName": "CChar_SetLevelClass",                  "params": { "num":  1, "max": 2, "list": [ { "name": "classId", "type": "number", "required": true }, { "name": "forceChange", "type": "boolean", "required": false } ] }, "returns": "boolean" },
         { "name": "SetLevelProgress",               "cppName": "CChar_SetLevelProgress",               "params": { "num":  1, "list": [ { "name": "level", "type": "number", "required": true } ] }, "returns": "boolean" },
@@ -8943,7 +8968,7 @@
           { "name": "currentColour", "type": "number", "required": true }
         ]
       },
-      "returns": "{ name?: string; colour?: number } | string | number | null | undefined"
+      "returns": "{ name?: string; colour?: number; label?: string; labelColour?: number } | string | number | null | undefined"
     },
     {
       "name": "onPacketReceive",

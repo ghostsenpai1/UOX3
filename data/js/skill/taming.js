@@ -417,7 +417,7 @@ function CheckLevelTamingAccess( pUser, toTame, showMessage )
 	if( !CheckLevelTamingClass( pUser, showMessage ))
 		return false;
 
-	var requiredLevel = Number( toTame.GetTag( "tameLevel" ));
+	var requiredLevel = Number( toTame.tameLevel );
 	if( !Number.isFinite( requiredLevel ) || requiredLevel < 1 )
 		requiredLevel = Math.max( 1, Number( toTame.level ) || 1 );
 	requiredLevel = Math.floor( requiredLevel );

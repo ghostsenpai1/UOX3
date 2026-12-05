@@ -1,9 +1,8 @@
 /// <reference path="../definitions.d.ts" />
 // @ts-check
 
-// Scripted nature magic for class 5 in dfndata/race/classes.dfn. Every entry
+// Scripted nature magic for the DRUID class in dfndata/race/classes.dfn. Every entry
 // point checks the level-system toggle so this file cannot alter classic play.
-const druidClassId = 5;
 const druidScriptId = 2512;
 const levelSystemScriptId = 2509;
 const maxControlSlots = Number( GetServerSetting( "MaxControlSlots" ));
@@ -19,7 +18,7 @@ const druidTimerSwarmRestore = 300;
 function IsActiveDruid( pUser )
 {
 	return GetServerSetting( "LevelSystemEnabled" ) && ValidateObject( pUser ) && pUser.isChar &&
-		!pUser.npc && !pUser.dead && pUser.levelClass == druidClassId && pUser.socket != null;
+		!pUser.npc && !pUser.dead && pUser.levelClass == GetLevelClassId( "DRUID" ) && pUser.socket != null;
 }
 
 /** Dispatch a class ability selected by the central level-system script. */

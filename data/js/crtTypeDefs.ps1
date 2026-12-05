@@ -151,4 +151,4 @@ $lines += @(
   "export {};"
 )
 
-$lines
+$lines | ForEach-Object { $_.TrimEnd() }

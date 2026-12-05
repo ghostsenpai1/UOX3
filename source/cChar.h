@@ -2,6 +2,7 @@
 #define __CCHAR_H__
 #include "cBaseObject.h"
 #include "cAccountClass.h"
+#include <array>
 enum cNPC_FLAG
 {
 	fNPC_NEUTRAL = 0,
@@ -106,6 +107,7 @@ private:
 		UI08				questOrigRegion;
 		UI16				level;	// Explicit NPC level, or INVALIDID to derive it from fame
 		UI64				experienceReward;	// Explicit kill XP, or UI64 max to derive it from level
+		UI16				tameLevel;	// Level-mode taming requirement; zero derives from NPC level
 		CBaseObject *		petGuarding;
 		cNPC_FLAG			npcFlag;
 		std::bitset<8>		boolFlags;
@@ -194,6 +196,7 @@ private:
 		UI08		levelClass;	// CharacterClass selected for level-system progression
 		UI64		experience;	// Total accumulated experience
 		UI16		unspentStatPoints;	// Level-up points available for attributes or maximum resources
+		std::array<UI16, 6> levelStatAllocations;	// STR, DEX, INT, health, stamina and mana point spending
 		std::vector<ProfessionProgress_st> professions;	// Level-system crafting profession progress
 
 		UI08		atrophy[INTELLECT+1];
@@ -908,6 +911,8 @@ public:
 	auto		SetExperienceReward( UI64 newValue ) -> void;
 	auto		ClearExperienceReward() -> void;
 	auto		HasExplicitExperienceReward() const -> bool;
+	auto		GetTameLevel() const -> UI16;
+	auto		SetTameLevel( UI16 newValue ) -> void;
 	auto		GetLevelClass() const -> UI08;
 	auto		SetLevelClass( UI08 newValue, bool forceChange = false ) -> bool;
 	auto		GetExperience() const -> UI64;
@@ -916,6 +921,9 @@ public:
 	auto		GetExperienceToNextLevel() const -> UI64;
 	auto		GetUnspentStatPoints() const -> UI16;
 	auto		SetUnspentStatPoints( UI16 newValue ) -> void;
+	auto		GetLevelStatAllocation( UI08 statId ) const -> UI16;
+	auto		SetLevelStatAllocation( UI08 statId, UI16 newValue ) -> bool;
+	auto		ResetLevelStatAllocations( bool refundPoints ) -> UI16;
 	auto		AddExperience( UI64 amount, UI08 sourceType = EXPERIENCESOURCE_GENERIC, CChar *source = nullptr ) -> UI16;
 	auto		SpendLevelStatPoint( UI08 statId ) -> bool;
 	auto		SetLevelProgress( UI16 newLevel ) -> bool;

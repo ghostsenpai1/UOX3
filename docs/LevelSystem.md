@@ -41,6 +41,36 @@ PROFESSIONGAINRATE=1.0
 - `PROFESSIONGAINRATE` multiplies profession experience awards. `1.0` is the
   default rate, `0.5` is half speed, and `2.0` is double speed.
 
+Shard balance values that belong specifically to level mode are kept in the
+`[LEVEL SYSTEM]` section of `data/dfndata/race/classes.dfn`. This includes the
+NPC fame-per-level fallback, profession XP and character-XP conversion,
+non-combat XP percentages, gear slots, and gear-tier levels, drop chances, and
+names. These values reload with the race definitions and need no C++ rebuild.
+
+```dfn
+[LEVEL SYSTEM]
+{
+NPCFAMEPERLEVEL=300
+PROFESSIONXPORANGE=300
+PROFESSIONXPYELLOW=200
+PROFESSIONXPGREEN=100
+PROFESSIONCHARACTERXPDIVISOR=10
+EXPLORATIONXPPERCENT=2
+OBJECTIVEXPPERCENT=5
+ESCORTWAYPOINTXPPERCENT=3
+QUESTXPCOLLECT=15
+QUESTXPSTANDARD=20
+QUESTXPESCORT=25
+QUESTXPMULTI=30
+GEARSLOTS=WEAPON,CHEST,HEAD
+GEARTIERCOUNT=6
+GEARTIER1=5,2,Recruit
+}
+```
+
+A `GEARTIER#` value is `required level,drop chance percent,display name`.
+Number the tier entries from 1 through `GEARTIERCOUNT`.
+
 All class, profession, crafting, and gathering overrides require
 `LEVELSYSTEMENABLED=1`. With it set to `0`, `GetSkill` reads the original UO
 skills, normal use-based skill gain runs, gathering never requires a profession,
@@ -58,8 +88,9 @@ The supplied file defines Warrior, Mage, Rogue, Ranger, Druid, Cleric, and Bard.
 uses this format:
 
 ```dfn
-[CLASS 6]
+[CLASS 8]
 {
+KEY=PALADIN
 NAME=Paladin
 DESCRIPTION=Armored holy warrior with healing and chivalry.
 HEALTHPERLEVEL=2
@@ -77,9 +108,14 @@ SUPPORTSTART=100
 SUPPORTCAP=60
 OTHERSTART=0
 OTHERCAP=25
-ABILITY=6001
+ABILITY=8001
 }
 ```
+
+`KEY` is the stable, case-insensitive identifier used by scripts and item
+class masks. `GetLevelClassId("PALADIN")` resolves its current numeric ID.
+Numeric IDs are still persisted on existing characters, so live shards should
+append classes or migrate saved characters before reordering the sections.
 
 Skill names must match the names loaded by the UOX3 skill definitions.
 `*START` values use UOX3 tenths, so `300` is 30.0 skill. `*CAP` values are a
@@ -99,7 +135,7 @@ temporary spell, item bonus, or penalty cannot corrupt point allocation.
 
 Health, Stamina, and Mana allocations each add one directly to that maximum
 resource and do not consume normal stat-cap space. These allocations are saved
-as persistent character tags and are applied only while
+as native character state and are applied only while
 `LEVELSYSTEMENABLED=1`; classic skill mode ignores them without deleting them.
 
 `CANTAME=1` marks a class as an animal-taming class. The supplied Ranger has
@@ -246,7 +282,8 @@ Death Mark. Ranger adds Mark Quarry, Mend Companion, Hunter's Instinct, Snare,
 Volley, and Call Alpha.
 
 Their active mechanics and passive damage hooks are implemented by script
-`2515`. The global login script attaches that event script only in level mode;
+`2515`. The scripts resolve stable class keys at runtime instead of assuming
+numeric class IDs. The global login script attaches that event script only in level mode;
 every entry point also rechecks `LEVELSYSTEMENABLED` and the character's class.
 Harmful targeted abilities reject friendly targets and safe regions. Temporary
 wards, marks, damage pulses, and the Ranger's alpha companion expire
@@ -254,7 +291,7 @@ automatically and do not persist as permanent content.
 
 ### Druid nature magic
 
-The supplied Druid is class ID 5 and uses scripted abilities 5001 through
+The supplied Druid uses the stable `DRUID` class key and scripted abilities 5001 through
 5016. Its progression begins with a Firefly familiar and grows through animal
 lures, rune travel, earth shields, ally buffs, temporary beast summons, area
 healing, roots, stone circles, gateways, invisibility, a Treefellow summon,
@@ -272,7 +309,7 @@ still apply. All Druid callbacks and persistent field timers recheck
 
 ### Cleric divine prayers
 
-The supplied Cleric is class ID 6 and uses scripted abilities 6001 through
+The supplied Cleric uses the stable `CLERIC` class key and scripted abilities 6001 through
 6012. The class progresses through Touch of Life, Purge, Divine Focus, Sacred
 Boon, Dampen Spirit, Hammer of Faith, Trial by Fire, Sacrifice, Banish Evil,
 Restoration, Smite, and Angelic Faith. These abilities translate the behavior
@@ -290,7 +327,7 @@ the level system is disabled or the character is no longer a Cleric.
 
 ### Bard mastery songs
 
-The supplied Bard is class ID 7 and uses scripted abilities 7001 through 7006:
+The supplied Bard uses the stable `BARD` class key and scripted abilities 7001 through 7006:
 Inspire, Invigorate, Resilience, Perseverance, Tribulation, and Despair. Its
 primary class skills are Musicianship, Peacemaking, Provocation, and
 `ENTICEMENT`, UOX3's legacy name for the Discordance-equivalent skill. Every
@@ -436,9 +473,9 @@ formula in JS without changing combat code.
 
 ### NPC levels and difficulty colors
 
-While the level system is enabled, combat NPCs display their level as part of
-their overhead name, for example `[Level 30] a daemon`. The complete line is
-colored relative to the viewing player's level:
+While the level system is enabled, combat NPCs display a separate level label
+above their normal name, for example `[Level 30]`. Only that label is colored
+relative to the viewing player's level; the NPC name keeps its notoriety hue:
 
 - Gray: at least 5 levels below the player.
 - Green: 2 to 4 levels below.
@@ -446,8 +483,8 @@ colored relative to the viewing player's level:
 - Orange: 3 or 4 levels above.
 - Red: at least 5 levels above.
 
-NPC levels default to `ceil(max(0, fame) / 300)`, clamped from 1 through the
-configured player level cap. Define an exact level and XP together with:
+NPC levels default to `ceil(max(0, fame) / NPCFAMEPERLEVEL)`, clamped from 1
+through the configured player level cap. Define an exact level and XP together with:
 
 ```dfn
 LEVELSYSTEM=35,1200
@@ -497,7 +534,7 @@ drop chances and tiers, so classic UO loot behavior is preserved.
 ### Class equipment and level loot
 
 NPC kills can also award equipment built specifically for the level system.
-There are weapon, chest, and head pieces for Warrior, Mage, Rogue, Ranger,
+The default data includes weapon, chest, and head pieces for Warrior, Mage, Rogue, Ranger,
 Druid, Cleric, and Bard at levels 5, 10, 20, 30, 40, and 50: 126 items in all.
 Each piece carries a level requirement and a single-class requirement, shown in
 its tooltip and enforced by `level_system.js` through the generic
@@ -505,12 +542,14 @@ its tooltip and enforced by `level_system.js` through the generic
 damage, hit, defense, resource, regeneration, and swing-speed bonuses suited to
 the class.
 
-The defeated NPC's level selects the highest available equipment tier. Drop
-chances are 2%, 3%, 4%, 6%, 10%, and 18% for the six tiers. A successful roll
+The defeated NPC's level selects the highest available equipment tier. Default
+drop chances are 2%, 3%, 4%, 6%, 10%, and 18%; the `[LEVEL SYSTEM]`
+`GEARTIER#` entries control both levels and chances. A successful roll
 uses the current tier 65% of the time, the previous tier 25% of the time, and
 two tiers lower 10% of the time when those lower tiers exist. The class and
 equipment slot are random, keeping trading useful instead of always producing
-personal loot.
+personal loot. Class names come from each class's `KEY`, and `GEARSLOTS`
+controls which slot suffixes participate.
 
 Definitions use the predictable section format
 `levelgear_<class>_<slot>_<level>`, for example
@@ -665,28 +704,36 @@ GM-level commands are:
 - `resetprofessions` - remove every profession and all profession progress.
 
 Resetting progression intentionally does not subtract attributes or maximum
-resources already purchased; this avoids destructive character migration. A
-shard that wants full respecs can add its own point-reset policy to the GM
-command script.
+resources already purchased; this avoids destructive character migration.
+Admin or respec scripts can call `ResetLevelStatAllocations(true)` first to
+remove every tracked purchase and refund those points.
 
 ## Script integration
 
 Characters expose `level`, `experience`, `experienceReward`,
 `unspentStatPoints`, and the read-only `levelClass` property. The
 `experienceReward` property returns an NPC's explicit reward or its calculated
-default. Relevant methods are `AddExperience`,
-`SpendLevelStatPoint`, `SetLevelClass`, `SetLevelProgress`, and
-`ResetLevelProgress`.
+default. Relevant methods are `AddExperience`, `SpendLevelStatPoint`,
+`GetLevelStatAllocation`, `ResetLevelStatAllocations`, `SetLevelClass`,
+`SetLevelProgress`, and `ResetLevelProgress`.
 
 `SpendLevelStatPoint(statId)` uses IDs `0` through `5` for Strength,
 Dexterity, Intelligence, maximum Health, maximum Stamina, and maximum Mana,
 respectively. A point is deducted only after the permanent change succeeds.
+`GetLevelStatAllocation(statId)` reports how many points were purchased in one
+of those six buckets. `ResetLevelStatAllocations(refundPoints)` removes all
+tracked purchases and optionally returns the points to the character.
 
-Scripts can enumerate definitions with `GetLevelClassCount()` and read them
-with `GetLevelClassProperty(classId, propertyName)`. Supported property names
-are `NAME`, `DESCRIPTION`, `PRIMARYSKILLS`, `CORESKILLS`, `SUPPORTSKILLS`,
+Scripts can enumerate definitions with `GetLevelClassCount()`, resolve a stable
+key or name with `GetLevelClassId(identifier)`, and read them with
+`GetLevelClassProperty(classId, propertyName)`. Supported property names
+are `KEY`, `NAME`, `DESCRIPTION`, `PRIMARYSKILLS`, `CORESKILLS`, `SUPPORTSKILLS`,
 `HEALTHPERLEVEL`, `MANAPERLEVEL`, `STAMINAPERLEVEL`, `PRIMARYCAP`, `CORECAP`,
 `SUPPORTCAP`, and `OTHERCAP`.
+
+`GetLevelSystemProperty(propertyName)` returns a raw value from the
+`[LEVEL SYSTEM]` section or `null` when undefined, so custom level scripts can
+share the shard's balance configuration without duplicating constants.
 
 `CanLevelClassEquipItem(classId, itemId)` checks the class graphic allow/deny
 lists loaded from `classes.dfn`. The supplied `onEquipAttempt` handler combines
@@ -706,10 +753,13 @@ Two viewer/combat policy events keep additional rules out of the core.
 `onKillExperience(killer, killed, currentAmount, partySize,
 highestPartyLevel)` replaces the total kill reward before party splitting.
 `onNameDisplay(viewer, target, currentName, currentColour)` may return a name,
-a hue, or an object containing either value immediately before the completed
-single-click name is sent. The supplied level script implements difficulty XP,
-party bonuses, NPC level labels, and difficulty hues with these events. No
-fixed level-script number is looked up by the C++ paths.
+a hue, or an object containing `name`, `colour`, `label`, and/or `labelColour`
+immediately before the completed single-click name is sent. A non-empty label
+is sent as its own overhead line, which allows the level difficulty hue to apply
+only to `[Level N]` while the character name keeps its normal notoriety hue.
+The supplied level script implements difficulty XP, party bonuses, NPC level
+labels, and difficulty hues with these events. No fixed level-script number is
+looked up by the C++ paths.
 
 Ability definitions are exposed through
 `GetLevelClassAbilityCount(classId)` and

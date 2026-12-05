@@ -81,6 +81,8 @@ bool CChar_CheckSkill( JSContext *cx, unsigned argc, JS::Value *vp );
 bool CChar_AddSkill( JSContext *cx, unsigned argc, JS::Value *vp );
 bool CChar_AddExperience( JSContext *cx, unsigned argc, JS::Value *vp );
 bool CChar_SpendLevelStatPoint( JSContext *cx, unsigned argc, JS::Value *vp );
+bool CChar_GetLevelStatAllocation( JSContext *cx, unsigned argc, JS::Value *vp );
+bool CChar_ResetLevelStatAllocations( JSContext *cx, unsigned argc, JS::Value *vp );
 bool CChar_SetLevelClass( JSContext *cx, unsigned argc, JS::Value *vp );
 bool CChar_SetLevelProgress( JSContext *cx, unsigned argc, JS::Value *vp );
 bool CChar_ResetLevelProgress( JSContext *cx, unsigned argc, JS::Value *vp );
@@ -410,6 +412,8 @@ inline JSFunctionSpec CChar_Methods[] =
 	JS_FN( "AddSkill",			CChar_AddSkill,			3, 0 ),
 	JS_FN( "AddExperience",		CChar_AddExperience,		1, 0 ),
 	JS_FN( "SpendLevelStatPoint",	CChar_SpendLevelStatPoint,	1, 0 ),
+	JS_FN( "GetLevelStatAllocation", CChar_GetLevelStatAllocation, 1, 0 ),
+	JS_FN( "ResetLevelStatAllocations", CChar_ResetLevelStatAllocations, 1, 0 ),
 	JS_FN( "SetLevelClass",		CChar_SetLevelClass,		1, 0 ),
 	JS_FN( "SetLevelProgress",	CChar_SetLevelProgress,	1, 0 ),
 	JS_FN( "ResetLevelProgress",	CChar_ResetLevelProgress,	1, 0 ),

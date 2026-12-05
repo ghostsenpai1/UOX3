@@ -529,6 +529,7 @@ DECL_GET_SET( CCharacter, worldnumber )
 DECL_GET( CCharacter, attack )
 DECL_GET( CCharacter, level )
 DECL_GET( CCharacter, experienceReward )
+DECL_GET( CCharacter, tameLevel )
 DECL_GET( CCharacter, levelClass )
 DECL_GET( CCharacter, experience )
 DECL_GET( CCharacter, experienceToNextLevel )
@@ -1328,6 +1329,7 @@ inline JSPropertySpec CCharacterProps[] =
   UX_PSGS( CCharacter, playTime,              JSPROP_ENUMANDPERM ),
   UX_PSG( CCharacter, level,                  JSPROP_ENUMPERMRO ),
   UX_PSG( CCharacter, experienceReward,       JSPROP_ENUMPERMRO ),
+  UX_PSG( CCharacter, tameLevel,              JSPROP_ENUMPERMRO ),
   UX_PSG( CCharacter, levelClass,             JSPROP_ENUMPERMRO ),
   UX_PSG( CCharacter, experience,             JSPROP_ENUMPERMRO ),
   UX_PSG( CCharacter, experienceToNextLevel,  JSPROP_ENUMPERMRO ),

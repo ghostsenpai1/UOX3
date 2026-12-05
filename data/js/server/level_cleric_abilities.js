@@ -1,10 +1,9 @@
 /// <reference path="../definitions.d.ts" />
 // @ts-check
 
-// Scripted divine prayers for class 6 in dfndata/race/classes.dfn. These are
+// Scripted divine prayers for the CLERIC class in dfndata/race/classes.dfn. These are
 // level-system abilities inspired by the supplied RunUO Cleric spell package;
 // the incompatible RunUO spell engine itself is deliberately not imported.
-const clericClassId = 6;
 const clericScriptId = 2513;
 const levelSystemScriptId = 2509;
 
@@ -17,7 +16,7 @@ const clericTimerHammerExpire = 150;
 function IsActiveCleric( pUser )
 {
 	return GetServerSetting( "LevelSystemEnabled" ) && ValidateObject( pUser ) && pUser.isChar &&
-		!pUser.npc && !pUser.dead && pUser.levelClass == clericClassId && pUser.socket != null;
+		!pUser.npc && !pUser.dead && pUser.levelClass == GetLevelClassId( "CLERIC" ) && pUser.socket != null;
 }
 
 function ClericPowerScale( pUser )
@@ -407,7 +406,7 @@ function onCallback6( pSocket, target )
 /** Reactive effects carried on Clerics after Trial by Fire or Sacrifice. */
 function onDamage( damaged, attacker, damageValue, damageType )
 {
-	if( !GetServerSetting( "LevelSystemEnabled" ) || !ValidateObject( damaged ) || damaged.levelClass != clericClassId )
+	if( !GetServerSetting( "LevelSystemEnabled" ) || !ValidateObject( damaged ) || damaged.levelClass != GetLevelClassId( "CLERIC" ))
 		return true;
 
 	if( damaged.GetTag( "clericSacrificeActive" ) && damageValue > 0 )

@@ -129,6 +129,8 @@ static JSFunctionSpec my_functions[] =
 	JS_FN( "Yell",						SE_Yell,					3, JSPROP_ENUMERATE ),
 	JS_FN( "GetRaceCount",				SE_GetRaceCount,			0, JSPROP_ENUMERATE ),
 	JS_FN( "GetLevelClassCount",		SE_GetLevelClassCount,		0, JSPROP_ENUMERATE ),
+	JS_FN( "GetLevelClassId",			SE_GetLevelClassId,			1, JSPROP_ENUMERATE ),
+	JS_FN( "GetLevelSystemProperty",	SE_GetLevelSystemProperty,	1, JSPROP_ENUMERATE ),
 	JS_FN( "GetLevelClassProperty",	SE_GetLevelClassProperty,	2, JSPROP_ENUMERATE ),
 	JS_FN( "CanLevelClassEquipItem",	SE_CanLevelClassEquipItem,	2, JSPROP_ENUMERATE ),
 	JS_FN( "GetLevelClassAbilityCount",	SE_GetLevelClassAbilityCount,	1, JSPROP_ENUMERATE ),
@@ -2226,7 +2228,7 @@ SI08 cScript::OnSpellAccess( CChar *caster, SI32 spellId, UI08 spellType )
 //| Function    - cScript::OnNameDisplay()
 //| Purpose     - Allows viewer scripts to replace a character's displayed name and/or colour
 //o------------------------------------------------------------------------------------------------o
-bool cScript::OnNameDisplay( CChar *viewer, CChar *target, const std::string &currentName, COLOUR currentColour, std::string &newName, COLOUR &newColour )
+bool cScript::OnNameDisplay( CChar *viewer, CChar *target, const std::string &currentName, COLOUR currentColour, std::string &newName, COLOUR &newColour, std::string &newLabel, COLOUR &newLabelColour )
 {
 	if( !ValidateObject( viewer ) || !ValidateObject( target ) || !ExistAndVerify( seOnNameDisplay, "onNameDisplay" ))
 		return false;
@@ -2251,6 +2253,8 @@ bool cScript::OnNameDisplay( CChar *viewer, CChar *target, const std::string &cu
 
 	newName = currentName;
 	newColour = currentColour;
+	newLabel.clear();
+	newLabelColour = currentColour;
 	bool changed = false;
 	if( rval.isString() )
 	{
@@ -2276,6 +2280,18 @@ bool cScript::OnNameDisplay( CChar *viewer, CChar *target, const std::string &cu
 	if( JS_GetProperty( targContext, resultObj, "colour", &colourValue ) && colourValue.isNumber() && std::isfinite( colourValue.toNumber() ))
 	{
 		newColour = static_cast<COLOUR>( std::clamp( colourValue.toNumber(), 0.0, static_cast<double>( std::numeric_limits<COLOUR>::max() )));
+		changed = true;
+	}
+	JS::RootedValue labelValue( targContext );
+	if( JS_GetProperty( targContext, resultObj, "label", &labelValue ) && labelValue.isString() )
+	{
+		newLabel = JS_GetStringBytes( targContext, labelValue );
+		changed = !newLabel.empty() || changed;
+	}
+	JS::RootedValue labelColourValue( targContext );
+	if( JS_GetProperty( targContext, resultObj, "labelColour", &labelColourValue ) && labelColourValue.isNumber() && std::isfinite( labelColourValue.toNumber() ))
+	{
+		newLabelColour = static_cast<COLOUR>( std::clamp( labelColourValue.toNumber(), 0.0, static_cast<double>( std::numeric_limits<COLOUR>::max() )));
 		changed = true;
 	}
 	return changed;

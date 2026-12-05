@@ -169,6 +169,7 @@ fixedLight( DEFPLAYER_FIXEDLIGHT ), deaths( DEFPLAYER_DEATHS ), socket( nullptr 
 createdOn( DEFPLAYER_CREATEDON ), npcGuildJoined( DEFPLAYER_NPCGUILDJOINED ), playTime( DEFPLAYER_PLAYTIME ), level( DEFPLAYER_LEVEL ), levelClass( DEFPLAYER_LEVELCLASS ),
 experience( DEFPLAYER_EXPERIENCE ), unspentStatPoints( DEFPLAYER_UNSPENTSTATPOINTS )
 {
+	levelStatAllocations.fill( 0 );
 	//memset( &lockState[0],		0, sizeof( UI08 )		* (INTELLECT+1) );
 	// Changed to the following, as only the 15?16? first lockStates would get initialized or whanot
 	memset( &lockState[0],		0, sizeof( lockState ));
@@ -209,6 +210,7 @@ const UI08			DEFNPC_QUESTDESTREGION 		= 0;
 const UI08			DEFNPC_QUESTORIGREGION		= 0;
 const UI16			DEFNPC_LEVEL				= INVALIDID;
 const UI64			DEFNPC_EXPERIENCEREWARD		= std::numeric_limits<UI64>::max();
+const UI16			DEFNPC_TAMELEVEL			= 0;
 const SI16			DEFNPC_WANDERAREA			= -1;
 const cNPC_FLAG		DEFNPC_NPCFLAG				= fNPC_NEUTRAL;
 const UI16			DEFNPC_BOOLFLAG				= 0;
@@ -231,7 +233,7 @@ spawnX( DEFNPC_SPAWNX ), spawnY( DEFNPC_SPAWNY ), spawnZ( DEFNPC_SPAWNZ ), aiTyp
 spellDelay( DEFNPC_SPADELAY ), taming( DEFNPC_TAMING ), fleeAt( DEFNPC_FLEEAT ),
 reAttackAt( DEFNPC_REATTACKAT ), fleeDistance( DEFNPC_FLEEDISTANCE ), splitNum( DEFNPC_SPLIT ), splitChance( DEFNPC_SPLITCHANCE ), trainingPlayerIn( DEFNPC_TRAININGPLAYERIN ),
 goldOnHand( DEFNPC_HOLDG ), questType( DEFNPC_QUESTTYPE ), questDestRegion( DEFNPC_QUESTDESTREGION ), questOrigRegion( DEFNPC_QUESTORIGREGION ), level( DEFNPC_LEVEL ),
-experienceReward( DEFNPC_EXPERIENCEREWARD ),
+experienceReward( DEFNPC_EXPERIENCEREWARD ), tameLevel( DEFNPC_TAMELEVEL ),
 petGuarding( nullptr ), npcFlag( DEFNPC_NPCFLAG ), boolFlags( DEFNPC_BOOLFLAG ), peaceing( DEFNPC_PEACEING ), provoing( DEFNPC_PROVOING ),
 tamedHungerRate( DEFNPC_TAMEDHUNGERRATE ), tamedThirstRate( DEFNPC_TAMEDTHIRSTRATE ), hungerWildChance( DEFNPC_HUNGERWILDCHANCE ), 
 thirstWildChance( DEFNPC_THIRSTWILDCHANCE ), walkingSpeed( DEFNPC_MOVEMENTSPEED ), runningSpeed( DEFNPC_MOVEMENTSPEED ), 
@@ -2682,12 +2684,16 @@ void CChar::CopyData( CChar *target )
 	{
 		target->mNPC->level = mNPC->level;
 		target->mNPC->experienceReward = mNPC->experienceReward;
+		target->mNPC->tameLevel = mNPC->tameLevel;
 	}
 	target->SetLevelClass( GetLevelClass(), true );
 	target->SetExperience( GetExperience() );
 	target->SetUnspentStatPoints( GetUnspentStatPoints() );
 	if( IsValidPlayer() && target->IsValidPlayer() )
+	{
+		target->mPlayer->levelStatAllocations = mPlayer->levelStatAllocations;
 		target->mPlayer->professions = mPlayer->professions;
+	}
 	target->SetGuildTitle( guildTitle );
 	target->SetGuildFealty( guildFealty );
 	target->SetGuildNumber( guildNumber );
@@ -3615,6 +3621,8 @@ void CChar::NPCValues_st::DumpBody( std::ostream& outStream )
 		outStream << "Level=" + std::to_string( level ) + newLine;
 	if( experienceReward != DEFNPC_EXPERIENCEREWARD )
 		outStream << "ExperienceReward=" + std::to_string( experienceReward ) + newLine;
+	if( tameLevel > 0 )
+		outStream << "TameLevel=" + std::to_string( tameLevel ) + newLine;
 	outStream << "FleeAt=" + std::to_string( fleeAt ) + newLine;
 	outStream << "ReAttackAt=" + std::to_string( reAttackAt ) + newLine;
 	outStream << "NPCFlag=" + std::to_string( npcFlag ) + newLine;
@@ -3669,6 +3677,14 @@ void CChar::PlayerValues_st::DumpBody( std::ostream& outStream )
 	outStream << "LevelClass=" + std::to_string( levelClass ) + newLine;
 	outStream << "Experience=" + std::to_string( experience ) + newLine;
 	outStream << "UnspentStatPoints=" + std::to_string( unspentStatPoints ) + newLine;
+	outStream << "LevelStatAllocations=";
+	for( size_t allocationIndex = 0; allocationIndex < levelStatAllocations.size(); ++allocationIndex )
+	{
+		if( allocationIndex > 0 )
+			outStream << ",";
+		outStream << std::to_string( levelStatAllocations[allocationIndex] );
+	}
+	outStream << newLine;
 	for( const auto &profession : professions )
 		outStream << "Profession=" + std::to_string( profession.professionId ) + "," + std::to_string( profession.experience ) + newLine;
 	outStream << "OrgName=" + origName + newLine;
@@ -4973,6 +4989,16 @@ bool CChar::HandleLine( std::string &UTag, std::string &data )
 					SetLevelClass( static_cast<UI08>( std::stoul( oldstrutil::trim( oldstrutil::removeTrailing( data, "//" )), nullptr, 0 )), true );
 					rValue = true;
 				}
+				else if( UTag == "LEVELSTATALLOCATIONS" && csecs.size() >= 6 )
+				{
+					for( UI08 allocationIndex = 0; allocationIndex < 6; ++allocationIndex )
+					{
+						SetLevelStatAllocation( allocationIndex, static_cast<UI16>( std::min<UI32>(
+							std::stoul( oldstrutil::trim( oldstrutil::removeTrailing( csecs[allocationIndex], "//" )), nullptr, 0 ),
+							std::numeric_limits<UI16>::max() )));
+					}
+					rValue = true;
+				}
 				else if( UTag == "LEVEL" )
 				{
 					SetLevel( static_cast<UI16>( std::stoul( oldstrutil::trim( oldstrutil::removeTrailing( data, "//" )), nullptr, 0 )));
@@ -5320,6 +5346,11 @@ bool CChar::HandleLine( std::string &UTag, std::string &data )
 					SetTaming( static_cast<SI16>( std::stoi( oldstrutil::trim( oldstrutil::removeTrailing( data, "//" )), nullptr, 0 )));
 					rValue = true;
 				}
+				else if( UTag == "TAMELEVEL" )
+				{
+					SetTameLevel( static_cast<UI16>( std::stoul( oldstrutil::trim( oldstrutil::removeTrailing( data, "//" )), nullptr, 0 )));
+					rValue = true;
+				}
 				else if( UTag == "TAMEDHUNGERRATE" )
 				{
 					SetTamedHungerRate( static_cast<SI08>( std::stoi( oldstrutil::trim( oldstrutil::removeTrailing( data, "//" )), nullptr, 0 )));
@@ -5661,6 +5692,58 @@ void CChar::PostLoadProcessing( void )
 		if( ValidateObject( sellLayer ) && sellLayer->GetContainsList()->Num() > 0 )
 		{
 			SetShopStockLoaded( true );
+		}
+	}
+
+	// One-time migration for level-system values that older world saves stored
+	// as generic persistent tags. Native fields are authoritative after import.
+	const auto savedTags = GetTagMap();
+	auto removeMigratedTag = [this]( const std::string &tagName, const TAGMAPOBJECT &tagValue )
+	{
+		TAGMAPOBJECT removeTag = tagValue;
+		removeTag.m_Destroy = true;
+		SetTag( tagName, removeTag );
+	};
+	if( IsValidPlayer() )
+	{
+		const std::array<std::pair<const char *, UI08>, 3> allocationTags = {{
+			{ "levelHealthPoints", 3 }, { "levelStaminaPoints", 4 }, { "levelManaPoints", 5 }
+		}};
+		for( const auto &[tagName, statId] : allocationTags )
+		{
+			const auto foundTag = savedTags.find( tagName );
+			if( foundTag == savedTags.end() )
+				continue;
+			if( GetLevelStatAllocation( statId ) == 0 && foundTag->second.m_ObjectType == TAGMAP_TYPE_INT && foundTag->second.m_IntValue > 0 )
+			{
+				SetLevelStatAllocation( statId, static_cast<UI16>( std::min<SI32>(
+					foundTag->second.m_IntValue, std::numeric_limits<UI16>::max() )));
+			}
+			removeMigratedTag( tagName, foundTag->second );
+		}
+	}
+	else if( IsValidNPC() )
+	{
+		const auto legacyLevel = savedTags.find( "npcLevel" );
+		if( legacyLevel != savedTags.end() )
+		{
+			if( mNPC->level == INVALIDID && legacyLevel->second.m_ObjectType == TAGMAP_TYPE_INT )
+				SetLevel( static_cast<UI16>( std::clamp<SI32>( legacyLevel->second.m_IntValue, 0, std::numeric_limits<UI16>::max() )));
+			removeMigratedTag( "npcLevel", legacyLevel->second );
+		}
+		const auto legacyExperience = savedTags.find( "levelXP" );
+		if( legacyExperience != savedTags.end() )
+		{
+			if( !HasExplicitExperienceReward() && legacyExperience->second.m_ObjectType == TAGMAP_TYPE_INT )
+				SetExperienceReward( static_cast<UI64>( std::max<SI32>( 0, legacyExperience->second.m_IntValue )));
+			removeMigratedTag( "levelXP", legacyExperience->second );
+		}
+		const auto legacyTameLevel = savedTags.find( "tameLevel" );
+		if( legacyTameLevel != savedTags.end() )
+		{
+			if( GetTameLevel() == 0 && legacyTameLevel->second.m_ObjectType == TAGMAP_TYPE_INT )
+				SetTameLevel( static_cast<UI16>( std::clamp<SI32>( legacyTameLevel->second.m_IntValue, 0, std::numeric_limits<UI16>::max() )));
+			removeMigratedTag( "tameLevel", legacyTameLevel->second );
 		}
 	}
 
@@ -6585,15 +6668,16 @@ auto CChar::GetLevel() const -> UI16
 
 	// NPC levels exist only while level mode is active. LEVEL in the NPC DFN is
 	// stored as native character state; zero hides the level. When LEVEL is
-	// omitted, fame remains the fallback difficulty signal at 300 fame per level.
+	// omitted, fame remains the fallback difficulty signal at the configured rate.
 	if( IsValidNPC() && cwmWorldState->ServerData()->LevelSystemEnabled() )
 	{
 		if( mNPC->level != INVALIDID )
 			return mNPC->level;
 
-		const UI32 positiveFame = static_cast<UI32>( std::max<SI32>( 0, GetFame() ));
-		const UI32 derivedLevel = std::max<UI32>( 1, ( positiveFame + 299 ) / 300 );
-		return static_cast<UI16>( std::min<UI32>( derivedLevel, cwmWorldState->ServerData()->LevelCap() ));
+		const UI64 positiveFame = static_cast<UI64>( std::max<SI32>( 0, GetFame() ));
+		const UI64 famePerLevel = std::max<UI64>( 1, Races->LevelSystemSettingNumber( "NPCFAMEPERLEVEL", 300 ));
+		const UI64 derivedLevel = std::max<UI64>( 1, ( positiveFame + famePerLevel - 1 ) / famePerLevel );
+		return static_cast<UI16>( std::min<UI64>( derivedLevel, cwmWorldState->ServerData()->LevelCap() ));
 	}
 
 	return 0;
@@ -6640,6 +6724,17 @@ auto CChar::ClearExperienceReward() -> void
 auto CChar::HasExplicitExperienceReward() const -> bool
 {
 	return IsValidNPC() && mNPC->experienceReward != DEFNPC_EXPERIENCEREWARD;
+}
+
+auto CChar::GetTameLevel() const -> UI16
+{
+	return IsValidNPC() ? mNPC->tameLevel : 0;
+}
+
+auto CChar::SetTameLevel( UI16 newValue ) -> void
+{
+	if( IsValidNPC() )
+		mNPC->tameLevel = newValue;
 }
 
 auto CChar::GetLevelClass() const -> UI08
@@ -6706,6 +6801,68 @@ auto CChar::SetUnspentStatPoints( UI16 newValue ) -> void
 		mPlayer->unspentStatPoints = newValue;
 		UpdateRegion();
 	}
+}
+
+auto CChar::GetLevelStatAllocation( UI08 statId ) const -> UI16
+{
+	return ( IsValidPlayer() && statId < mPlayer->levelStatAllocations.size() ?
+		mPlayer->levelStatAllocations[statId] : 0 );
+}
+
+auto CChar::SetLevelStatAllocation( UI08 statId, UI16 newValue ) -> bool
+{
+	if( !IsValidPlayer() || statId >= mPlayer->levelStatAllocations.size() )
+		return false;
+	mPlayer->levelStatAllocations[statId] = newValue;
+	UpdateRegion();
+	return true;
+}
+
+auto CChar::ResetLevelStatAllocations( bool refundPoints ) -> UI16
+{
+	if( !IsValidPlayer() )
+		return 0;
+
+	UI32 refundablePoints = 0;
+	for( UI08 statId = 0; statId < mPlayer->levelStatAllocations.size(); ++statId )
+	{
+		const UI16 allocation = mPlayer->levelStatAllocations[statId];
+		if( allocation == 0 )
+			continue;
+
+		if( statId == 0 )
+		{
+			const SI16 oldValue = ActualStrength();
+			const SI16 newValue = static_cast<SI16>( std::max<SI32>( 1, static_cast<SI32>( oldValue ) - allocation ));
+			SetStrength( newValue );
+		}
+		else if( statId == 1 )
+		{
+			const SI16 oldValue = ActualDexterity();
+			const SI16 newValue = static_cast<SI16>( std::max<SI32>( 1, static_cast<SI32>( oldValue ) - allocation ));
+			SetDexterity( newValue );
+		}
+		else if( statId == 2 )
+		{
+			const SI16 oldValue = ActualIntelligence();
+			const SI16 newValue = static_cast<SI16>( std::max<SI32>( 1, static_cast<SI32>( oldValue ) - allocation ));
+			SetIntelligence( newValue );
+		}
+		refundablePoints += allocation;
+		mPlayer->levelStatAllocations[statId] = 0;
+	}
+
+	if( refundPoints && refundablePoints > 0 )
+	{
+		const UI32 newPoints = static_cast<UI32>( mPlayer->unspentStatPoints ) + refundablePoints;
+		mPlayer->unspentStatPoints = static_cast<UI16>( std::min<UI32>( newPoints, std::numeric_limits<UI16>::max() ));
+	}
+
+	Dirty( UT_HITPOINTS );
+	Dirty( UT_STAMINA );
+	Dirty( UT_MANA );
+	UpdateRegion();
+	return static_cast<UI16>( std::min<UI32>( refundablePoints, std::numeric_limits<UI16>::max() ));
 }
 
 auto CChar::AddExperience( UI64 amount, UI08 sourceType, CChar *source ) -> UI16
@@ -6786,6 +6943,9 @@ auto CChar::SpendLevelStatPoint( UI08 statId ) -> bool
 {
 	if( !IsValidPlayer() || !cwmWorldState->ServerData()->LevelSystemEnabled() || mPlayer->unspentStatPoints == 0 )
 		return false;
+	const UI16 currentAllocation = GetLevelStatAllocation( statId );
+	if( statId >= mPlayer->levelStatAllocations.size() || currentAllocation == std::numeric_limits<UI16>::max() )
+		return false;
 
 	bool pointApplied = false;
 	switch( statId )
@@ -6824,22 +6984,6 @@ auto CChar::SpendLevelStatPoint( UI08 statId ) -> bool
 		case 4:
 		case 5:
 		{
-			// Resource allocations are persistent object tags. GetLevel*Bonus()
-			// applies them only while level mode is enabled, preserving classic play.
-			const std::string tagName = ( statId == 3 ? "levelHealthPoints" :
-				( statId == 4 ? "levelStaminaPoints" : "levelManaPoints" ));
-			const TAGMAPOBJECT currentTag = GetTag( tagName );
-			const SI32 currentValue = ( currentTag.m_ObjectType == TAGMAP_TYPE_INT ?
-				std::max<SI32>( 0, currentTag.m_IntValue ) : 0 );
-			if( currentValue >= std::numeric_limits<UI16>::max() )
-				return false;
-
-			TAGMAPOBJECT newTag;
-			newTag.m_ObjectType = TAGMAP_TYPE_INT;
-			newTag.m_IntValue = currentValue + 1;
-			newTag.m_Destroy = false;
-			newTag.m_StringValue = "";
-			SetTag( tagName, newTag );
 			if( statId == 3 )
 				Dirty( UT_HITPOINTS );
 			else if( statId == 4 )
@@ -6854,6 +6998,7 @@ auto CChar::SpendLevelStatPoint( UI08 statId ) -> bool
 
 	if( !pointApplied )
 		return false;
+	mPlayer->levelStatAllocations[statId] = currentAllocation + 1;
 	--mPlayer->unspentStatPoints;
 	UpdateRegion();
 	return true;
@@ -6897,14 +7042,6 @@ namespace
 	{
 		const UI32 bonus = static_cast<UI32>( level > 0 ? level - 1 : 0 ) * multiplier;
 		return static_cast<UI16>( std::min<UI32>( bonus, std::numeric_limits<UI16>::max() ));
-	}
-
-	auto LevelPointAllocation( const CChar& character, const std::string& tagName ) -> UI16
-	{
-		const TAGMAPOBJECT allocationTag = character.GetTag( tagName );
-		if( allocationTag.m_ObjectType != TAGMAP_TYPE_INT || allocationTag.m_IntValue <= 0 )
-			return 0;
-		return static_cast<UI16>( std::min<SI32>( allocationTag.m_IntValue, std::numeric_limits<UI16>::max() ));
 	}
 
 	auto CombinedLevelResourceBonus( UI16 classBonus, UI16 allocatedPoints ) -> UI16
@@ -7083,11 +7220,11 @@ auto CChar::AddProfessionExperience( UI08 skillId, UI16 minSkill, UI16 maxSkill 
 
 	const UI32 difficultyRange = std::max<UI32>( 1, difficultyMaximum - difficultyMinimum );
 	const UI32 progressInRange = currentValue - difficultyMinimum;
-	UI64 baseExperience = 100; // Green recipe: 0.1 proficiency at the default data rate.
+	UI64 baseExperience = Races->LevelSystemSettingNumber( "PROFESSIONXPGREEN", 100 );
 	if( progressInRange * 3 < difficultyRange )
-		baseExperience = 300; // Orange recipe.
+		baseExperience = Races->LevelSystemSettingNumber( "PROFESSIONXPORANGE", 300 );
 	else if( progressInRange * 3 < difficultyRange * 2 )
-		baseExperience = 200; // Yellow recipe.
+		baseExperience = Races->LevelSystemSettingNumber( "PROFESSIONXPYELLOW", 200 );
 
 	const R64 scaledExperience = static_cast<R64>( baseExperience ) * cwmWorldState->ServerData()->ProfessionGainRate();
 	if( scaledExperience <= 0.0 )
@@ -7115,7 +7252,8 @@ auto CChar::AddProfessionExperience( UI08 skillId, UI16 minSkill, UI16 maxSkill 
 	// Successful profession progress also advances the character level. Because
 	// actualAward becomes zero for recipes outside their useful difficulty range
 	// or for a mastered profession, trivial crafting/gathering cannot be farmed.
-	AddExperience( std::max<UI64>( 1, actualAward / 10 ), EXPERIENCESOURCE_PROFESSION, this );
+	const UI64 characterExperienceDivisor = std::max<UI64>( 1, Races->LevelSystemSettingNumber( "PROFESSIONCHARACTERXPDIVISOR", 10 ));
+	AddExperience( std::max<UI64>( 1, actualAward / characterExperienceDivisor ), EXPERIENCESOURCE_PROFESSION, this );
 	return actualAward;
 }
 
@@ -7131,7 +7269,7 @@ auto CChar::GetLevelHealthBonus() const -> UI16
 
 	const CLevelClass *levelClass = Races->LevelClass( GetLevelClass() );
 	const UI16 classBonus = ( levelClass == nullptr ? 0 : ScaledLevelBonus( GetLevel(), levelClass->HealthPerLevel() ));
-	return CombinedLevelResourceBonus( classBonus, LevelPointAllocation(( *this ), "levelHealthPoints" ));
+	return CombinedLevelResourceBonus( classBonus, GetLevelStatAllocation( 3 ));
 }
 
 auto CChar::GetLevelManaBonus() const -> UI16
@@ -7141,7 +7279,7 @@ auto CChar::GetLevelManaBonus() const -> UI16
 
 	const CLevelClass *levelClass = Races->LevelClass( GetLevelClass() );
 	const UI16 classBonus = ( levelClass == nullptr ? 0 : ScaledLevelBonus( GetLevel(), levelClass->ManaPerLevel() ));
-	return CombinedLevelResourceBonus( classBonus, LevelPointAllocation(( *this ), "levelManaPoints" ));
+	return CombinedLevelResourceBonus( classBonus, GetLevelStatAllocation( 5 ));
 }
 
 auto CChar::GetLevelStaminaBonus() const -> UI16
@@ -7151,7 +7289,7 @@ auto CChar::GetLevelStaminaBonus() const -> UI16
 
 	const CLevelClass *levelClass = Races->LevelClass( GetLevelClass() );
 	const UI16 classBonus = ( levelClass == nullptr ? 0 : ScaledLevelBonus( GetLevel(), levelClass->StaminaPerLevel() ));
-	return CombinedLevelResourceBonus( classBonus, LevelPointAllocation(( *this ), "levelStaminaPoints" ));
+	return CombinedLevelResourceBonus( classBonus, GetLevelStatAllocation( 4 ));
 }
 
 //o------------------------------------------------------------------------------------------------o
@@ -10376,16 +10514,7 @@ void CChar::Die( CChar *attacker, bool doRepsys )
 			if( ValidateObject( experienceRecipient ) && !experienceRecipient->IsNpc() && experienceRecipient != this &&
 				experienceRecipient->GetLevelClass() != CC_NONE )
 			{
-				UI64 experienceReward = GetExperienceReward();
-				// Temporary migration alias for shard definitions that still use
-				// CUSTOMINTTAG=levelXP. LEVELSYSTEM should be used for new data.
-				if( !HasExplicitExperienceReward() )
-				{
-					const auto tagMap = GetTagMap();
-					const auto levelExperienceTag = tagMap.find( "levelXP" );
-					if( levelExperienceTag != tagMap.end() && levelExperienceTag->second.m_ObjectType == TAGMAP_TYPE_INT )
-						experienceReward = static_cast<UI64>( std::max<SI32>( 0, levelExperienceTag->second.m_IntValue ));
-				}
+				const UI64 experienceReward = GetExperienceReward();
 
 				std::vector<CChar *> eligiblePlayers;
 				Party *recipientParty = PartyFactory::GetSingleton().Get( experienceRecipient );

@@ -6,10 +6,22 @@
 const coreAbilityScriptId = 2515;
 const levelSystemScriptId = 2509;
 
-const warriorClassId = 1;
-const mageClassId = 2;
-const rogueClassId = 3;
-const rangerClassId = 4;
+function GetWarriorClassId() { return GetLevelClassId( "WARRIOR" ); }
+function GetMageClassId() { return GetLevelClassId( "MAGE" ); }
+function GetRogueClassId() { return GetLevelClassId( "ROGUE" ); }
+function GetRangerClassId() { return GetLevelClassId( "RANGER" ); }
+
+function GetCoreAbilityClassId( abilityId )
+{
+	switch( Math.floor( abilityId / 1000 ))
+	{
+		case 1: return GetWarriorClassId();
+		case 2: return GetMageClassId();
+		case 3: return GetRogueClassId();
+		case 4: return GetRangerClassId();
+		default: return 0;
+	}
+}
 
 const timerWarriorShieldWall = 100;
 const timerWarriorLastStand = 101;
@@ -83,8 +95,8 @@ function GetCoreCharacterTarget( pSocket, target, maximumRange, classId )
 /** Dispatch an ability selected by the central level-system script. */
 function UseCoreClassAbility( pUser, abilityId, abilityValue )
 {
-	const classId = Math.floor( abilityId / 1000 );
-	if( classId < warriorClassId || classId > rangerClassId || !IsActiveCoreClass( pUser, classId ))
+	const classId = GetCoreAbilityClassId( abilityId );
+	if( classId == 0 || !IsActiveCoreClass( pUser, classId ))
 		return false;
 	const pSocket = pUser.socket;
 
@@ -230,7 +242,7 @@ function ActivateFrostNova( pUser )
 
 function FrostNovaTarget( pMage, target )
 {
-	if( !IsActiveCoreClass( pMage, mageClassId ) || !IsValidCoreEnemy( pMage, target ))
+	if( !IsActiveCoreClass( pMage, GetMageClassId() ) || !IsValidCoreEnemy( pMage, target ))
 		return false;
 	target.Damage( 10 + Math.floor( pMage.level / 2 ), 4, pMage, true );
 	DoTempEffect( 0, pMage, target, 1, 0, Math.min( 6, 2 + Math.floor( pMage.level / 15 )), 0 );
@@ -266,7 +278,7 @@ function ActivateArcaneStorm( pUser )
 
 function ArcaneStormTarget( pMage, target )
 {
-	if( !IsActiveCoreClass( pMage, mageClassId ) || !IsValidCoreEnemy( pMage, target ))
+	if( !IsActiveCoreClass( pMage, GetMageClassId() ) || !IsValidCoreEnemy( pMage, target ))
 		return false;
 	target.Damage( 10 + Math.floor( pMage.level / 3 ), 5, pMage, true );
 	target.StaticEffect( 0x374A, 10, 12 );
@@ -283,7 +295,7 @@ function ActivateFanOfKnives( pUser )
 
 function FanOfKnivesTarget( pRogue, target )
 {
-	if( !IsActiveCoreClass( pRogue, rogueClassId ) || !IsValidCoreEnemy( pRogue, target ))
+	if( !IsActiveCoreClass( pRogue, GetRogueClassId() ) || !IsValidCoreEnemy( pRogue, target ))
 		return false;
 	target.Damage( 14 + Math.floor( pRogue.level / 2 ), 1, pRogue, true );
 	target.StaticEffect( 0x3728, 10, 10 );
@@ -348,7 +360,7 @@ function CallAlphaCompanion( pUser )
 function onCallback0( pSocket, target )
 {
 	const pUser = pSocket == null ? null : pSocket.currentChar;
-	const targetChar = GetCoreCharacterTarget( pSocket, target, 8, warriorClassId );
+	const targetChar = GetCoreCharacterTarget( pSocket, target, 8, GetWarriorClassId() );
 	if( targetChar == null ) return;
 	if( !targetChar.npc || targetChar.tamed || !IsValidCoreEnemy( pUser, targetChar ))
 	{
@@ -365,7 +377,7 @@ function onCallback0( pSocket, target )
 function onCallback1( pSocket, target )
 {
 	const pUser = pSocket == null ? null : pSocket.currentChar;
-	const targetChar = GetCoreCharacterTarget( pSocket, target, 2, warriorClassId );
+	const targetChar = GetCoreCharacterTarget( pSocket, target, 2, GetWarriorClassId() );
 	if( targetChar == null ) return;
 	if( !IsValidCoreEnemy( pUser, targetChar ))
 	{
@@ -382,7 +394,7 @@ function onCallback1( pSocket, target )
 function onCallback2( pSocket, target )
 {
 	const pUser = pSocket == null ? null : pSocket.currentChar;
-	const targetChar = GetCoreCharacterTarget( pSocket, target, 12, mageClassId );
+	const targetChar = GetCoreCharacterTarget( pSocket, target, 12, GetMageClassId() );
 	if( targetChar == null ) return;
 	if( !IsValidCoreEnemy( pUser, targetChar ))
 	{
@@ -399,7 +411,7 @@ function onCallback2( pSocket, target )
 function ChainArcTarget( primaryTarget, target, pSocket )
 {
 	const pMage = pSocket == null ? null : pSocket.currentChar;
-	if( !IsActiveCoreClass( pMage, mageClassId ) || !ValidateObject( target ) || target.serial == primaryTarget.serial ||
+	if( !IsActiveCoreClass( pMage, GetMageClassId() ) || !ValidateObject( target ) || target.serial == primaryTarget.serial ||
 		!IsValidCoreEnemy( pMage, target ))
 		return false;
 	target.Damage( 12 + Math.floor( pMage.level / 4 ), 5, pMage, true );
@@ -411,7 +423,7 @@ function ChainArcTarget( primaryTarget, target, pSocket )
 function onCallback3( pSocket, target )
 {
 	const pUser = pSocket == null ? null : pSocket.currentChar;
-	const targetChar = GetCoreCharacterTarget( pSocket, target, 2, rogueClassId );
+	const targetChar = GetCoreCharacterTarget( pSocket, target, 2, GetRogueClassId() );
 	if( targetChar == null ) return;
 	if(( pUser.visible != 1 && pUser.visible != 2 ) || !IsValidCoreEnemy( pUser, targetChar ))
 	{
@@ -430,7 +442,7 @@ function onCallback3( pSocket, target )
 function onCallback4( pSocket, target )
 {
 	const pUser = pSocket == null ? null : pSocket.currentChar;
-	const targetChar = GetCoreCharacterTarget( pSocket, target, 2, rogueClassId );
+	const targetChar = GetCoreCharacterTarget( pSocket, target, 2, GetRogueClassId() );
 	if( targetChar == null ) return;
 	if( !IsValidCoreEnemy( pUser, targetChar ))
 	{
@@ -449,7 +461,7 @@ function onCallback4( pSocket, target )
 function onCallback5( pSocket, target )
 {
 	const pUser = pSocket == null ? null : pSocket.currentChar;
-	const targetChar = GetCoreCharacterTarget( pSocket, target, 2, rogueClassId );
+	const targetChar = GetCoreCharacterTarget( pSocket, target, 2, GetRogueClassId() );
 	if( targetChar == null ) return;
 	if( !IsValidCoreEnemy( pUser, targetChar ) || Number( targetChar.GetTag( "rogueDeathMarkExpires" ) || 0 ) > GetCurrentClock() )
 	{
@@ -469,7 +481,7 @@ function onCallback5( pSocket, target )
 function onCallback6( pSocket, target )
 {
 	const pUser = pSocket == null ? null : pSocket.currentChar;
-	const targetChar = GetCoreCharacterTarget( pSocket, target, 12, rangerClassId );
+	const targetChar = GetCoreCharacterTarget( pSocket, target, 12, GetRangerClassId() );
 	if( targetChar == null ) return;
 	if( !IsValidCoreEnemy( pUser, targetChar ) || Number( targetChar.GetTag( "rangerQuarryExpires" ) || 0 ) > GetCurrentClock() )
 	{
@@ -488,7 +500,7 @@ function onCallback6( pSocket, target )
 function onCallback7( pSocket, target )
 {
 	const pUser = pSocket == null ? null : pSocket.currentChar;
-	const targetChar = GetCoreCharacterTarget( pSocket, target, 12, rangerClassId );
+	const targetChar = GetCoreCharacterTarget( pSocket, target, 12, GetRangerClassId() );
 	if( targetChar == null ) return;
 	if( !targetChar.npc || targetChar.dead || !ValidateObject( targetChar.owner ) || targetChar.owner.serial != pUser.serial )
 	{
@@ -510,7 +522,7 @@ function onCallback7( pSocket, target )
 function onCallback8( pSocket, target )
 {
 	const pUser = pSocket == null ? null : pSocket.currentChar;
-	const targetChar = GetCoreCharacterTarget( pSocket, target, 12, rangerClassId );
+	const targetChar = GetCoreCharacterTarget( pSocket, target, 12, GetRangerClassId() );
 	if( targetChar == null ) return;
 	if( !IsValidCoreEnemy( pUser, targetChar ))
 	{
@@ -528,7 +540,7 @@ function onCallback8( pSocket, target )
 function onCallback9( pSocket, target )
 {
 	const pUser = pSocket == null ? null : pSocket.currentChar;
-	const targetChar = GetCoreCharacterTarget( pSocket, target, 12, rangerClassId );
+	const targetChar = GetCoreCharacterTarget( pSocket, target, 12, GetRangerClassId() );
 	if( targetChar == null ) return;
 	if( !IsValidCoreEnemy( pUser, targetChar ))
 	{
@@ -545,7 +557,7 @@ function onCallback9( pSocket, target )
 function VolleyTarget( primaryTarget, target, pSocket )
 {
 	const pRanger = pSocket == null ? null : pSocket.currentChar;
-	if( !IsActiveCoreClass( pRanger, rangerClassId ) || !ValidateObject( target ) || target.serial == primaryTarget.serial ||
+	if( !IsActiveCoreClass( pRanger, GetRangerClassId() ) || !ValidateObject( target ) || target.serial == primaryTarget.serial ||
 		!IsValidCoreEnemy( pRanger, target ))
 		return false;
 	target.Damage( 12 + Math.floor( pRanger.level / 4 ), 1, pRanger, true );
@@ -571,7 +583,7 @@ function onDamage( damaged, attacker, damageValue, damageType )
 	if( !GetServerSetting( "LevelSystemEnabled" ) || !ValidateObject( damaged ) || damageValue <= 0 )
 		return true;
 
-	if( !damaged.npc && damaged.levelClass == warriorClassId )
+	if( !damaged.npc && damaged.levelClass == GetWarriorClassId() )
 	{
 		let lastStandCharges = Number( damaged.GetTag( "warriorLastStandCharges" ) || 0 );
 		if( Number( damaged.GetTag( "warriorLastStandExpires" ) || 0 ) > GetCurrentClock() && lastStandCharges > 0 )
@@ -595,7 +607,7 @@ function onDamage( damaged, attacker, damageValue, damageType )
 			return false;
 		}
 	}
-	else if( !damaged.npc && damaged.levelClass == mageClassId )
+	else if( !damaged.npc && damaged.levelClass == GetMageClassId() )
 	{
 		let timeWardCharges = Number( damaged.GetTag( "mageTimeWardCharges" ) || 0 );
 		if( Number( damaged.GetTag( "mageTimeWardExpires" ) || 0 ) > GetCurrentClock() && timeWardCharges > 0 )
@@ -622,12 +634,12 @@ function onDamage( damaged, attacker, damageValue, damageType )
 			damaged.UpdateStats( 1 );
 		}
 	}
-	else if( !damaged.npc && damaged.levelClass == rogueClassId && damaged.level >= 25 && RandomNumber( 1, 100 ) <= 12 )
+	else if( !damaged.npc && damaged.levelClass == GetRogueClassId() && damaged.level >= 25 && RandomNumber( 1, 100 ) <= 12 )
 	{
 		damaged.StaticEffect( 0x3728, 10, 10 );
 		return false;
 	}
-	else if( !damaged.npc && damaged.levelClass == rangerClassId && damaged.level >= 25 && damaged.stamina < damaged.maxstamina && RandomNumber( 1, 100 ) <= 20 )
+	else if( !damaged.npc && damaged.levelClass == GetRangerClassId() && damaged.level >= 25 && damaged.stamina < damaged.maxstamina && RandomNumber( 1, 100 ) <= 20 )
 	{
 		damaged.stamina = Math.min( damaged.maxstamina, damaged.stamina + 5 );
 		damaged.UpdateStats( 2 );
@@ -637,7 +649,7 @@ function onDamage( damaged, attacker, damageValue, damageType )
 	if( quarryExpires > GetCurrentClock() && !damaged.GetTempTag( "coreBonusDamageGuard" ) && ValidateObject( attacker ))
 	{
 		const pRanger = CalcCharFromSer( Number( damaged.GetTag( "rangerQuarryCaster" ) || 0 ));
-		if( IsActiveCoreClass( pRanger, rangerClassId ) && attacker.serial == pRanger.serial )
+		if( IsActiveCoreClass( pRanger, GetRangerClassId() ) && attacker.serial == pRanger.serial )
 			QueueCoreBonusDamage( damaged, pRanger, Math.max( 1, Math.floor( damageValue / 5 )), damageType );
 	}
 	return true;
@@ -692,7 +704,7 @@ function onTimer( timerObj, timerID )
 	if( timerID == timerMageArcaneStorm )
 	{
 		let ticks = Number( timerObj.GetTag( "mageArcaneStormTicks" ) || 0 );
-		if( ticks <= 0 || !IsActiveCoreClass( timerObj, mageClassId ))
+		if( ticks <= 0 || !IsActiveCoreClass( timerObj, GetMageClassId() ))
 		{
 			ClearCoreTag( timerObj, "mageArcaneStormTicks" );
 			return;
@@ -714,7 +726,7 @@ function onTimer( timerObj, timerID )
 		const pRogue = CalcCharFromSer( Number( timerObj.GetTag( "rogueDeathMarkCaster" ) || 0 ));
 		ClearCoreTag( timerObj, "rogueDeathMarkCaster" );
 		ClearCoreTag( timerObj, "rogueDeathMarkExpires" );
-		if( IsActiveCoreClass( pRogue, rogueClassId ) && !timerObj.dead && !IsCoreSafeZone( pRogue, timerObj ))
+		if( IsActiveCoreClass( pRogue, GetRogueClassId() ) && !timerObj.dead && !IsCoreSafeZone( pRogue, timerObj ))
 		{
 			timerObj.Damage( 45 + pRogue.level, 7, pRogue, true );
 			timerObj.StaticEffect( 0x374A, 10, 20 );

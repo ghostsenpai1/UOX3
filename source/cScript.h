@@ -358,7 +358,7 @@ public:
 	bool		OnKillExperience( CChar *killer, CChar *killed, UI64 currentAmount, UI16 partySize, UI16 highestPartyLevel, UI64 &newAmount );
 	void		OnLevelChange( CChar *player, UI16 oldLevel, UI16 newLevel, UI08 sourceType, CChar *source );
 	SI08		OnSpellAccess( CChar *caster, SI32 spellId, UI08 spellType );
-	bool		OnNameDisplay( CChar *viewer, CChar *target, const std::string &currentName, COLOUR currentColour, std::string &newName, COLOUR &newColour );
+	bool		OnNameDisplay( CChar *viewer, CChar *target, const std::string &currentName, COLOUR currentColour, std::string &newName, COLOUR &newColour, std::string &newLabel, COLOUR &newLabelColour );
 	void		OnLoginComplete( CSocket *socket, CChar *player );
 	void		OnCorpseCreated( CChar *dead, CItem *corpse );
 

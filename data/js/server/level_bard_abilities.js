@@ -1,9 +1,8 @@
 /// <reference path="../definitions.d.ts" />
 // @ts-check
 
-// Scripted mastery songs for class 7 in dfndata/race/classes.dfn. The icon art
+// Scripted mastery songs for the BARD class in dfndata/race/classes.dfn. The icon art
 // IDs match ClassicUO's bard mastery definitions (0x945 through 0x94A).
-const bardClassId = 7;
 const bardScriptId = 2514;
 const levelSystemScriptId = 2509;
 
@@ -15,7 +14,7 @@ const bardTimerTribulationDamage = 130;
 function IsActiveBard( pUser )
 {
 	return GetServerSetting( "LevelSystemEnabled" ) && ValidateObject( pUser ) && pUser.isChar &&
-		!pUser.npc && !pUser.dead && pUser.levelClass == bardClassId && pUser.socket != null;
+		!pUser.npc && !pUser.dead && pUser.levelClass == GetLevelClassId( "BARD" ) && pUser.socket != null;
 }
 
 function CommitBardAbility( pUser, abilityId )

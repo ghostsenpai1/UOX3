@@ -165,7 +165,7 @@ UI16 CLevelClassAbility::CooldownSeconds() const { return cooldownSeconds; }
 UI16 CLevelClassAbility::ScriptId() const { return scriptId; }
 const std::string &CLevelClassAbility::FunctionName() const { return functionName; }
 
-CLevelClass::CLevelClass() : classId( 0 ), className( "Unselected" ), description( "Choose a class to begin progression." ),
+CLevelClass::CLevelClass() : classId( 0 ), classKey( "UNSELECTED" ), className( "Unselected" ), description( "Choose a class to begin progression." ),
 	healthPerLevel( 0 ), manaPerLevel( 0 ), staminaPerLevel( 0 ), canTame( false )
 {
 	skillTiers.fill( 0 );
@@ -246,7 +246,8 @@ void CLevelClass::Load( UI08 id )
 	{
 		const std::string upperTag = oldstrutil::upper( tag );
 		const std::string data = oldstrutil::trim( oldstrutil::removeTrailing( classSection->GrabData(), "//" ));
-		if( upperTag == "NAME" ) className = data;
+		if( upperTag == "KEY" ) classKey = oldstrutil::upper( data );
+		else if( upperTag == "NAME" ) className = data;
 		else if( upperTag == "DESCRIPTION" ) description = data;
 		else if( upperTag == "HEALTHPERLEVEL" ) healthPerLevel = static_cast<UI16>( std::stoul( data, nullptr, 0 ));
 		else if( upperTag == "MANAPERLEVEL" ) manaPerLevel = static_cast<UI16>( std::stoul( data, nullptr, 0 ));
@@ -267,9 +268,12 @@ void CLevelClass::Load( UI08 id )
 		else if( upperTag == "BANEQUIPLIST" ) LoadEquipmentList( "CLASS EQUIPLIST " + data, false );
 		else if( upperTag == "ABILITY" ) LoadAbility( data );
 	}
+	if( classKey.empty() )
+		classKey = oldstrutil::upper( className );
 }
 
 UI08 CLevelClass::Id() const { return classId; }
+const std::string &CLevelClass::Key() const { return classKey; }
 const std::string &CLevelClass::Name() const { return className; }
 const std::string &CLevelClass::Description() const { return description; }
 UI16 CLevelClass::HealthPerLevel() const { return healthPerLevel; }
@@ -357,9 +361,47 @@ const CLevelClass *cRaces::LevelClass( UI08 classId ) const
 	return ( classId > 0 && classId < levelClasses.size() ? &levelClasses[classId] : nullptr );
 }
 
+UI08 cRaces::LevelClassId( const std::string &identifier ) const
+{
+	const std::string normalizedIdentifier = oldstrutil::upper( oldstrutil::trim( identifier ));
+	if( normalizedIdentifier.empty() )
+		return 0;
+	for( UI08 classId = 1; classId <= LevelClassCount(); ++classId )
+	{
+		const CLevelClass *levelClass = LevelClass( classId );
+		if( levelClass != nullptr && ( levelClass->Key() == normalizedIdentifier || oldstrutil::upper( levelClass->Name() ) == normalizedIdentifier ))
+			return classId;
+	}
+	return 0;
+}
+
 UI08 cRaces::LevelClassCount() const
 {
 	return static_cast<UI08>( levelClasses.size() > 0 ? levelClasses.size() - 1 : 0 );
+}
+
+const std::string &cRaces::LevelSystemSetting( const std::string &propertyName ) const
+{
+	static const std::string emptyValue;
+	const auto setting = levelSystemSettings.find( oldstrutil::upper( oldstrutil::trim( propertyName )));
+	return ( setting == levelSystemSettings.end() ? emptyValue : setting->second );
+}
+
+UI64 cRaces::LevelSystemSettingNumber( const std::string &propertyName, UI64 defaultValue ) const
+{
+	const std::string &setting = LevelSystemSetting( propertyName );
+	if( setting.empty() )
+		return defaultValue;
+	try
+	{
+		size_t parsedLength = 0;
+		const UI64 parsedValue = std::stoull( setting, &parsedLength, 0 );
+		return ( parsedLength == setting.size() ? parsedValue : defaultValue );
+	}
+	catch( const std::exception & )
+	{
+		return defaultValue;
+	}
 }
 
 CLevelProfession *cRaces::LevelProfession( UI08 professionId )
@@ -420,6 +462,18 @@ void cRaces::DefaultInitCombat( void )
 void cRaces::Load()
 {
 	initialized = true;
+	levelSystemSettings.clear();
+	CScriptSection *levelSystemSection = FileLookup->FindEntry( "LEVEL SYSTEM", race_def );
+	if( levelSystemSection != nullptr )
+	{
+		for( std::string tag = levelSystemSection->First(); !levelSystemSection->AtEnd(); tag = levelSystemSection->Next() )
+		{
+			const std::string propertyName = oldstrutil::upper( oldstrutil::trim( tag ));
+			const std::string propertyValue = oldstrutil::trim( oldstrutil::removeTrailing( levelSystemSection->GrabData(), "//" ));
+			if( !propertyName.empty() )
+				levelSystemSettings[propertyName] = propertyValue;
+		}
+	}
 	levelProfessions.clear();
 	professionBySkill.fill( 0 );
 	levelProfessions.emplace_back(); // Profession id 0 is the unlearned state.
@@ -451,6 +505,12 @@ void cRaces::Load()
 			break;
 		levelClasses.emplace_back();
 		levelClasses.back().Load( static_cast<UI08>( classId ));
+		for( UI08 existingId = 1; existingId < classId; ++existingId )
+		{
+			if( levelClasses[existingId].Key() == levelClasses.back().Key() )
+				Console.Warning( oldstrutil::format( "CLASS %u duplicates key '%s' from CLASS %u", classId,
+					levelClasses.back().Key().c_str(), existingId ));
+		}
 	}
 	Console.Print( oldstrutil::format( "Loaded %u level classes", LevelClassCount() ));
 

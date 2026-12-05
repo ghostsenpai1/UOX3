@@ -123,6 +123,8 @@ bool SE_GetCommandLevelVal( JSContext *cx, unsigned argc, JS::Value *vp );
 
 bool SE_GetRaceCount( JSContext *cx, unsigned argc, JS::Value *vp );
 bool SE_GetLevelClassCount( JSContext *cx, unsigned argc, JS::Value *vp );
+bool SE_GetLevelClassId( JSContext *cx, unsigned argc, JS::Value *vp );
+bool SE_GetLevelSystemProperty( JSContext *cx, unsigned argc, JS::Value *vp );
 bool SE_GetLevelClassProperty( JSContext *cx, unsigned argc, JS::Value *vp );
 bool SE_CanLevelClassEquipItem( JSContext *cx, unsigned argc, JS::Value *vp );
 bool SE_GetLevelClassAbilityCount( JSContext *cx, unsigned argc, JS::Value *vp );

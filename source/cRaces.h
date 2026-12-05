@@ -1,6 +1,7 @@
 #ifndef __Races__
 #define __Races__
 #include <unordered_set>
+#include <unordered_map>
 #include <array>
 
 class CLevelProfession
@@ -77,6 +78,7 @@ private:
 	};
 
 	UI08 classId;
+	std::string classKey;
 	std::string className;
 	std::string description;
 	std::array<UI08, ALLSKILLS> skillTiers;
@@ -97,6 +99,7 @@ public:
 	CLevelClass();
 	void Load( UI08 id );
 	UI08 Id() const;
+	const std::string &Key() const;
 	const std::string &Name() const;
 	const std::string &Description() const;
 	UI16 HealthPerLevel() const;
@@ -304,6 +307,7 @@ private:
 	std::vector<CLevelClass>	levelClasses;
 	std::vector<CLevelProfession>	levelProfessions;
 	std::array<UI08, ALLSKILLS>	professionBySkill;
+	std::unordered_map<std::string, std::string>	levelSystemSettings;
 	RACEID			nextUniqueRaceID;
 
 	void			DefaultInitCombat( void );
@@ -334,7 +338,10 @@ public:
 	CRace *			Race( RACEID x );
 	CLevelClass *	LevelClass( UI08 classId );
 	const CLevelClass * LevelClass( UI08 classId ) const;
+	UI08			LevelClassId( const std::string &identifier ) const;
 	UI08			LevelClassCount() const;
+	const std::string & LevelSystemSetting( const std::string &propertyName ) const;
+	UI64			LevelSystemSettingNumber( const std::string &propertyName, UI64 defaultValue ) const;
 	CLevelProfession * LevelProfession( UI08 professionId );
 	const CLevelProfession * LevelProfession( UI08 professionId ) const;
 	const CLevelProfession * ProfessionForSkill( UI08 skillId ) const;

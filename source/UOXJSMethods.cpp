@@ -5341,6 +5341,58 @@ bool CChar_SpendLevelStatPoint( JSContext *cx, unsigned argc, JS::Value* vp )
 }
 
 //o------------------------------------------------------------------------------------------------o
+//| Function    - CChar_GetLevelStatAllocation()
+//| Prototype   - number GetLevelStatAllocation( statId )
+//o------------------------------------------------------------------------------------------------o
+bool CChar_GetLevelStatAllocation( JSContext *cx, unsigned argc, JS::Value* vp )
+{
+	if( argc != 1 )
+	{
+		ScriptError( cx, "GetLevelStatAllocation: Invalid number of arguments (takes 1)" );
+		return false;
+	}
+	auto args = JS::CallArgsFromVp( argc, vp );
+	auto obj = getThis( cx, args );
+	CChar *myChar = GetWrappedObject<CChar>( obj, &UOXChar_class );
+	if( !ValidateObject( myChar ) || !args.get( 0 ).isInt32() )
+	{
+		ScriptError( cx, "GetLevelStatAllocation: invalid character or stat id" );
+		return false;
+	}
+	const SI32 statId = args.get( 0 ).toInt32();
+	if( statId < 0 || statId > 5 )
+	{
+		ScriptError( cx, "GetLevelStatAllocation: stat id must be from 0 through 5" );
+		return false;
+	}
+	args.rval().setInt32( myChar->GetLevelStatAllocation( static_cast<UI08>( statId )));
+	return true;
+}
+
+//o------------------------------------------------------------------------------------------------o
+//| Function    - CChar_ResetLevelStatAllocations()
+//| Prototype   - number ResetLevelStatAllocations( refundPoints )
+//o------------------------------------------------------------------------------------------------o
+bool CChar_ResetLevelStatAllocations( JSContext *cx, unsigned argc, JS::Value* vp )
+{
+	if( argc != 1 )
+	{
+		ScriptError( cx, "ResetLevelStatAllocations: Invalid number of arguments (takes 1)" );
+		return false;
+	}
+	auto args = JS::CallArgsFromVp( argc, vp );
+	auto obj = getThis( cx, args );
+	CChar *myChar = GetWrappedObject<CChar>( obj, &UOXChar_class );
+	if( !ValidateObject( myChar ) || !args.get( 0 ).isBoolean() )
+	{
+		ScriptError( cx, "ResetLevelStatAllocations: invalid character or refund flag" );
+		return false;
+	}
+	args.rval().setInt32( myChar->ResetLevelStatAllocations( args.get( 0 ).toBoolean() ));
+	return true;
+}
+
+//o------------------------------------------------------------------------------------------------o
 //|	Function	-	CChar_SetLevelClass()
 //|	Prototype	-	bool SetLevelClass( classId[, forceChange] )
 //o------------------------------------------------------------------------------------------------o

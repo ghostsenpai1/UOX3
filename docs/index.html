@@ -9585,6 +9585,7 @@ PROFESSIONGAINRATE=1.0</code></pre>
 							<li><strong>PROFESSIONGAINRATE</strong> multiplies profession XP awards.</li>
 						</ul>
 						<p>The full implementation reference is also available in <a href="LevelSystem.md">LevelSystem.md</a>.</p>
+						<p>Level-only balance values are centralized in the <code>[LEVEL SYSTEM]</code> section of <span class="hl">data/dfndata/race/classes.dfn</span>. Shard owners can tune NPC fame scaling, profession and non-combat XP, and level-equipment tiers, chances, names, and slots without recompiling the server.</p>
 					</div>
 				</div> <!-- cd-faq__content -->
 			</li>
@@ -9596,6 +9597,7 @@ PROFESSIONGAINRATE=1.0</code></pre>
 						<p>Classes are loaded from <span class="hl">data/dfndata/race/classes.dfn</span>. The supplied definitions are Warrior, Mage, Rogue, Ranger, Druid, Cleric, and Bard. Class IDs begin at 1 and must remain contiguous. Because the numeric ID is saved on characters, append new classes on a live shard instead of reordering existing definitions.</p>
 <pre><code class="language-javascript">[CLASS 8]
 {
+KEY=PALADIN
 NAME=Paladin
 DESCRIPTION=Armored holy warrior with healing and chivalry.
 HEALTHPERLEVEL=2
@@ -9615,6 +9617,7 @@ OTHERSTART=0
 OTHERCAP=25
 ABILITY=8001
 }</code></pre>
+						<p><strong>KEY</strong> is the stable identifier used by scripts and item class masks. <code>GetLevelClassId("PALADIN")</code> resolves the current numeric ID. Existing characters still save the numeric ID, so reordering a live shard's class sections requires a character-data migration.</p>
 						<p><strong>PRIMARYSKILLS</strong>, <strong>CORESKILLS</strong>, and <strong>SUPPORTSKILLS</strong> assign skill tiers. Unlisted skills use the Other tier. <code>*START</code> values use UOX3 tenths, so <code>300</code> is 30.0 skill. <code>*CAP</code> values are percentages of <strong>SKILLCAPSINGLE</strong>. A character's virtual skill grows linearly between the tier's start and cap over levels 1 through <strong>LEVELCAP</strong>.</p>
 						<p><strong>HEALTHPERLEVEL</strong>, <strong>MANAPERLEVEL</strong>, and <strong>STAMINAPERLEVEL</strong> add class resource growth after level 1. <strong>CANTAME=1</strong> marks a class as a level-mode taming class.</p>
 						<h3>Class Abilities</h3>
@@ -9685,7 +9688,7 @@ EXPERIENCEPERPOINT=100
 				<div class="cd-faq__content">
 					<div class="text-component">
 						<h3>NPC Levels and Difficulty</h3>
-						<p>Combat NPC names show <code>[Level #]</code> and are colored relative to the viewer: gray at 5 or more levels below, green at 2-4 below, yellow from 1 below through 2 above, orange at 3-4 above, and red at 5 or more above. NPC level and base XP use one positional <strong>LEVELSYSTEM</strong> property:</p>
+						<p>Combat NPC names show a separate <code>[Level #]</code> line colored relative to the viewer: gray at 5 or more levels below, green at 2-4 below, yellow from 1 below through 2 above, orange at 3-4 above, and red at 5 or more above. The NPC's name keeps its normal notoriety hue. NPC level and base XP use one positional <strong>LEVELSYSTEM</strong> property:</p>
 <pre><code class="language-javascript">LEVELSYSTEM=35,1200</code></pre>
 						<p>The positions are level and base XP. Use <code>-1</code> to derive the normal value from fame or <strong>LEVELKILLXPPERLEVEL</strong>; use <code>0</code> to hide the level or prevent an XP reward. Parsed values are saved as native NPC state. <strong>LEVEL</strong>, <code>CUSTOMINTTAG=npcLevel</code>, and <code>CUSTOMINTTAG=levelXP</code> remain temporary migration aliases. Vendors, guards, quest NPCs, training dummies, tamed creatures, summons, and invulnerable NPCs keep their normal names.</p>
 						<h3>Experience</h3>

@@ -2323,6 +2323,8 @@ void CSocket::ShowCharName( CChar *i, bool showSer )
 	}
 
 	COLOUR charNameColour = GetFlagColour( mChar, i );
+	std::string charNameLabel;
+	COLOUR charNameLabelColour = charNameColour;
 	// Viewer-attached scripts may customize the final single-click name and hue.
 	// This keeps level labels, faction markers, disguise systems, and similar UI
 	// policy out of the packet layer while retaining the normal name assembly.
@@ -2333,39 +2335,53 @@ void CSocket::ShowCharName( CChar *i, bool showSer )
 		{
 			std::string modifiedName;
 			COLOUR modifiedColour = charNameColour;
-			if( toExecute->OnNameDisplay( mChar, i, charName, charNameColour, modifiedName, modifiedColour ))
+			std::string modifiedLabel;
+			COLOUR modifiedLabelColour = charNameLabelColour;
+			if( toExecute->OnNameDisplay( mChar, i, charName, charNameColour, modifiedName, modifiedColour, modifiedLabel, modifiedLabelColour ))
 			{
 				charName = modifiedName;
 				charNameColour = modifiedColour;
+				if( !modifiedLabel.empty() )
+				{
+					charNameLabel = modifiedLabel;
+					charNameLabelColour = modifiedLabelColour;
+				}
 			}
 		}
 	}
 
-	if( cwmWorldState->ServerData()->UseUnicodeMessages() )
+	auto sendNameLine = [this, i, mChar]( const std::string &text, COLOUR colour )
 	{
-		CPUnicodeMessage unicodeMessage;
-		unicodeMessage.Message( charName );
-		unicodeMessage.Font( FNT_NORMAL );
-		unicodeMessage.Colour( charNameColour );
-		unicodeMessage.Type( SYSTEM );
-		unicodeMessage.Language( "ENG" );
-		unicodeMessage.Name( "System" );
-		unicodeMessage.ID( INVALIDID );
-		unicodeMessage.Serial( i->GetSerial() );
-		Send( &unicodeMessage );
-	}
-	else
-	{
-		CSpeechEntry& toAdd = SpeechSys->Add();
-		toAdd.Speech( charName );
-		toAdd.Font( FNT_NORMAL );
-		toAdd.Speaker( i->GetSerial() );
-		toAdd.SpokenTo( mChar->GetSerial() );
-		toAdd.Colour( charNameColour );
-		toAdd.Type( SYSTEM );
-		toAdd.At( cwmWorldState->GetUICurrentTime() );
-		toAdd.TargType( SPTRG_ONLYRECEIVER );
-	}
+		if( cwmWorldState->ServerData()->UseUnicodeMessages() )
+		{
+			CPUnicodeMessage unicodeMessage;
+			unicodeMessage.Message( text );
+			unicodeMessage.Font( FNT_NORMAL );
+			unicodeMessage.Colour( colour );
+			unicodeMessage.Type( SYSTEM );
+			unicodeMessage.Language( "ENG" );
+			unicodeMessage.Name( "System" );
+			unicodeMessage.ID( INVALIDID );
+			unicodeMessage.Serial( i->GetSerial() );
+			Send( &unicodeMessage );
+		}
+		else
+		{
+			CSpeechEntry& toAdd = SpeechSys->Add();
+			toAdd.Speech( text );
+			toAdd.Font( FNT_NORMAL );
+			toAdd.Speaker( i->GetSerial() );
+			toAdd.SpokenTo( mChar->GetSerial() );
+			toAdd.Colour( colour );
+			toAdd.Type( SYSTEM );
+			toAdd.At( cwmWorldState->GetUICurrentTime() );
+			toAdd.TargType( SPTRG_ONLYRECEIVER );
+		}
+	};
+
+	if( !charNameLabel.empty() )
+		sendNameLine( charNameLabel, charNameLabelColour );
+	sendNameLine( charName, charNameColour );
 }
 
 //o------------------------------------------------------------------------------------------------o

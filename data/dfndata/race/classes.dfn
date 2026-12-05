@@ -17,8 +17,41 @@
 // CANTAME grants access to level-gated animal taming while level mode is active.
 //=============================================================================
 
+[LEVEL SYSTEM]
+{
+// NPCs without an explicit LEVEL derive one from fame using this divisor.
+NPCFAMEPERLEVEL=300
+
+// Profession progress for orange, yellow and green recipes, followed by the
+// divisor that converts awarded profession XP into character XP.
+PROFESSIONXPORANGE=300
+PROFESSIONXPYELLOW=200
+PROFESSIONXPGREEN=100
+PROFESSIONCHARACTERXPDIVISOR=10
+
+// Non-combat rewards are percentages of the player's next-level XP step.
+EXPLORATIONXPPERCENT=2
+OBJECTIVEXPPERCENT=5
+ESCORTWAYPOINTXPPERCENT=3
+QUESTXPCOLLECT=15
+QUESTXPSTANDARD=20
+QUESTXPESCORT=25
+QUESTXPMULTI=30
+
+// Level-equipment DFN sections use levelgear_<class key>_<slot>_<level>.
+GEARSLOTS=WEAPON,CHEST,HEAD
+GEARTIERCOUNT=6
+GEARTIER1=5,2,Recruit
+GEARTIER2=10,3,Adventurer
+GEARTIER3=20,4,Dungeon
+GEARTIER4=30,6,Veteran
+GEARTIER5=40,10,Heroic
+GEARTIER6=50,18,Mythic
+}
+
 [CLASS 1]
 {
+KEY=WARRIOR
 NAME=Warrior
 DESCRIPTION=Durable melee fighter with strong weapons, tactics and parrying.
 HEALTHPERLEVEL=2
@@ -47,6 +80,7 @@ ABILITY=1008
 
 [CLASS 2]
 {
+KEY=MAGE
 NAME=Mage
 DESCRIPTION=Spellcaster built around magery, evaluation and meditation.
 HEALTHPERLEVEL=0
@@ -75,6 +109,7 @@ ABILITY=2008
 
 [CLASS 3]
 {
+KEY=ROGUE
 NAME=Rogue
 DESCRIPTION=Fast infiltrator using fencing, stealth and poison.
 HEALTHPERLEVEL=1
@@ -103,6 +138,7 @@ ABILITY=3008
 
 [CLASS 4]
 {
+KEY=RANGER
 NAME=Ranger
 DESCRIPTION=Ranged hunter and dedicated animal tamer with strong tracking and survival.
 CANTAME=1
@@ -132,6 +168,7 @@ ABILITY=4008
 
 [CLASS 5]
 {
+KEY=DRUID
 NAME=Druid
 DESCRIPTION=Nature caster using healing, control, summons, travel and elemental magic.
 HEALTHPERLEVEL=1
@@ -168,6 +205,7 @@ ABILITY=5016
 
 [CLASS 6]
 {
+KEY=CLERIC
 NAME=Cleric
 DESCRIPTION=Divine battle healer using restoration, holy protection and judgment.
 HEALTHPERLEVEL=1
@@ -200,6 +238,7 @@ ABILITY=6012
 
 [CLASS 7]
 {
+KEY=BARD
 NAME=Bard
 DESCRIPTION=Musical support specialist using inspiration, peace, provocation and discord.
 HEALTHPERLEVEL=1

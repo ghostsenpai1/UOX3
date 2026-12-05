@@ -2606,6 +2606,44 @@ bool SE_GetLevelClassCount( JSContext *cx, unsigned int argc, JS::Value *vp )
 }
 
 //o------------------------------------------------------------------------------------------------o
+//| Function	- SE_GetLevelClassId()
+//o------------------------------------------------------------------------------------------------o
+//| Purpose		- Resolves a stable class key or display name to its current numeric id
+//o------------------------------------------------------------------------------------------------o
+bool SE_GetLevelClassId( JSContext *cx, unsigned int argc, JS::Value *vp )
+{
+	auto args = JS::CallArgsFromVp( argc, vp );
+	args.rval().setInt32( 0 );
+	if( argc != 1 || !args.get( 0 ).isString() )
+	{
+		ScriptError( cx, "GetLevelClassId: expected a class key or name" );
+		return false;
+	}
+	args.rval().setInt32( Races->LevelClassId( JS_GetStringBytes( cx, args.get( 0 ))));
+	return true;
+}
+
+//o------------------------------------------------------------------------------------------------o
+//| Function	- SE_GetLevelSystemProperty()
+//o------------------------------------------------------------------------------------------------o
+//| Purpose		- Returns one shard-tunable value from the [LEVEL SYSTEM] DFN section
+//o------------------------------------------------------------------------------------------------o
+bool SE_GetLevelSystemProperty( JSContext *cx, unsigned int argc, JS::Value *vp )
+{
+	auto args = JS::CallArgsFromVp( argc, vp );
+	args.rval().setNull();
+	if( argc != 1 || !args.get( 0 ).isString() )
+	{
+		ScriptError( cx, "GetLevelSystemProperty: expected a property name" );
+		return false;
+	}
+	const std::string &value = Races->LevelSystemSetting( JS_GetStringBytes( cx, args.get( 0 )));
+	if( !value.empty() )
+		args.rval().setString( JS_NewStringCopyZ( cx, value.c_str() ));
+	return true;
+}
+
+//o------------------------------------------------------------------------------------------------o
 //| Function	-	SE_GetLevelClassProperty()
 //o------------------------------------------------------------------------------------------------o
 //| Purpose		-	Returns a named property from a data-defined level class
@@ -2629,7 +2667,8 @@ bool SE_GetLevelClassProperty( JSContext *cx, unsigned int argc, JS::Value *vp )
 
 	const std::string propertyName = oldstrutil::upper( JS_GetStringBytes( cx, args.get( 1 )));
 	std::string stringValue;
-	if( propertyName == "NAME" ) stringValue = levelClass->Name();
+	if( propertyName == "KEY" ) stringValue = levelClass->Key();
+	else if( propertyName == "NAME" ) stringValue = levelClass->Name();
 	else if( propertyName == "DESCRIPTION" ) stringValue = levelClass->Description();
 	else if( propertyName == "PRIMARYSKILLS" ) stringValue = levelClass->SkillList( 3 );
 	else if( propertyName == "CORESKILLS" ) stringValue = levelClass->SkillList( 2 );
