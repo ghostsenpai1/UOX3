@@ -123,6 +123,8 @@ bool SE_GetCommandLevelVal( JSContext *cx, unsigned argc, JS::Value *vp );
 
 bool SE_GetRaceCount( JSContext *cx, unsigned argc, JS::Value *vp );
 bool SE_GetLevelClassCount( JSContext *cx, unsigned argc, JS::Value *vp );
+bool SE_GetSkillCount( JSContext *cx, unsigned argc, JS::Value *vp );
+bool SE_GetSkillName( JSContext *cx, unsigned argc, JS::Value *vp );
 bool SE_GetLevelClassId( JSContext *cx, unsigned argc, JS::Value *vp );
 bool SE_GetLevelSystemProperty( JSContext *cx, unsigned argc, JS::Value *vp );
 bool SE_GetLevelClassProperty( JSContext *cx, unsigned argc, JS::Value *vp );

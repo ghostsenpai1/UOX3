@@ -1071,9 +1071,19 @@ bool DropOnNPC( CSocket *mSock, CChar *mChar, CChar *targNPC, CItem *i )
 		}
 		else if( i->GetId() == 0x0EED ) // They gave the NPC gold
 		{
-			if( cwmWorldState->ServerData()->LevelSystemEnabled() )
+			const UI08 trainedIn = targNPC->GetTrainingPlayerIn();
+			bool allowTraining = true;
+			for( const auto scriptTrigger : mChar->GetScriptTriggers() )
 			{
-				targNPC->TextMessage( mSock, 1197, TALK, false ); // Skill training is disabled in level mode.
+				cScript *script = JSMapping->GetScript( scriptTrigger );
+				if( script != nullptr && script->OnSkillTrainAttempt( mChar, targNPC, trainedIn, i->GetAmount() ) == 0 )
+				{
+					allowTraining = false;
+					break;
+				}
+			}
+			if( !allowTraining )
+			{
 				mSock->TempObj( nullptr );
 				targNPC->SetTrainingPlayerIn( 0xFF );
 				dropResult = 1;
@@ -1081,7 +1091,6 @@ bool DropOnNPC( CSocket *mSock, CChar *mChar, CChar *targNPC, CItem *i )
 			else
 			{
 				targNPC->TextMessage( mSock, 1198, TALK, false ); // I thank thee for thy payment. That should give thee a good start on thy way. Farewell!
-				UI08 trainedIn = targNPC->GetTrainingPlayerIn();
 				UI16 oldskill = mChar->GetBaseSkill( trainedIn );
 				mChar->SetBaseSkill( static_cast<UI16>( mChar->GetBaseSkill( trainedIn ) + i->GetAmount() ), trainedIn );
 				if( mChar->GetBaseSkill( trainedIn ) > 250 )

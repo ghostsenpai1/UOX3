@@ -170,6 +170,8 @@ createdOn( DEFPLAYER_CREATEDON ), npcGuildJoined( DEFPLAYER_NPCGUILDJOINED ), pl
 experience( DEFPLAYER_EXPERIENCE ), unspentStatPoints( DEFPLAYER_UNSPENTSTATPOINTS )
 {
 	levelStatAllocations.fill( 0 );
+	skillOverrides.fill( 0 );
+	activeSkillOverrides.reset();
 	//memset( &lockState[0],		0, sizeof( UI08 )		* (INTELLECT+1) );
 	// Changed to the following, as only the 15?16? first lockStates would get initialized or whanot
 	memset( &lockState[0],		0, sizeof( lockState ));
@@ -2195,9 +2197,9 @@ SKILLVAL CChar::GetBaseSkill( UI08 skillToGet ) const
 	SKILLVAL rVal = 0;
 	if( skillToGet < ALLSKILLS )
 	{
-		if( IsValidPlayer() && cwmWorldState->ServerData()->LevelSystemEnabled() )
+		if( HasSkillOverride( skillToGet ))
 		{
-			rVal = GetLevelSkillValue( skillToGet );
+			rVal = GetSkillOverride( skillToGet );
 		}
 		else
 		{
@@ -2249,8 +2251,8 @@ SKILLVAL CChar::GetSkill( UI08 skillToGet ) const
 	SKILLVAL rVal = 0;
 	if( skillToGet <= INTELLECT )
 	{
-		rVal			= ( IsValidPlayer() && skillToGet < ALLSKILLS && cwmWorldState->ServerData()->LevelSystemEnabled() ) ?
-			GetLevelSkillValue( skillToGet ) : skill[skillToGet];
+		rVal			= ( skillToGet < ALLSKILLS && HasSkillOverride( skillToGet )) ?
+			GetSkillOverride( skillToGet ) : skill[skillToGet];
 		SI32 modifier	= Races->DamageFromSkill( skillToGet, race );
 		if( modifier != 0 )
 		{
@@ -2693,6 +2695,8 @@ void CChar::CopyData( CChar *target )
 	{
 		target->mPlayer->levelStatAllocations = mPlayer->levelStatAllocations;
 		target->mPlayer->professions = mPlayer->professions;
+		target->mPlayer->skillOverrides = mPlayer->skillOverrides;
+		target->mPlayer->activeSkillOverrides = mPlayer->activeSkillOverrides;
 	}
 	target->SetGuildTitle( guildTitle );
 	target->SetGuildFealty( guildFealty );
@@ -6752,8 +6756,18 @@ auto CChar::SetLevelClass( UI08 newValue, bool forceChange ) -> bool
 	if( !forceChange && ( newValue == CC_NONE || mPlayer->levelClass != CC_NONE ))
 		return false;
 
+	const UI08 oldValue = mPlayer->levelClass;
 	mPlayer->levelClass = newValue;
 	UpdateRegion();
+	if( oldValue != newValue )
+	{
+		for( const auto scriptTrigger : GetScriptTriggers() )
+		{
+			cScript *script = JSMapping->GetScript( scriptTrigger );
+			if( script != nullptr )
+				script->OnLevelClassChange( this, oldValue, newValue );
+		}
+	}
 	return true;
 }
 
@@ -6777,7 +6791,36 @@ auto CChar::GetExperienceRequiredForLevel( UI16 targetLevel ) const -> UI64
 		return 0;
 
 	const UI64 completedLevels = static_cast<UI64>( targetLevel - 1 );
-	return static_cast<UI64>( cwmWorldState->ServerData()->LevelBaseExperience() ) * completedLevels * ( completedLevels + 1 ) / 2;
+	UI64 requiredExperience = static_cast<UI64>( cwmWorldState->ServerData()->LevelBaseExperience() ) * completedLevels * ( completedLevels + 1 ) / 2;
+	for( const auto scriptTrigger : GetScriptTriggers() )
+	{
+		cScript *script = JSMapping->GetScript( scriptTrigger );
+		if( script != nullptr )
+		{
+			UI64 modifiedExperience = requiredExperience;
+			if( script->OnExperienceRequired( const_cast<CChar *>( this ), targetLevel, requiredExperience, modifiedExperience ))
+				requiredExperience = modifiedExperience;
+		}
+	}
+	return std::max<UI64>( 1, requiredExperience );
+}
+
+auto CChar::GetLevelStatPointAward( UI16 oldLevel, UI16 newLevel ) const -> UI32
+{
+	if( !IsValidPlayer() || newLevel <= oldLevel )
+		return 0;
+	UI32 points = static_cast<UI32>( newLevel - oldLevel ) * cwmWorldState->ServerData()->LevelStatPointsPerLevel();
+	for( const auto scriptTrigger : GetScriptTriggers() )
+	{
+		cScript *script = JSMapping->GetScript( scriptTrigger );
+		if( script != nullptr )
+		{
+			UI32 modifiedPoints = points;
+			if( script->OnLevelStatPoints( const_cast<CChar *>( this ), oldLevel, newLevel, points, modifiedPoints ))
+				points = modifiedPoints;
+		}
+	}
+	return points;
 }
 
 auto CChar::GetExperienceToNextLevel() const -> UI64
@@ -6900,7 +6943,10 @@ auto CChar::AddExperience( UI64 amount, UI08 sourceType, CChar *source ) -> UI16
 	{
 		++mPlayer->level;
 		++levelsGained;
-		const UI32 newPoints = static_cast<UI32>( mPlayer->unspentStatPoints ) + cwmWorldState->ServerData()->LevelStatPointsPerLevel();
+	}
+	if( levelsGained > 0 )
+	{
+		const UI32 newPoints = static_cast<UI32>( mPlayer->unspentStatPoints ) + GetLevelStatPointAward( startingLevel, mPlayer->level );
 		mPlayer->unspentStatPoints = static_cast<UI16>( std::min<UI32>( newPoints, std::numeric_limits<UI16>::max() ));
 	}
 
@@ -6908,23 +6954,7 @@ auto CChar::AddExperience( UI64 amount, UI08 sourceType, CChar *source ) -> UI16
 		mPlayer->experience = GetExperienceRequiredForLevel( levelCap );
 
 	if( mPlayer->socket != nullptr )
-	{
 		mPlayer->socket->SysMessage( "You gain " + std::to_string( amount ) + " experience." );
-		if( levelsGained > 0 )
-		{
-			mPlayer->socket->SysMessage( "You have reached level " + std::to_string( mPlayer->level ) + "." );
-			const CLevelClass *levelClass = Races->LevelClass( GetLevelClass() );
-			if( levelClass != nullptr )
-			{
-				for( UI16 abilityIndex = 0; abilityIndex < levelClass->AbilityCount(); ++abilityIndex )
-				{
-					const CLevelClassAbility *ability = levelClass->Ability( abilityIndex );
-					if( ability != nullptr && ability->RequiredLevel() > startingLevel && ability->RequiredLevel() <= mPlayer->level )
-						mPlayer->socket->SysMessage( "New class ability unlocked: " + ability->Name() + "." );
-				}
-			}
-		}
-	}
 
 	UpdateRegion();
 	if( levelsGained > 0 )
@@ -6937,6 +6967,44 @@ auto CChar::AddExperience( UI64 amount, UI08 sourceType, CChar *source ) -> UI16
 		}
 	}
 	return levelsGained;
+}
+
+auto CChar::RemoveExperience( UI64 amount, bool allowLevelLoss, UI08 sourceType, CChar *source ) -> UI64
+{
+	if( !IsValidPlayer() || !cwmWorldState->ServerData()->LevelSystemEnabled() || GetLevelClass() == CC_NONE || amount == 0 )
+		return 0;
+
+	const UI64 oldExperience = mPlayer->experience;
+	const UI16 oldLevel = mPlayer->level;
+	UI64 newExperience = ( amount >= oldExperience ? 0 : oldExperience - amount );
+	if( !allowLevelLoss )
+	{
+		// Preserve the current level and discard any part of the requested loss
+		// that would cross its cumulative XP threshold.
+		const UI64 levelFloor = std::min<UI64>( oldExperience, GetExperienceRequiredForLevel( oldLevel ));
+		newExperience = std::max<UI64>( newExperience, levelFloor );
+	}
+
+	UI16 newLevel = oldLevel;
+	if( allowLevelLoss )
+	{
+		while( newLevel > 1 && newExperience < GetExperienceRequiredForLevel( newLevel ))
+			--newLevel;
+	}
+
+	mPlayer->experience = newExperience;
+	mPlayer->level = newLevel;
+	UpdateRegion();
+	if( newLevel != oldLevel )
+	{
+		for( const auto scriptTrigger : GetScriptTriggers() )
+		{
+			cScript *script = JSMapping->GetScript( scriptTrigger );
+			if( script != nullptr )
+				script->OnLevelChange( this, oldLevel, newLevel, sourceType, source );
+		}
+	}
+	return oldExperience - newExperience;
 }
 
 auto CChar::SpendLevelStatPoint( UI08 statId ) -> bool
@@ -7015,11 +7083,20 @@ auto CChar::SetLevelProgress( UI16 newLevel ) -> bool
 	mPlayer->experience = GetExperienceRequiredForLevel( targetLevel );
 	if( targetLevel > oldLevel )
 	{
-		const UI32 earnedPoints = static_cast<UI32>( targetLevel - oldLevel ) * cwmWorldState->ServerData()->LevelStatPointsPerLevel();
+		const UI32 earnedPoints = GetLevelStatPointAward( oldLevel, targetLevel );
 		const UI32 newPoints = static_cast<UI32>( mPlayer->unspentStatPoints ) + earnedPoints;
 		mPlayer->unspentStatPoints = static_cast<UI16>( std::min<UI32>( newPoints, std::numeric_limits<UI16>::max() ));
 	}
 	UpdateRegion();
+	if( targetLevel != oldLevel )
+	{
+		for( const auto scriptTrigger : GetScriptTriggers() )
+		{
+			cScript *script = JSMapping->GetScript( scriptTrigger );
+			if( script != nullptr )
+				script->OnLevelChange( this, oldLevel, targetLevel, EXPERIENCESOURCE_GM, nullptr );
+		}
+	}
 	return true;
 }
 
@@ -7028,12 +7105,32 @@ auto CChar::ResetLevelProgress( bool clearClass ) -> void
 	if( !IsValidPlayer() )
 		return;
 
+	const UI16 oldLevel = mPlayer->level;
+	const UI08 oldClass = mPlayer->levelClass;
 	mPlayer->level = 1;
 	mPlayer->experience = 0;
 	mPlayer->unspentStatPoints = 0;
 	if( clearClass )
 		mPlayer->levelClass = CC_NONE;
 	UpdateRegion();
+	if( oldClass != mPlayer->levelClass )
+	{
+		for( const auto scriptTrigger : GetScriptTriggers() )
+		{
+			cScript *script = JSMapping->GetScript( scriptTrigger );
+			if( script != nullptr )
+				script->OnLevelClassChange( this, oldClass, mPlayer->levelClass );
+		}
+	}
+	if( oldLevel != mPlayer->level )
+	{
+		for( const auto scriptTrigger : GetScriptTriggers() )
+		{
+			cScript *script = JSMapping->GetScript( scriptTrigger );
+			if( script != nullptr )
+				script->OnLevelChange( this, oldLevel, mPlayer->level, EXPERIENCESOURCE_GM, nullptr );
+		}
+	}
 }
 
 namespace
@@ -7051,19 +7148,31 @@ namespace
 	}
 }
 
-auto CChar::GetLevelSkillValue( UI08 skillToGet ) const -> SKILLVAL
+auto CChar::HasSkillOverride( UI08 skillToGet ) const -> bool
 {
-	if( !IsValidPlayer() || skillToGet >= ALLSKILLS )
-		return 0;
+	return IsValidPlayer() && skillToGet < ALLSKILLS && mPlayer->activeSkillOverrides.test( skillToGet );
+}
 
-	if( cwmWorldState->ServerData()->LevelSystemCrafting() && Races->ProfessionForSkill( skillToGet ) != nullptr )
-		return GetProfessionSkillValue( skillToGet );
+auto CChar::GetSkillOverride( UI08 skillToGet ) const -> SKILLVAL
+{
+	return ( HasSkillOverride( skillToGet ) ? mPlayer->skillOverrides[skillToGet] : 0 );
+}
 
-	if( GetLevelClass() == CC_NONE )
-		return 0;
+auto CChar::SetSkillOverride( UI08 skillToSet, SKILLVAL value ) -> bool
+{
+	if( !IsValidPlayer() || skillToSet >= ALLSKILLS )
+		return false;
+	mPlayer->skillOverrides[skillToSet] = value;
+	mPlayer->activeSkillOverrides.set( skillToSet );
+	return true;
+}
 
-	const CLevelClass *levelClass = Races->LevelClass( GetLevelClass() );
-	return ( levelClass == nullptr ? 0 : levelClass->SkillValue( skillToGet, GetLevel(), cwmWorldState->ServerData()->LevelCap(), cwmWorldState->ServerData()->ServerSkillCapStatus() ));
+auto CChar::ClearSkillOverrides() -> void
+{
+	if( !IsValidPlayer() )
+		return;
+	mPlayer->skillOverrides.fill( 0 );
+	mPlayer->activeSkillOverrides.reset();
 }
 
 auto CChar::GetProfessionCount() const -> UI08
@@ -7125,6 +7234,7 @@ auto CChar::LearnProfession( UI08 professionId, bool forceLearn ) -> bool
 
 	mPlayer->professions.push_back({ professionId, 0 });
 	UpdateRegion();
+	NotifyProfessionChange( professionId, 0, definition->StartValue(), 0 );
 	return true;
 }
 
@@ -7138,8 +7248,11 @@ auto CChar::ForgetProfession( UI08 professionId ) -> bool
 	} );
 	if( profession == mPlayer->professions.end() )
 		return false;
+	const CLevelProfession *definition = Races->LevelProfession( professionId );
+	const SKILLVAL oldValue = ( definition == nullptr ? 0 : definition->ProficiencyFromExperience( profession->experience ));
 	mPlayer->professions.erase( profession );
 	UpdateRegion();
+	NotifyProfessionChange( professionId, oldValue, 0, 0 );
 	return true;
 }
 
@@ -7147,8 +7260,15 @@ auto CChar::ResetProfessions() -> void
 {
 	if( IsValidPlayer() )
 	{
+		const auto oldProfessions = mPlayer->professions;
 		mPlayer->professions.clear();
 		UpdateRegion();
+		for( const auto &profession : oldProfessions )
+		{
+			const CLevelProfession *definition = Races->LevelProfession( profession.professionId );
+			NotifyProfessionChange( profession.professionId,
+				( definition == nullptr ? 0 : definition->ProficiencyFromExperience( profession.experience )), 0, 0 );
+		}
 	}
 }
 
@@ -7177,12 +7297,28 @@ auto CChar::SetProfessionExperience( UI08 professionId, UI64 experience, bool fo
 	{
 		if( profession.professionId == professionId )
 		{
+			const UI64 oldExperience = profession.experience;
+			const SKILLVAL oldValue = definition->ProficiencyFromExperience( oldExperience );
 			profession.experience = std::min<UI64>( experience, definition->MaxExperience() );
+			const SKILLVAL newValue = definition->ProficiencyFromExperience( profession.experience );
 			UpdateRegion();
+			if( oldExperience != profession.experience || oldValue != newValue )
+				NotifyProfessionChange( professionId, oldValue, newValue,
+					( profession.experience > oldExperience ? profession.experience - oldExperience : 0 ));
 			return true;
 		}
 	}
 	return false;
+}
+
+auto CChar::NotifyProfessionChange( UI08 professionId, SKILLVAL oldValue, SKILLVAL newValue, UI64 amount ) -> void
+{
+	for( const auto scriptTrigger : GetScriptTriggers() )
+	{
+		cScript *script = JSMapping->GetScript( scriptTrigger );
+		if( script != nullptr )
+			script->OnProfessionChange( this, professionId, oldValue, newValue, amount );
+	}
 }
 
 auto CChar::GetProfessionProficiency( UI08 professionId ) const -> SKILLVAL
@@ -7197,12 +7333,6 @@ auto CChar::SetProfessionProficiency( UI08 professionId, SKILLVAL proficiency, b
 	return ( definition != nullptr ? SetProfessionExperience( professionId, definition->ExperienceForProficiency( proficiency ), forceLearn ) : false );
 }
 
-auto CChar::GetProfessionSkillValue( UI08 skillToGet ) const -> SKILLVAL
-{
-	const CLevelProfession *definition = Races->ProfessionForSkill( skillToGet );
-	return ( definition == nullptr ? 0 : GetProfessionProficiency( definition->Id() ));
-}
-
 auto CChar::AddProfessionExperience( UI08 skillId, UI16 minSkill, UI16 maxSkill ) -> UI64
 {
 	if( !IsValidPlayer() || !cwmWorldState->ServerData()->LevelSystemEnabled() || !cwmWorldState->ServerData()->LevelSystemCrafting() )
@@ -7215,21 +7345,32 @@ auto CChar::AddProfessionExperience( UI08 skillId, UI16 minSkill, UI16 maxSkill 
 	const SKILLVAL currentValue = GetProfessionProficiency( definition->Id() );
 	const SKILLVAL difficultyMinimum = std::min<SKILLVAL>( minSkill, definition->MaxValue() );
 	const SKILLVAL difficultyMaximum = std::min<SKILLVAL>( std::max<UI16>( maxSkill, minSkill + 1 ), definition->MaxValue() );
-	if( currentValue < difficultyMinimum || currentValue >= difficultyMaximum || currentValue >= definition->MaxValue() )
-		return 0;
+	UI64 experienceAward = 0;
+	if( currentValue >= difficultyMinimum && currentValue < difficultyMaximum && currentValue < definition->MaxValue() )
+	{
+		const UI32 difficultyRange = std::max<UI32>( 1, difficultyMaximum - difficultyMinimum );
+		const UI32 progressInRange = currentValue - difficultyMinimum;
+		UI64 baseExperience = Races->LevelSystemSettingNumber( "PROFESSIONXPGREEN", 100 );
+		if( progressInRange * 3 < difficultyRange )
+			baseExperience = Races->LevelSystemSettingNumber( "PROFESSIONXPORANGE", 300 );
+		else if( progressInRange * 3 < difficultyRange * 2 )
+			baseExperience = Races->LevelSystemSettingNumber( "PROFESSIONXPYELLOW", 200 );
+		const R64 scaledExperience = static_cast<R64>( baseExperience ) * cwmWorldState->ServerData()->ProfessionGainRate();
+		if( scaledExperience > 0.0 )
+			experienceAward = static_cast<UI64>( std::llround( scaledExperience ));
+	}
 
-	const UI32 difficultyRange = std::max<UI32>( 1, difficultyMaximum - difficultyMinimum );
-	const UI32 progressInRange = currentValue - difficultyMinimum;
-	UI64 baseExperience = Races->LevelSystemSettingNumber( "PROFESSIONXPGREEN", 100 );
-	if( progressInRange * 3 < difficultyRange )
-		baseExperience = Races->LevelSystemSettingNumber( "PROFESSIONXPORANGE", 300 );
-	else if( progressInRange * 3 < difficultyRange * 2 )
-		baseExperience = Races->LevelSystemSettingNumber( "PROFESSIONXPYELLOW", 200 );
-
-	const R64 scaledExperience = static_cast<R64>( baseExperience ) * cwmWorldState->ServerData()->ProfessionGainRate();
-	if( scaledExperience <= 0.0 )
-		return 0;
-	const UI64 experienceAward = static_cast<UI64>( std::llround( scaledExperience ));
+	for( const auto scriptTrigger : GetScriptTriggers() )
+	{
+		cScript *script = JSMapping->GetScript( scriptTrigger );
+		if( script != nullptr )
+		{
+			UI64 modifiedAward = experienceAward;
+			if( script->OnProfessionExperience( this, definition->Id(), skillId, difficultyMinimum, difficultyMaximum,
+				currentValue, experienceAward, modifiedAward ))
+				experienceAward = modifiedAward;
+		}
+	}
 	if( experienceAward == 0 )
 		return 0;
 
@@ -10503,16 +10644,16 @@ void CChar::Die( CChar *attacker, bool doRepsys )
 			}
 		}
 
-		// Level-system experience is awarded for unowned NPC kills. Pet and summon
-		// damage is credited to the owning player; PvP and owned NPC kills do not pay XP.
-		if( cwmWorldState->ServerData()->LevelSystemEnabled() && IsNpc() && !IsTamed() && !ValidateObject( GetOwnerObj() ))
+		// Unowned NPC kills expose generic reward context to the credited player's
+		// scripts. Scripts may distribute rewards themselves and return zero, or
+		// return an amount for the built-in character-XP distribution fallback.
+		if( IsNpc() && !IsTamed() && !ValidateObject( GetOwnerObj() ))
 		{
 			CChar *experienceRecipient = attacker;
 			if( attacker->IsNpc() && ValidateObject( attacker->GetOwnerObj() ) && !attacker->GetOwnerObj()->IsNpc() )
 				experienceRecipient = attacker->GetOwnerObj();
 
-			if( ValidateObject( experienceRecipient ) && !experienceRecipient->IsNpc() && experienceRecipient != this &&
-				experienceRecipient->GetLevelClass() != CC_NONE )
+			if( ValidateObject( experienceRecipient ) && !experienceRecipient->IsNpc() && experienceRecipient != this )
 			{
 				const UI64 experienceReward = GetExperienceReward();
 
@@ -10523,7 +10664,7 @@ void CChar::Die( CChar *attacker, bool doRepsys )
 					for( CPartyEntry *entry : *recipientParty->MemberList() )
 					{
 						CChar *partyMember = ( entry != nullptr ? entry->Member() : nullptr );
-						if( ValidateObject( partyMember ) && !partyMember->IsNpc() && partyMember->GetLevelClass() != CC_NONE && partyMember->GetSocket() != nullptr &&
+						if( ValidateObject( partyMember ) && !partyMember->IsNpc() && partyMember->GetSocket() != nullptr &&
 							partyMember->WorldNumber() == WorldNumber() && partyMember->GetInstanceId() == GetInstanceId() &&
 							ObjInRange( partyMember, this, DIST_SAMESCREEN ))
 						{

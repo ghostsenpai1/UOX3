@@ -136,8 +136,17 @@ enum ScriptEvent
 	seOnPetCommandResult,
 	seOnPetTransferAttempt,
 	seOnExperienceGain,
+	seOnExperienceRequired,
+	seOnLevelStatPoints,
 	seOnKillExperience,
+	seOnLevelClassChange,
 	seOnLevelChange,
+	seOnProfessionExperience,
+	seOnProfessionChange,
+	seOnSkillCheckAttempt,
+	seOnSkillAdvanceAttempt,
+	seOnSkillTrainAttempt,
+	seOnEscortComplete,
 	seOnSpellAccess,
 	seOnNameDisplay,
 	seOnLoginComplete,
@@ -355,8 +364,17 @@ public:
 	bool		OnPetCommandResult( CChar *controller, CChar *pet, UI08 commandType, bool succeeded, SI32 currentLoyaltyChange, SI32 &newLoyaltyChange );
 	SI08		OnPetTransferAttempt( CChar *oldOwner, CChar *newOwner, CChar *pet, bool isMount );
 	bool		OnExperienceGain( CChar *player, CChar *source, UI08 sourceType, UI64 currentAmount, UI64 &newAmount );
+	bool		OnExperienceRequired( CChar *player, UI16 targetLevel, UI64 currentAmount, UI64 &newAmount );
+	bool		OnLevelStatPoints( CChar *player, UI16 oldLevel, UI16 newLevel, UI32 currentPoints, UI32 &newPoints );
 	bool		OnKillExperience( CChar *killer, CChar *killed, UI64 currentAmount, UI16 partySize, UI16 highestPartyLevel, UI64 &newAmount );
+	void		OnLevelClassChange( CChar *player, UI08 oldClass, UI08 newClass );
 	void		OnLevelChange( CChar *player, UI16 oldLevel, UI16 newLevel, UI08 sourceType, CChar *source );
+	bool		OnProfessionExperience( CChar *player, UI08 professionId, UI08 skillId, UI16 minimum, UI16 maximum, SKILLVAL currentValue, UI64 currentAmount, UI64 &newAmount );
+	void		OnProfessionChange( CChar *player, UI08 professionId, SKILLVAL oldValue, SKILLVAL newValue, UI64 amount );
+	SI08		OnSkillCheckAttempt( CChar *player, UI08 skillId, UI16 minimum, UI16 maximum, bool isCraftSkill );
+	SI08		OnSkillAdvanceAttempt( CChar *player, UI08 skillId, bool succeeded, SKILLVAL amount );
+	SI08		OnSkillTrainAttempt( CChar *player, CChar *trainer, UI08 skillId, UI16 offeredGold );
+	void		OnEscortComplete( CChar *player, CChar *escortNpc );
 	SI08		OnSpellAccess( CChar *caster, SI32 spellId, UI08 spellType );
 	bool		OnNameDisplay( CChar *viewer, CChar *target, const std::string &currentName, COLOUR currentColour, std::string &newName, COLOUR &newColour, std::string &newLabel, COLOUR &newLabelColour );
 	void		OnLoginComplete( CSocket *socket, CChar *player );

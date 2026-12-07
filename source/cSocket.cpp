@@ -2739,9 +2739,6 @@ void CSocket::StatWindow( CBaseObject *targObj, bool updateParty )
 //o------------------------------------------------------------------------------------------------o
 void CSocket::UpdateSkill( UI08 skillnum )
 {
-	if( cwmWorldState->ServerData()->LevelSystemEnabled() )
-		return;
-
 	CChar *mChar = CurrcharObj();
 	CPUpdIndSkill toSend(( *mChar ), static_cast<UI08>( skillnum ));
 	Send( &toSend );

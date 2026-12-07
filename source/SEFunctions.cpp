@@ -2610,6 +2610,33 @@ bool SE_GetLevelClassCount( JSContext *cx, unsigned int argc, JS::Value *vp )
 //o------------------------------------------------------------------------------------------------o
 //| Purpose		- Resolves a stable class key or display name to its current numeric id
 //o------------------------------------------------------------------------------------------------o
+bool SE_GetSkillCount( JSContext *cx, unsigned int argc, JS::Value *vp )
+{
+	auto args = JS::CallArgsFromVp( argc, vp );
+	if( argc != 0 )
+	{
+		ScriptError( cx, "GetSkillCount: Invalid number of arguments (takes 0)" );
+		return false;
+	}
+	args.rval().setInt32( ALLSKILLS );
+	return true;
+}
+
+bool SE_GetSkillName( JSContext *cx, unsigned int argc, JS::Value *vp )
+{
+	auto args = JS::CallArgsFromVp( argc, vp );
+	args.rval().setNull();
+	if( argc != 1 || !args.get( 0 ).isInt32() )
+	{
+		ScriptError( cx, "GetSkillName: expected a skill id" );
+		return false;
+	}
+	const SI32 skillId = args.get( 0 ).toInt32();
+	if( skillId >= 0 && skillId < ALLSKILLS )
+		args.rval().setString( JS_NewStringCopyZ( cx, cwmWorldState->skill[skillId].name.c_str() ));
+	return true;
+}
+
 bool SE_GetLevelClassId( JSContext *cx, unsigned int argc, JS::Value *vp )
 {
 	auto args = JS::CallArgsFromVp( argc, vp );
@@ -2681,7 +2708,35 @@ bool SE_GetLevelClassProperty( JSContext *cx, unsigned int argc, JS::Value *vp )
 	else if( propertyName == "CORECAP" ) { args.rval().setInt32( levelClass->TierCap( 2 )); return true; }
 	else if( propertyName == "SUPPORTCAP" ) { args.rval().setInt32( levelClass->TierCap( 1 )); return true; }
 	else if( propertyName == "OTHERCAP" ) { args.rval().setInt32( levelClass->TierCap( 0 )); return true; }
-	else return true;
+	else if( propertyName.rfind( "SKILLTIER:", 0 ) == 0 )
+	{
+		try
+		{
+			const UI32 skillId = std::stoul( propertyName.substr( 10 ), nullptr, 0 );
+			if( skillId < ALLSKILLS )
+				args.rval().setInt32( levelClass->SkillTier( static_cast<UI08>( skillId )));
+		}
+		catch( const std::exception & ) {}
+		return true;
+	}
+	else if( propertyName.rfind( "TIERSTART:", 0 ) == 0 || propertyName.rfind( "TIERCAP:", 0 ) == 0 )
+	{
+		try
+		{
+			const bool requestStart = propertyName.rfind( "TIERSTART:", 0 ) == 0;
+			const UI32 tier = std::stoul( propertyName.substr( requestStart ? 10 : 8 ), nullptr, 0 );
+			if( tier < 4 )
+				args.rval().setInt32( requestStart ? levelClass->TierStart( static_cast<UI08>( tier )) : levelClass->TierCap( static_cast<UI08>( tier )));
+		}
+		catch( const std::exception & ) {}
+		return true;
+	}
+	else
+	{
+		stringValue = levelClass->Property( propertyName );
+		if( stringValue.empty() )
+			return true;
+	}
 
 	args.rval().setString( JS_NewStringCopyZ( cx, stringValue.c_str() ));
 	return true;
@@ -2775,7 +2830,12 @@ bool SE_GetLevelClassAbilityProperty( JSContext *cx, unsigned int argc, JS::Valu
 	else if( propertyName == "STAMINACOST" ) { args.rval().setInt32( ability->StaminaCost() ); return true; }
 	else if( propertyName == "COOLDOWN" ) { args.rval().setInt32( ability->CooldownSeconds() ); return true; }
 	else if( propertyName == "SCRIPT" ) { args.rval().setInt32( ability->ScriptId() ); return true; }
-	else return true;
+	else
+	{
+		stringValue = ability->Property( propertyName );
+		if( stringValue.empty() )
+			return true;
+	}
 
 	args.rval().setString( JS_NewStringCopyZ( cx, stringValue.c_str() ));
 	return true;
@@ -2833,7 +2893,12 @@ bool SE_GetLevelProfessionProperty( JSContext *cx, unsigned int argc, JS::Value 
 	else if( propertyName == "MAXVALUE" ) { args.rval().setInt32( profession->MaxValue() ); return true; }
 	else if( propertyName == "EXPERIENCEPERPOINT" ) { args.rval().setNumber( profession->ExperiencePerPoint() ); return true; }
 	else if( propertyName == "MAXEXPERIENCE" ) { args.rval().setNumber( profession->MaxExperience() ); return true; }
-	else return true;
+	else
+	{
+		stringValue = profession->Property( propertyName );
+		if( stringValue.empty() )
+			return true;
+	}
 
 	args.rval().setString( JS_NewStringCopyZ( cx, stringValue.c_str() ));
 	return true;

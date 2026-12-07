@@ -527,9 +527,10 @@ bool CSkills::CheckSkill( CChar *s, UI08 sk, SI16 lowSkill, SI16 highSkill, bool
 {
 	if( !ValidateObject( s ))
 		return false;
-	if( !s->IsNpc() && cwmWorldState->ServerData()->LevelSystemEnabled() && cwmWorldState->ServerData()->LevelSystemCrafting() )
+	for( const auto scriptTrigger : s->GetScriptTriggers() )
 	{
-		if( !s->CanUseProfessionSkill( sk ))
+		cScript *script = JSMapping->GetScript( scriptTrigger );
+		if( script != nullptr && script->OnSkillCheckAttempt( s, sk, lowSkill, highSkill, isCraftSkill ) == 0 )
 			return false;
 	}
 
@@ -1797,10 +1798,17 @@ auto CSkills::LoadCreateMenus() -> void
 //o------------------------------------------------------------------------------------------------o
 bool CSkills::AdvanceSkill( CChar *s, UI08 sk, bool skillUsed, SKILLVAL skAmt, bool triggerEvent )
 {
-	// Player progression is level-based in this mode. Skill checks still use the
-	// virtual level proficiency, but neither skills nor stats advance through use.
-	if( ValidateObject( s ) && !s->IsNpc() && cwmWorldState->ServerData()->LevelSystemEnabled() )
+	if( !ValidateObject( s ))
 		return false;
+
+	// Progression systems can suppress both skill and stat advancement without
+	// placing system-specific switches in this hot path.
+	for( const auto scriptTrigger : s->GetScriptTriggers() )
+	{
+		cScript *script = JSMapping->GetScript( scriptTrigger );
+		if( script != nullptr && script->OnSkillAdvanceAttempt( s, sk, skillUsed, skAmt ) == 0 )
+			return false;
+	}
 
 	bool advSkill = false;
 	SI16 skillGain = 0;
@@ -2316,17 +2324,6 @@ void CSkills::MakeItem( CreateEntry_st &toMake, CChar *player, CSocket *sock, UI
 
 	if( !ValidateObject( player ))
 		return;
-	if( !toMake.skillReqs.empty() && !player->IsNpc() && cwmWorldState->ServerData()->LevelSystemEnabled() &&
-		cwmWorldState->ServerData()->LevelSystemCrafting() )
-	{
-		const CLevelProfession *profession = Races->ProfessionForSkill( toMake.skillReqs[0].skillNumber );
-		if( profession != nullptr && !player->HasProfession( profession->Id() ))
-		{
-			sock->SysMessage( "You must learn the " + profession->Name() + " profession before crafting this item." );
-			return;
-		}
-	}
-
 	// Get potential tag with ID of a targeted sub-resource
 	UI16 targetedSubResourceId = 0;
 	TAGMAPOBJECT tempTagObj = player->GetTempTag( "targetedSubResourceId" );

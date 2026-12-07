@@ -79,7 +79,12 @@ bool CChar_DirectionTo( JSContext *cx, unsigned argc, JS::Value *vp );
 bool CChar_TurnToward( JSContext *cx, unsigned argc, JS::Value *vp );
 bool CChar_CheckSkill( JSContext *cx, unsigned argc, JS::Value *vp );
 bool CChar_AddSkill( JSContext *cx, unsigned argc, JS::Value *vp );
+bool CChar_SetBaseSkillValue( JSContext *cx, unsigned argc, JS::Value *vp );
+bool CChar_SetSkillOverride( JSContext *cx, unsigned argc, JS::Value *vp );
+bool CChar_ClearSkillOverrides( JSContext *cx, unsigned argc, JS::Value *vp );
 bool CChar_AddExperience( JSContext *cx, unsigned argc, JS::Value *vp );
+bool CChar_RemoveExperience( JSContext *cx, unsigned argc, JS::Value *vp );
+bool CChar_GetExperienceRequired( JSContext *cx, unsigned argc, JS::Value *vp );
 bool CChar_SpendLevelStatPoint( JSContext *cx, unsigned argc, JS::Value *vp );
 bool CChar_GetLevelStatAllocation( JSContext *cx, unsigned argc, JS::Value *vp );
 bool CChar_ResetLevelStatAllocations( JSContext *cx, unsigned argc, JS::Value *vp );
@@ -410,7 +415,12 @@ inline JSFunctionSpec CBaseObject_Methods[] =
 inline JSFunctionSpec CChar_Methods[] =
 {
 	JS_FN( "AddSkill",			CChar_AddSkill,			3, 0 ),
+	JS_FN( "SetBaseSkillValue",	CChar_SetBaseSkillValue,	2, 0 ),
+	JS_FN( "SetSkillOverride",	CChar_SetSkillOverride,	2, 0 ),
+	JS_FN( "ClearSkillOverrides", CChar_ClearSkillOverrides, 0, 0 ),
 	JS_FN( "AddExperience",		CChar_AddExperience,		1, 0 ),
+	JS_FN( "RemoveExperience",	CChar_RemoveExperience,	1, 0 ),
+	JS_FN( "GetExperienceRequired", CChar_GetExperienceRequired, 1, 0 ),
 	JS_FN( "SpendLevelStatPoint",	CChar_SpendLevelStatPoint,	1, 0 ),
 	JS_FN( "GetLevelStatAllocation", CChar_GetLevelStatAllocation, 1, 0 ),
 	JS_FN( "ResetLevelStatAllocations", CChar_ResetLevelStatAllocations, 1, 0 ),

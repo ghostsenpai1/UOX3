@@ -129,6 +129,8 @@ static JSFunctionSpec my_functions[] =
 	JS_FN( "Yell",						SE_Yell,					3, JSPROP_ENUMERATE ),
 	JS_FN( "GetRaceCount",				SE_GetRaceCount,			0, JSPROP_ENUMERATE ),
 	JS_FN( "GetLevelClassCount",		SE_GetLevelClassCount,		0, JSPROP_ENUMERATE ),
+	JS_FN( "GetSkillCount",			SE_GetSkillCount,			0, JSPROP_ENUMERATE ),
+	JS_FN( "GetSkillName",				SE_GetSkillName,			1, JSPROP_ENUMERATE ),
 	JS_FN( "GetLevelClassId",			SE_GetLevelClassId,			1, JSPROP_ENUMERATE ),
 	JS_FN( "GetLevelSystemProperty",	SE_GetLevelSystemProperty,	1, JSPROP_ENUMERATE ),
 	JS_FN( "GetLevelClassProperty",	SE_GetLevelClassProperty,	2, JSPROP_ENUMERATE ),
@@ -418,6 +420,7 @@ cScript::cScript( std::string targFile, UI08 rT, UI16 scrID ) : isFiring( false 
 		!defineIntConstant( "EXPERIENCESOURCE_EXPLORATION", EXPERIENCESOURCE_EXPLORATION ) ||
 		!defineIntConstant( "EXPERIENCESOURCE_PROFESSION", EXPERIENCESOURCE_PROFESSION ) ||
 		!defineIntConstant( "EXPERIENCESOURCE_GM", EXPERIENCESOURCE_GM ) ||
+		!defineIntConstant( "EXPERIENCESOURCE_DEATH", EXPERIENCESOURCE_DEATH ) ||
 		!defineIntConstant( "SPELLCAST_BOOK", SPELLCAST_BOOK ) ||
 		!defineIntConstant( "SPELLCAST_SCROLL", SPELLCAST_SCROLL ) ||
 		!defineIntConstant( "SPELLCAST_WAND", SPELLCAST_WAND ))
@@ -2134,6 +2137,50 @@ bool cScript::OnExperienceGain( CChar *player, CChar *source, UI08 sourceType, U
 	return true;
 }
 
+bool cScript::OnExperienceRequired( CChar *player, UI16 targetLevel, UI64 currentAmount, UI64 &newAmount )
+{
+	if( !ValidateObject( player ) || !ExistAndVerify( seOnExperienceRequired, "onExperienceRequired" ))
+		return false;
+	JS::RootedValueArray<3> params( targContext );
+	JS::RootedValue rval( targContext );
+	JS::RootedObject playerObj( targContext, JSEngine->AcquireObject( IUE_CHAR, player, runTime ) );
+	params[0].set( JS::ObjectOrNullValue( playerObj ) );
+	params[1].set( JS::Int32Value( targetLevel ) );
+	params[2].set( JS::DoubleValue( static_cast<double>( currentAmount )));
+	if( !InvokeEvent( "onExperienceRequired", 3, params.begin(), rval.address() ))
+	{
+		SetEventExists( seOnExperienceRequired, false );
+		return false;
+	}
+	if( !rval.isNumber() || !std::isfinite( rval.toNumber() ))
+		return false;
+	constexpr double maxSafeInteger = 9007199254740991.0;
+	newAmount = static_cast<UI64>( std::clamp( rval.toNumber(), 0.0, maxSafeInteger ));
+	return true;
+}
+
+bool cScript::OnLevelStatPoints( CChar *player, UI16 oldLevel, UI16 newLevel, UI32 currentPoints, UI32 &newPoints )
+{
+	if( !ValidateObject( player ) || !ExistAndVerify( seOnLevelStatPoints, "onLevelStatPoints" ))
+		return false;
+	JS::RootedValueArray<4> params( targContext );
+	JS::RootedValue rval( targContext );
+	JS::RootedObject playerObj( targContext, JSEngine->AcquireObject( IUE_CHAR, player, runTime ) );
+	params[0].set( JS::ObjectOrNullValue( playerObj ) );
+	params[1].set( JS::Int32Value( oldLevel ) );
+	params[2].set( JS::Int32Value( newLevel ) );
+	params[3].set( JS::DoubleValue( currentPoints ));
+	if( !InvokeEvent( "onLevelStatPoints", 4, params.begin(), rval.address() ))
+	{
+		SetEventExists( seOnLevelStatPoints, false );
+		return false;
+	}
+	if( !rval.isNumber() || !std::isfinite( rval.toNumber() ))
+		return false;
+	newPoints = static_cast<UI32>( std::clamp( rval.toNumber(), 0.0, static_cast<double>( std::numeric_limits<UI32>::max() )));
+	return true;
+}
+
 //o------------------------------------------------------------------------------------------------o
 //| Function    - cScript::OnKillExperience()
 //| Purpose     - Allows combat systems to replace the total kill award before party splitting
@@ -2166,6 +2213,20 @@ bool cScript::OnKillExperience( CChar *killer, CChar *killed, UI64 currentAmount
 	return true;
 }
 
+void cScript::OnLevelClassChange( CChar *player, UI08 oldClass, UI08 newClass )
+{
+	if( !ValidateObject( player ) || !ExistAndVerify( seOnLevelClassChange, "onLevelClassChange" ))
+		return;
+	JS::RootedValueArray<3> params( targContext );
+	JS::RootedValue rval( targContext );
+	JS::RootedObject playerObj( targContext, JSEngine->AcquireObject( IUE_CHAR, player, runTime ) );
+	params[0].set( JS::ObjectOrNullValue( playerObj ) );
+	params[1].set( JS::Int32Value( oldClass ) );
+	params[2].set( JS::Int32Value( newClass ) );
+	if( !InvokeEvent( "onLevelClassChange", 3, params.begin(), rval.address() ))
+		SetEventExists( seOnLevelClassChange, false );
+}
+
 //o------------------------------------------------------------------------------------------------o
 //| Function    - cScript::OnLevelChange()
 //| Purpose     - Notifies attached scripts after a character's level changes
@@ -2194,6 +2255,122 @@ void cScript::OnLevelChange( CChar *player, UI16 oldLevel, UI16 newLevel, UI08 s
 
 	if( !InvokeEvent( "onLevelChange", 5, params.begin(), rval.address() ))
 		SetEventExists( seOnLevelChange, false );
+}
+
+bool cScript::OnProfessionExperience( CChar *player, UI08 professionId, UI08 skillId, UI16 minimum, UI16 maximum,
+	SKILLVAL currentValue, UI64 currentAmount, UI64 &newAmount )
+{
+	if( !ValidateObject( player ) || !ExistAndVerify( seOnProfessionExperience, "onProfessionExperience" ))
+		return false;
+	JS::RootedValueArray<7> params( targContext );
+	JS::RootedValue rval( targContext );
+	JS::RootedObject playerObj( targContext, JSEngine->AcquireObject( IUE_CHAR, player, runTime ) );
+	params[0].set( JS::ObjectOrNullValue( playerObj ) );
+	params[1].set( JS::Int32Value( professionId ) );
+	params[2].set( JS::Int32Value( skillId ) );
+	params[3].set( JS::Int32Value( minimum ) );
+	params[4].set( JS::Int32Value( maximum ) );
+	params[5].set( JS::Int32Value( currentValue ) );
+	params[6].set( JS::DoubleValue( static_cast<double>( currentAmount )));
+	if( !InvokeEvent( "onProfessionExperience", 7, params.begin(), rval.address() ))
+	{
+		SetEventExists( seOnProfessionExperience, false );
+		return false;
+	}
+	if( !rval.isNumber() || !std::isfinite( rval.toNumber() ))
+		return false;
+	constexpr double maxSafeInteger = 9007199254740991.0;
+	newAmount = static_cast<UI64>( std::clamp( rval.toNumber(), 0.0, maxSafeInteger ));
+	return true;
+}
+
+void cScript::OnProfessionChange( CChar *player, UI08 professionId, SKILLVAL oldValue, SKILLVAL newValue, UI64 amount )
+{
+	if( !ValidateObject( player ) || !ExistAndVerify( seOnProfessionChange, "onProfessionChange" ))
+		return;
+	JS::RootedValueArray<5> params( targContext );
+	JS::RootedValue rval( targContext );
+	JS::RootedObject playerObj( targContext, JSEngine->AcquireObject( IUE_CHAR, player, runTime ) );
+	params[0].set( JS::ObjectOrNullValue( playerObj ) );
+	params[1].set( JS::Int32Value( professionId ) );
+	params[2].set( JS::Int32Value( oldValue ) );
+	params[3].set( JS::Int32Value( newValue ) );
+	params[4].set( JS::DoubleValue( static_cast<double>( amount )));
+	if( !InvokeEvent( "onProfessionChange", 5, params.begin(), rval.address() ))
+		SetEventExists( seOnProfessionChange, false );
+}
+
+SI08 cScript::OnSkillCheckAttempt( CChar *player, UI08 skillId, UI16 minimum, UI16 maximum, bool isCraftSkill )
+{
+	if( !ValidateObject( player ) || !ExistAndVerify( seOnSkillCheckAttempt, "onSkillCheckAttempt" ))
+		return RV_NOFUNC;
+	JS::RootedValueArray<5> params( targContext );
+	JS::RootedValue rval( targContext );
+	JS::RootedObject playerObj( targContext, JSEngine->AcquireObject( IUE_CHAR, player, runTime ) );
+	params[0].set( JS::ObjectOrNullValue( playerObj ) );
+	params[1].set( JS::Int32Value( skillId ) );
+	params[2].set( JS::Int32Value( minimum ) );
+	params[3].set( JS::Int32Value( maximum ) );
+	params[4].set( JS::BooleanValue( isCraftSkill ) );
+	if( !InvokeEvent( "onSkillCheckAttempt", 5, params.begin(), rval.address() ))
+	{
+		SetEventExists( seOnSkillCheckAttempt, false );
+		return RV_NOFUNC;
+	}
+	return TryParseJSVal( rval );
+}
+
+SI08 cScript::OnSkillAdvanceAttempt( CChar *player, UI08 skillId, bool succeeded, SKILLVAL amount )
+{
+	if( !ValidateObject( player ) || !ExistAndVerify( seOnSkillAdvanceAttempt, "onSkillAdvanceAttempt" ))
+		return RV_NOFUNC;
+	JS::RootedValueArray<4> params( targContext );
+	JS::RootedValue rval( targContext );
+	JS::RootedObject playerObj( targContext, JSEngine->AcquireObject( IUE_CHAR, player, runTime ) );
+	params[0].set( JS::ObjectOrNullValue( playerObj ) );
+	params[1].set( JS::Int32Value( skillId ) );
+	params[2].set( JS::BooleanValue( succeeded ) );
+	params[3].set( JS::Int32Value( amount ) );
+	if( !InvokeEvent( "onSkillAdvanceAttempt", 4, params.begin(), rval.address() ))
+	{
+		SetEventExists( seOnSkillAdvanceAttempt, false );
+		return RV_NOFUNC;
+	}
+	return TryParseJSVal( rval );
+}
+
+SI08 cScript::OnSkillTrainAttempt( CChar *player, CChar *trainer, UI08 skillId, UI16 offeredGold )
+{
+	if( !ValidateObject( player ) || !ValidateObject( trainer ) || !ExistAndVerify( seOnSkillTrainAttempt, "onSkillTrainAttempt" ))
+		return RV_NOFUNC;
+	JS::RootedValueArray<4> params( targContext );
+	JS::RootedValue rval( targContext );
+	JS::RootedObject playerObj( targContext, JSEngine->AcquireObject( IUE_CHAR, player, runTime ) );
+	JS::RootedObject trainerObj( targContext, JSEngine->AcquireObject( IUE_CHAR, trainer, runTime ) );
+	params[0].set( JS::ObjectOrNullValue( playerObj ) );
+	params[1].set( JS::ObjectOrNullValue( trainerObj ) );
+	params[2].set( JS::Int32Value( skillId ) );
+	params[3].set( JS::Int32Value( offeredGold ) );
+	if( !InvokeEvent( "onSkillTrainAttempt", 4, params.begin(), rval.address() ))
+	{
+		SetEventExists( seOnSkillTrainAttempt, false );
+		return RV_NOFUNC;
+	}
+	return TryParseJSVal( rval );
+}
+
+void cScript::OnEscortComplete( CChar *player, CChar *escortNpc )
+{
+	if( !ValidateObject( player ) || !ValidateObject( escortNpc ) || !ExistAndVerify( seOnEscortComplete, "onEscortComplete" ))
+		return;
+	JS::RootedValueArray<2> params( targContext );
+	JS::RootedValue rval( targContext );
+	JS::RootedObject playerObj( targContext, JSEngine->AcquireObject( IUE_CHAR, player, runTime ) );
+	JS::RootedObject escortObj( targContext, JSEngine->AcquireObject( IUE_CHAR, escortNpc, runTime ) );
+	params[0].set( JS::ObjectOrNullValue( playerObj ) );
+	params[1].set( JS::ObjectOrNullValue( escortObj ) );
+	if( !InvokeEvent( "onEscortComplete", 2, params.begin(), rval.address() ))
+		SetEventExists( seOnEscortComplete, false );
 }
 
 //o------------------------------------------------------------------------------------------------o

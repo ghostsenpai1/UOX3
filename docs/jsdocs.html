@@ -28,7 +28,7 @@
 </div>
 
 <div style="text-align: center; margin-top: 0; margin-bottom: 0">
-	<p style="margin:0"><small>Last Updated: 2. December, 2026</small></p>
+	<p style="margin:0"><small>Last Updated: 6. December, 2026</small></p>
 	<p style="margin:0"><small>Written for UOX3 Version: v0.99.7f</small></p>
 </div>
 
@@ -55,6 +55,12 @@
 					<input type="checkbox" id="spoiler_docs_updates"/>
 					<label for="spoiler_docs_updates">Latest Documentation Updates <i class="fas fa-angle-down"></i></label>
 					<div class="spoiler">
+						<h4>December 6th, 2026</h4>
+						<ul>
+							<li>Added generic progression-policy events for XP thresholds, level points, class and profession changes, skill checks and advancement, NPC training, and escort completion.</li>
+							<li>Added cached effective-skill methods, skill-table enumeration functions, and script-readable custom class, ability, and profession DFN properties.</li>
+							<li>Added configurable global or per-class death XP penalties, <strong>RemoveExperience</strong>, <strong>GetExperienceRequired</strong>, and the Death experience-source type.</li>
+						</ul>
 						<h4>December 2nd, 2026</h4>
 						<ul>
 							<li>Added <strong>onKillExperience</strong> so scripts can replace kill difficulty and party reward policy before the core divides the award.</li>
@@ -3448,6 +3454,115 @@ function onPacketReceive( pSocket, packetNum, subCommand )
 			</li>
 
 			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#eventOnExperienceRequired" id="eventOnExperienceRequired"><span>onExperienceRequired</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>function onExperienceRequired( player, targetLevel, currentAmount )</em></p></div>
+						<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Replaces the cumulative XP threshold for a target character level without hard-coding a progression curve in the core.</p></div>
+						<div class="settingsDiv"><p><span class="hl">When Triggered</span></p><p>Whenever UOX3 queries the player's XP threshold. Attached scripts run in trigger order and each numeric result becomes <strong>currentAmount</strong> for the next script.</p></div>
+						<div class="settingsDiv"><p><span class="hl">Return Values</span></p><ul><li><strong>return number</strong> to replace the threshold.</li><li><strong>return nothing/null</strong> to preserve the current threshold.</li></ul></div>
+						<div class="settingsDiv"><p><span class="hl">Notes</span></p><p>Finite results are clamped to JavaScript's safe integer range. Thresholds above level 1 have a final minimum of one.</p></div>
+					</div>
+				</div>
+			</li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#eventOnLevelStatPoints" id="eventOnLevelStatPoints"><span>onLevelStatPoints</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>function onLevelStatPoints( player, oldLevel, newLevel, currentPoints )</em></p></div>
+						<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Replaces the progression-point award for a level change.</p></div>
+						<div class="settingsDiv"><p><span class="hl">When Triggered</span></p><p>Before points are granted by normal XP advancement or <strong>SetLevelProgress</strong>. Attached scripts run in trigger order.</p></div>
+						<div class="settingsDiv"><p><span class="hl">Return Values</span></p><ul><li><strong>return number</strong> to replace the point award; zero cancels it.</li><li><strong>return nothing/null</strong> to preserve the current award.</li></ul></div>
+					</div>
+				</div>
+			</li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#eventOnLevelClassChange" id="eventOnLevelClassChange"><span>onLevelClassChange</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>function onLevelClassChange( player, oldClass, newClass )</em></p></div>
+						<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Notifies attached scripts after a player's saved level class changes.</p></div>
+						<div class="settingsDiv"><p><span class="hl">When Triggered</span></p><p>After <strong>SetLevelClass</strong> succeeds or <strong>ResetLevelProgress</strong> clears the class.</p></div>
+						<div class="settingsDiv"><p><span class="hl">Return Values</span></p><p>The return value is ignored.</p></div>
+					</div>
+				</div>
+			</li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#eventOnProfessionExperience" id="eventOnProfessionExperience"><span>onProfessionExperience</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>function onProfessionExperience( player, professionId, skillId, minimum, maximum, currentValue, currentAmount )</em></p></div>
+						<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Replaces the profession XP award for a successful craft or gathering action.</p></div>
+						<div class="settingsDiv"><p><span class="hl">When Triggered</span></p><p>By <strong>GainProfessionExperience</strong> after the profession and useful difficulty range are resolved. It also runs when the native fallback amount is zero, allowing a script to define a completely different award policy.</p></div>
+						<div class="settingsDiv"><p><span class="hl">Return Values</span></p><ul><li><strong>return number</strong> to replace the award; zero cancels it.</li><li><strong>return nothing/null</strong> to preserve the current award.</li></ul></div>
+					</div>
+				</div>
+			</li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#eventOnProfessionChange" id="eventOnProfessionChange"><span>onProfessionChange</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>function onProfessionChange( player, professionId, oldValue, newValue, amount )</em></p></div>
+						<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Notifies attached scripts after a profession is learned, forgotten, reset, or its proficiency changes.</p></div>
+						<div class="settingsDiv"><p><span class="hl">Notes</span></p><p>Values use UOX3 tenths. <strong>amount</strong> is profession XP added by an increase and is zero for selection, removal, decreases, or direct replacements.</p></div>
+						<div class="settingsDiv"><p><span class="hl">Return Values</span></p><p>The return value is ignored.</p></div>
+					</div>
+				</div>
+			</li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#eventOnSkillCheckAttempt" id="eventOnSkillCheckAttempt"><span>onSkillCheckAttempt</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>function onSkillCheckAttempt( player, skillId, minimum, maximum, isCraftSkill )</em></p></div>
+						<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Allows progression, profession, status-effect, or other systems to veto a skill check before its success roll.</p></div>
+						<div class="settingsDiv"><p><span class="hl">Return Values</span></p><ul><li><strong>return true</strong> to allow the check and continue to later scripts.</li><li><strong>return false/0</strong> to cancel the check immediately.</li></ul></div>
+						<div class="settingsDiv"><p><span class="hl">Notes</span></p><p>A handler must explicitly return true to allow the check. A script without this event is ignored.</p></div>
+					</div>
+				</div>
+			</li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#eventOnSkillAdvanceAttempt" id="eventOnSkillAdvanceAttempt"><span>onSkillAdvanceAttempt</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>function onSkillAdvanceAttempt( player, skillId, succeeded, amount )</em></p></div>
+						<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Allows scripts to veto use-based skill and related stat advancement while leaving the skill check itself available.</p></div>
+						<div class="settingsDiv"><p><span class="hl">Return Values</span></p><ul><li><strong>return true</strong> to allow normal advancement.</li><li><strong>return false/0</strong> to suppress advancement.</li></ul></div>
+						<div class="settingsDiv"><p><span class="hl">Notes</span></p><p><strong>succeeded</strong> reports the skill-check result and <strong>amount</strong> is the skill amount used by the native advancement calculation. A handler must explicitly return true to allow advancement.</p></div>
+					</div>
+				</div>
+			</li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#eventOnSkillTrainAttempt" id="eventOnSkillTrainAttempt"><span>onSkillTrainAttempt</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>function onSkillTrainAttempt( player, trainer, skillId, offeredGold )</em></p></div>
+						<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Allows scripts to veto NPC skill training when the player drops payment on the trainer.</p></div>
+						<div class="settingsDiv"><p><span class="hl">Return Values</span></p><ul><li><strong>return true</strong> to allow normal training.</li><li><strong>return false/0</strong> to cancel training and bounce the offered gold.</li></ul></div>
+						<div class="settingsDiv"><p><span class="hl">Notes</span></p><p>A rejecting handler should send its own player-facing explanation and must explicitly return true when training is allowed.</p></div>
+					</div>
+				</div>
+			</li>
+
+			<li class="cd-faq__item">
+				<a class="cd-faq__trigger" href="#eventOnEscortComplete" id="eventOnEscortComplete"><span>onEscortComplete</span></a>
+				<div class="cd-faq__content">
+					<div class="text-component">
+						<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>function onEscortComplete( player, escortNpc )</em></p></div>
+						<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Notifies attached player scripts when a legacy message-board escort reaches its destination.</p></div>
+						<div class="settingsDiv"><p><span class="hl">When Triggered</span></p><p>After the standard gold reward is delivered and before the escorted NPC leaves quest mode.</p></div>
+						<div class="settingsDiv"><p><span class="hl">Return Values</span></p><p>The return value is ignored. Scripts decide whether to grant XP, reputation, items, or another reward.</p></div>
+					</div>
+				</div>
+			</li>
+
+			<li class="cd-faq__item">
 				<a class="cd-faq__trigger" href="#eventOnKillExperience" id="eventOnKillExperience"><span>onKillExperience</span></a>
 				<div class="cd-faq__content">
 					<div class="text-component">
@@ -3455,7 +3570,7 @@ function onPacketReceive( pSocket, packetNum, subCommand )
 						<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Allows attached scripts to replace the total kill XP award, including difficulty scaling and party bonuses, before it is divided among eligible players.</p></div>
 						<div class="settingsDiv"><p><span class="hl">When Triggered</span></p><p>After the core identifies eligible nearby party members and calculates the base NPC reward. Scripts attached to the credited killer run first, followed by scripts attached to the killed NPC. Duplicate script IDs run once; each numeric return becomes <strong>currentAmount</strong> for the next script.</p></div>
 						<div class="settingsDiv"><p><span class="hl">Return Values</span></p><ul><li><strong>return number</strong> to replace the total award. Zero cancels it; negative values clamp to zero.</li><li><strong>return nothing/null</strong> to leave the current amount unchanged.</li></ul></div>
-						<div class="settingsDiv"><p><span class="hl">Notes</span></p><p><strong>partySize</strong> includes only eligible online members in range, in the same world and instance. <strong>highestPartyLevel</strong> helps scripts prevent low-level characters from receiving inflated difficulty rewards while grouped with a higher-level character. The core divides the final total and then each player's normal <a href="#eventOnExperienceGain">onExperienceGain</a> pipeline runs.</p></div>
+						<div class="settingsDiv"><p><span class="hl">Notes</span></p><p><strong>partySize</strong> includes only eligible online members in range, in the same world and instance. <strong>highestPartyLevel</strong> helps scripts prevent low-level characters from receiving inflated difficulty rewards while grouped with a higher-level character. A handler may return a total for the core's fallback division, or call <strong>AddExperience</strong> for its chosen recipients and return zero. The supplied level script uses the latter form so eligibility and sharing remain JS policy.</p></div>
 						<div class="settingsDiv"><p><span class="hl">Example of usage</span></p><pre><code class="language-javascript">function onKillExperience( killer, killed, currentAmount, partySize, highestPartyLevel )
 {
 	const difference = killed.level - highestPartyLevel;
@@ -3472,8 +3587,8 @@ function onPacketReceive( pSocket, packetNum, subCommand )
 				<div class="cd-faq__content">
 					<div class="text-component">
 						<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>function onLevelChange( player, oldLevel, newLevel, sourceType, source )</em></p></div>
-						<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Notifies attached scripts after an experience award advances the character by one or more levels.</p></div>
-						<div class="settingsDiv"><p><span class="hl">When Triggered</span></p><p>After level, total XP, unspent points, messages, and region state are updated by <strong>AddExperience</strong>. It is not fired by GM setters or progression resets.</p></div>
+						<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Notifies attached scripts after a character's saved level changes.</p></div>
+						<div class="settingsDiv"><p><span class="hl">When Triggered</span></p><p>After level, total XP, unspent points, and region state are updated by <strong>AddExperience</strong>, a level-losing <strong>RemoveExperience</strong>, <strong>SetLevelProgress</strong>, or <strong>ResetLevelProgress</strong>. GM setters and resets use the GM experience source; the supplied death policy uses the Death source.</p></div>
 						<div class="settingsDiv"><p><span class="hl">Return Values</span></p><p>The return value is ignored.</p></div>
 						<div class="settingsDiv"><p><span class="hl">Example of usage</span></p><pre><code class="language-javascript">function onLevelChange( player, oldLevel, newLevel, sourceType, source )
 {
@@ -7286,7 +7401,25 @@ function onSpellCast( socket, character, directCast, spellNum )
 				<a class="cd-faq__trigger" href="#functionsLevelSystem" id="functionsLevelSystem"><span>Level System Functions</span></a>
 				<div class="cd-faq__content">
 					<div class="text-component">
-						<p>These functions expose the definitions cached from <span class="hl">classes.dfn</span>, <span class="hl">professions.dfn</span>, and <span class="hl">spells.dfn</span>. Invalid IDs, indices, or property names return <code>null</code> unless noted otherwise. Property names are case-insensitive.</p>
+						<p>These functions expose the engine skill table and definitions cached from <span class="hl">classes.dfn</span>, <span class="hl">professions.dfn</span>, and <span class="hl">spells.dfn</span>. Invalid IDs, indices, or property names return <code>null</code> unless noted otherwise. Property names are case-insensitive. Class, ability, and profession property functions also return arbitrary custom DFN fields retained by their loaders.</p>
+
+						<div class="spoilerWrapper">
+							<input type="checkbox" id="spoiler_function_level_GetSkillCount"/>
+							<label for="spoiler_function_level_GetSkillCount">GetSkillCount <i class="fas fa-angle-down"></i></label>
+							<div class="spoiler">
+								<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>int GetSkillCount();</em></p></div>
+								<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Returns the number of skills compiled into UOX3. Valid skill IDs range from zero through this value minus one.</p></div>
+							</div>
+						</div>
+
+						<div class="spoilerWrapper">
+							<input type="checkbox" id="spoiler_function_level_GetSkillName"/>
+							<label for="spoiler_function_level_GetSkillName">GetSkillName <i class="fas fa-angle-down"></i></label>
+							<div class="spoiler">
+								<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>string|null GetSkillName( skillId );</em></p></div>
+								<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Returns the configured display name of one engine skill, or null for an invalid ID.</p></div>
+							</div>
+						</div>
 
 						<div class="spoilerWrapper">
 							<input type="checkbox" id="spoiler_function_level_GetLevelClassCount"/>
@@ -7323,7 +7456,7 @@ function onSpellCast( socket, character, directCast, spellNum )
 							<div class="spoiler">
 								<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>string|int|bool|null GetLevelClassProperty( classId, propertyName );</em></p></div>
 								<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Reads a property from a loaded class definition.</p></div>
-								<div class="settingsDiv"><p><span class="hl">Supported Properties</span></p><p><code>KEY</code>, <code>NAME</code>, <code>DESCRIPTION</code>, <code>PRIMARYSKILLS</code>, <code>CORESKILLS</code>, <code>SUPPORTSKILLS</code>, <code>HEALTHPERLEVEL</code>, <code>MANAPERLEVEL</code>, <code>STAMINAPERLEVEL</code>, <code>CANTAME</code>, <code>PRIMARYCAP</code>, <code>CORECAP</code>, <code>SUPPORTCAP</code>, and <code>OTHERCAP</code>.</p></div>
+								<div class="settingsDiv"><p><span class="hl">Supported Properties</span></p><p>Built-ins include <code>KEY</code>, <code>NAME</code>, <code>DESCRIPTION</code>, <code>PRIMARYSKILLS</code>, <code>CORESKILLS</code>, <code>SUPPORTSKILLS</code>, <code>HEALTHPERLEVEL</code>, <code>MANAPERLEVEL</code>, <code>STAMINAPERLEVEL</code>, <code>CANTAME</code>, <code>PRIMARYCAP</code>, <code>CORECAP</code>, <code>SUPPORTCAP</code>, and <code>OTHERCAP</code>. Dynamic lookups <code>SKILLTIER:&lt;skillId&gt;</code>, <code>TIERSTART:&lt;tier&gt;</code>, and <code>TIERCAP:&lt;tier&gt;</code> expose the parsed skill curve. Any other field present in the class DFN is returned as its raw string value.</p></div>
 							</div>
 						</div>
 
@@ -7353,7 +7486,7 @@ function onSpellCast( socket, character, directCast, spellNum )
 							<div class="spoiler">
 								<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>string|int|null GetLevelClassAbilityProperty( classId, abilityIndex, propertyName );</em></p></div>
 								<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Reads one ability in the class's <strong>ABILITY</strong> order. <strong>abilityIndex</strong> is zero-based.</p></div>
-								<div class="settingsDiv"><p><span class="hl">Supported Properties</span></p><p><code>ID</code>, <code>NAME</code>, <code>DESCRIPTION</code>, <code>ACTION</code>, <code>VALUE</code>, <code>ICON</code>, <code>LEVEL</code>, <code>MANACOST</code>, <code>STAMINACOST</code>, <code>COOLDOWN</code>, <code>SCRIPT</code>, and <code>FUNCTION</code>.</p></div>
+								<div class="settingsDiv"><p><span class="hl">Supported Properties</span></p><p>Built-ins include <code>ID</code>, <code>NAME</code>, <code>DESCRIPTION</code>, <code>ACTION</code>, <code>VALUE</code>, <code>ICON</code>, <code>LEVEL</code>, <code>MANACOST</code>, <code>STAMINACOST</code>, <code>COOLDOWN</code>, <code>SCRIPT</code>, and <code>FUNCTION</code>. Any other field present in the ability DFN is returned as its raw string value.</p></div>
 							</div>
 						</div>
 
@@ -7372,7 +7505,7 @@ function onSpellCast( socket, character, directCast, spellNum )
 							<div class="spoiler">
 								<div class="settingsDiv"><p><span class="hl">Prototype</span></p><p><em>string|int|bool|null GetLevelProfessionProperty( professionId, propertyName );</em></p></div>
 								<div class="settingsDiv"><p><span class="hl">Purpose</span></p><p>Reads a property from a loaded profession definition.</p></div>
-								<div class="settingsDiv"><p><span class="hl">Supported Properties</span></p><p><code>ID</code>, <code>NAME</code>, <code>DESCRIPTION</code>, <code>SKILL</code>, <code>SKILLID</code>, <code>STARTVALUE</code>, <code>MAXVALUE</code>, <code>TYPE</code>/<code>CATEGORY</code>, <code>PRIMARY</code>/<code>COUNTSTOWARDLIMIT</code>, <code>EXPERIENCEPERPOINT</code>, and <code>MAXEXPERIENCE</code>.</p></div>
+								<div class="settingsDiv"><p><span class="hl">Supported Properties</span></p><p>Built-ins include <code>ID</code>, <code>NAME</code>, <code>DESCRIPTION</code>, <code>SKILL</code>, <code>SKILLID</code>, <code>STARTVALUE</code>, <code>MAXVALUE</code>, <code>TYPE</code>/<code>CATEGORY</code>, <code>PRIMARY</code>/<code>COUNTSTOWARDLIMIT</code>, <code>EXPERIENCEPERPOINT</code>, and <code>MAXEXPERIENCE</code>. Any other field present in the profession DFN is returned as its raw string value.</p></div>
 							</div>
 						</div>
 
@@ -10459,9 +10592,20 @@ myChar.UpdateStats( 2 );</code></pre>
 							<div class="spoiler">
 								<p>These methods manage the persistent level and profession state on a Character. Profession IDs begin at 1, profession slots are zero-based, and proficiency values use UOX3 tenths.</p>
 								<div class="settingsDiv">
+									<p><span class="hl">Stored and Effective Skills</span></p>
+									<ul>
+										<li><code>bool SetBaseSkillValue( skillId, value )</code> - changes the stored classic base skill value, recalculates the skill, and updates the client. This is intended for creation, migration, or admin scripts.</li>
+										<li><code>bool SetSkillOverride( skillId, value )</code> - installs a cached effective value used by <code>GetSkill</code> and <code>GetBaseSkill</code>. Overrides are runtime policy state and are not saved to the world file.</li>
+										<li><code>void ClearSkillOverrides()</code> - removes every cached effective value so normal stored skills are read again.</li>
+									</ul>
+									<p>The supplied level script rebuilds all overrides on login and after class, level, or profession changes. This keeps skill reads fast while allowing the complete formula to remain in JS.</p>
+								</div>
+								<div class="settingsDiv">
 									<p><span class="hl">Level Progression</span></p>
 									<ul>
-										<li><code>int AddExperience( amount[, sourceType[, source]] )</code> - adds character XP and returns the number of levels gained. <code>sourceType</code> is Generic 0, Kill 1, Quest 2, Objective 3, Escort 4, Exploration 5, Profession 6, or GM 7; <code>source</code> is an optional Character or null. The award passes through <a href="#eventOnExperienceGain">onExperienceGain</a> and successful level-ups fire <a href="#eventOnLevelChange">onLevelChange</a>.</li>
+										<li><code>int AddExperience( amount[, sourceType[, source]] )</code> - adds character XP and returns the number of levels gained. <code>sourceType</code> is Generic 0, Kill 1, Quest 2, Objective 3, Escort 4, Exploration 5, Profession 6, GM 7, or Death 8; <code>source</code> is an optional Character or null. The award passes through <a href="#eventOnExperienceGain">onExperienceGain</a> and successful level-ups fire <a href="#eventOnLevelChange">onLevelChange</a>.</li>
+										<li><code>number RemoveExperience( amount[, allowLevelLoss[, sourceType[, source]]] )</code> - removes XP and returns the amount actually removed. With level loss disabled, removal stops at the current level threshold. With it enabled, the saved level follows the remaining cumulative XP and <a href="#eventOnLevelChange">onLevelChange</a> fires for a level decrease.</li>
+										<li><code>number GetExperienceRequired( targetLevel )</code> - returns the cumulative XP threshold for a level after all <a href="#eventOnExperienceRequired">onExperienceRequired</a> policy hooks.</li>
 										<li><code>bool SpendLevelStatPoint( statId )</code> - spends one point; IDs 0-5 are Strength, Dexterity, Intelligence, maximum Health, maximum Stamina, and maximum Mana. Returns false without deducting a point if the change fails.</li>
 										<li><code>int GetLevelStatAllocation( statId )</code> - returns the number of purchased points tracked in one of the six progression buckets.</li>
 										<li><code>int ResetLevelStatAllocations( refundPoints )</code> - removes all tracked attribute/resource purchases, optionally refunds them, and returns the number removed.</li>
@@ -19329,7 +19473,7 @@ var colour = reagent.length &gt; 2 ? reagent[2] : null;</code></pre>
 				<a class="cd-faq__trigger" href="#constantExperienceSourceType" id="constantExperienceSourceType"><span>ExperienceSourceType</span></a>
 				<div class="cd-faq__content">
 					<div class="text-component">
-						<p>Identifies why XP is being awarded by <strong>Character.AddExperience()</strong>, <a href="#eventOnExperienceGain">onExperienceGain</a>, and <a href="#eventOnLevelChange">onLevelChange</a>.</p>
+						<p>Identifies why XP is being awarded or removed by <strong>Character.AddExperience()</strong>, <strong>Character.RemoveExperience()</strong>, <a href="#eventOnExperienceGain">onExperienceGain</a>, and <a href="#eventOnLevelChange">onLevelChange</a>.</p>
 <pre><code class="language-javascript">EXPERIENCESOURCE_GENERIC     = 0
 EXPERIENCESOURCE_KILL        = 1
 EXPERIENCESOURCE_QUEST       = 2
@@ -19337,7 +19481,8 @@ EXPERIENCESOURCE_OBJECTIVE   = 3
 EXPERIENCESOURCE_ESCORT      = 4
 EXPERIENCESOURCE_EXPLORATION = 5
 EXPERIENCESOURCE_PROFESSION  = 6
-EXPERIENCESOURCE_GM          = 7</code></pre>
+EXPERIENCESOURCE_GM          = 7
+EXPERIENCESOURCE_DEATH       = 8</code></pre>
 					</div>
 				</div>
 			</li>

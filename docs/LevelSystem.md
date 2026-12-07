@@ -62,6 +62,8 @@ QUESTXPCOLLECT=15
 QUESTXPSTANDARD=20
 QUESTXPESCORT=25
 QUESTXPMULTI=30
+DEATHPENALTY=NONE,0,0
+SPELLPROGRESSION=1,1,1,1,16
 GEARSLOTS=WEAPON,CHEST,HEAD
 GEARTIERCOUNT=6
 GEARTIER1=5,2,Recruit
@@ -76,6 +78,46 @@ All class, profession, crafting, and gathering overrides require
 skills, normal use-based skill gain runs, gathering never requires a profession,
 and profession XP hooks become no-ops. This preserves the traditional UO rules
 without requiring alternate gathering scripts.
+
+## Script-owned progression policy
+
+The core now provides lifecycle events and a cached effective-skill provider;
+it does not need a level-system branch in every skill, trainer, escort, or
+reward path. The supplied `level_system.js` owns the class skill curve, XP
+curve, point awards, profession checks, trainer policy, and kill distribution.
+`level_noncombat_xp.js` owns the escort XP award. A shard can replace those
+rules by editing JS instead of rebuilding UOX3.
+
+The main policy events are:
+
+- `onExperienceRequired(player, targetLevel, currentAmount)` replaces the total
+  XP threshold for a target level.
+- `onLevelStatPoints(player, oldLevel, newLevel, currentPoints)` replaces the
+  number of progression points awarded across the level change.
+- `onProfessionExperience(...)` replaces a successful profession XP award;
+  `onProfessionChange(...)` reports all profession state changes.
+- `onSkillCheckAttempt(...)`, `onSkillAdvanceAttempt(...)`, and
+  `onSkillTrainAttempt(...)` can veto skill checks, use-based advancement, and
+  NPC training respectively.
+- `onLevelClassChange(...)` and `onLevelChange(...)` notify scripts after class
+  or level state changes, including GM setters and progression resets.
+- `onEscortComplete(player, escortNpc)` reports completion of a legacy
+  message-board escort. The supplied non-combat XP script grants the configured
+  `QUESTXPESCORT` percentage.
+- `onKillExperience(...)` can either return a total award for the native
+  fallback split or distribute rewards itself and return zero. The supplied
+  level script performs all eligibility, difficulty, group-bonus, and sharing
+  policy in JS.
+
+`Character.SetSkillOverride(skillId, value)` installs one non-persistent,
+cached effective skill value. `GetSkill()` and `GetBaseSkill()` use that cache
+without calling JS in the hot path. `Character.ClearSkillOverrides()` restores
+the stored classic skill values. `level_system.js` rebuilds the complete cache
+on login and after class, level, or profession changes. Use
+`Character.SetBaseSkillValue()` only when a script intentionally needs to
+change the stored classic value; new level-mode characters use it to clear the
+client's selected starting skills. `GetSkillCount()` and `GetSkillName()` let
+scripts enumerate the engine's skill table without hard-coded counts.
 
 ## Defining classes
 
@@ -122,6 +164,14 @@ Skill names must match the names loaded by the UOX3 skill definitions.
 percentage of `SKILLCAPSINGLE`. Between level 1 and `LEVELCAP`, each virtual
 skill value grows linearly from its tier's start to its tier's cap. Skills not
 listed in Primary, Core, or Support use the Other tier.
+
+Class, class-ability, and profession loaders retain every DFN property, not
+only the built-in fields above. Scripts can read shard-specific fields with
+`GetLevelClassProperty`, `GetLevelClassAbilityProperty`, and
+`GetLevelProfessionProperty`. This allows future class mechanics to add data
+such as threat multipliers, resource types, talent groups, or specialization
+keys without adding a new C++ DFN tag. Property names are case-insensitive;
+unknown or missing properties return `null`.
 
 `HEALTHPERLEVEL`, `MANAPERLEVEL`, and `STAMINAPERLEVEL` add to the matching
 maximum resource for every level gained after level 1.
@@ -616,7 +666,7 @@ nothing leaves it unchanged. After one or more levels are gained,
 attached scripts. The supplied level script uses that notification to refresh
 the ability bar; the core no longer looks up the ability-bar script directly.
 The source values are Generic `0`, Kill `1`, Quest `2`, Objective `3`, Escort
-`4`, Exploration `5`, Profession `6`, and GM `7`.
+`4`, Exploration `5`, Profession `6`, GM `7`, and Death `8`.
 
 All of these hooks are inert with `LEVELSYSTEMENABLED=0`; classic quests,
 escorts, crafting, gathering, and movement retain their original behavior.
@@ -639,6 +689,35 @@ only when their selected class lists `SKILL` as a primary, core, or support
 skill and their character level meets the requirement. A skill left in the
 class's Other tier does not grant access to that spell school. GMs, NPCs, and
 wands bypass these progression checks. Scrolls obey them.
+
+Magery's learned-spell policy is configured in the `[LEVEL SYSTEM]` section
+of `classes.dfn` with one compact setting:
+
+```dfn
+SPELLPROGRESSION=1,1,1,1,16
+```
+
+The five positions are:
+
+1. Double-clicking a Magery scroll learns the spell instead of casting it.
+2. A learned Magery spell can be cast without carrying a spellbook.
+3. Saying an exact learned-spell mantra starts the normal spell cast.
+4. Enable the movable learned-spell bar.
+5. Maximum spells a character may select for that bar, from 1 through 64.
+
+The supplied policy enables all four features and permits 16 selected spells.
+Set the first four positions independently to `0` or `1`. With scroll learning
+enabled but bookless casting disabled, the character must both learn the spell
+and carry a spellbook containing it. Setting all four feature positions to `0`
+restores classic scroll, spellbook, and casting entry points while level and
+class restrictions remain active. `LEVELSYSTEMENABLED=0` bypasses the complete
+policy and leaves classic UO behavior unchanged.
+
+Learning succeeds only when the character's class permits Magery and the
+spell's required level has been reached. Exactly one scroll is consumed on
+success. A locked, wrong-class, or already learned scroll is not consumed.
+Learned spell IDs are saved on the character independently of any spellbook.
+Dropping a scroll into a book does not bypass the learned-spell or level check.
 
 These rules are implemented in `level_system.js` through
 `onSpellAccess(caster, spellId, spellType)`. The core calls attached scripts
@@ -672,17 +751,66 @@ The additional client spell schools also carry class-skill and level metadata:
 | Mysticism | Mage | 1-50 |
 
 The progression gump shows a **Spell Progression** button for classes with at
-least one eligible school. Its paged school view reports each spell as known,
-unlocked but missing from the character's carried spellbook, or upcoming at a
-specific level. Script functions `GetSpellCount()` and
+least one eligible school. Its paged school view reports Magery spells as
+learned, available to learn, or upcoming when scroll learning is active. With
+the classic policy it reports spells as known, missing from the carried
+spellbook, or upcoming. A learned Magery spell can be selected directly on
+that page for the separate movable spell bar; the Show/Hide Bar control keeps
+the player's selection available across logins. Script functions `GetSpellCount()` and
 `GetSpellProperty(spellId, propertyName)` expose the cached DFN name, school,
 level, circle, resource costs, skill range, and enabled state used by this UI.
 
-Spellbooks still determine which spells a character knows. Mana, reagents,
-`LOSKILL`, `HISKILL`, scroll difficulty, and effect calculations continue to
-use the existing magic system. Level mode supplies the character's virtual
-class skill to those calculations. With `LEVELSYSTEMENABLED=0`, `SKILL` and
-`LEVEL` spell restrictions are bypassed and classic casting is unchanged.
+The spell bar and spoken mantra both call the normal `CastSpell` path, so mana,
+reagents, targeting, recovery, `LOSKILL`, `HISKILL`, and spell effects remain
+owned by the existing magic system. The existing `onTalk` event recognizes
+mantras on the speaking character's attached level script; no spell phrase or
+level-script number is hard-coded in the core. Class abilities whose action is
+`SPELL` use the same centralized access rule and therefore also require the
+Magery spell to be learned when scroll learning is enabled.
+
+Custom scripts may call `HasLearnedLevelSpell`, `LearnLevelSpell`,
+`ForgetLevelSpell`, `TryLearnSpellScroll`, or `CastLearnedSpell` through script
+2509. The supplied scroll and bar scripts use these same entry points, keeping
+the persistent learned state and access validation centralized.
+
+## Optional death experience penalties
+
+Death has no level-system penalty by default. Configure the global policy in
+the `[LEVEL SYSTEM]` section of `classes.dfn`:
+
+```dfn
+DEATHPENALTY=NONE,0,0
+```
+
+The positions are `mode,amount,allow level loss`. Supported modes are:
+
+- `NONE` - do not remove XP.
+- `XP_FIXED` - remove `amount` total XP.
+- `XP_PERCENT` - remove `amount` percent of the character's total XP.
+- `LEVEL_PERCENT` - remove `amount` percent of one current-level XP step.
+
+The third position accepts `0`/`1`, `false`/`true`, `no`/`yes`, or `off`/`on`.
+When level loss is disabled, XP removal stops at the current level's cumulative
+threshold. When enabled, a player may fall to the level matching the remaining
+total XP. Examples:
+
+```dfn
+DEATHPENALTY=XP_PERCENT,5,0
+DEATHPENALTY=XP_FIXED,500,1
+DEATHPENALTY=LEVEL_PERCENT,20,0
+```
+
+One class may override the global policy by defining the same property inside
+its `[CLASS #]` section. Invalid modes or amounts behave as `NONE`. All policies
+are ignored while `LEVELSYSTEMENABLED=0`.
+
+When level loss is allowed, the supplied script records the highest level that
+already paid progression points. Regaining lost levels therefore restores the
+skill curve and ability access without awarding duplicate attribute points.
+The marker is removed when that level is recovered, or when a GM deliberately
+resets progression. A death level loss lowers class-derived skills, resource
+bonuses, and ability access, but it does not destructively remove attribute or
+maximum-resource points the player already spent.
 
 ## Player and GM commands
 
@@ -713,9 +841,17 @@ remove every tracked purchase and refund those points.
 Characters expose `level`, `experience`, `experienceReward`,
 `unspentStatPoints`, and the read-only `levelClass` property. The
 `experienceReward` property returns an NPC's explicit reward or its calculated
-default. Relevant methods are `AddExperience`, `SpendLevelStatPoint`,
-`GetLevelStatAllocation`, `ResetLevelStatAllocations`, `SetLevelClass`,
-`SetLevelProgress`, and `ResetLevelProgress`.
+default. Relevant methods are `AddExperience`, `RemoveExperience`,
+`GetExperienceRequired`, `SpendLevelStatPoint`, `GetLevelStatAllocation`,
+`ResetLevelStatAllocations`, `SetLevelClass`, `SetLevelProgress`, and
+`ResetLevelProgress`.
+
+`RemoveExperience(amount, allowLevelLoss, sourceType, source)` returns the XP
+actually removed. Without level loss it clamps at the current level threshold;
+with level loss it updates the saved level and fires `onLevelChange`.
+`GetExperienceRequired(targetLevel)` returns the cumulative threshold after all
+`onExperienceRequired` policy hooks, allowing scripts to calculate penalties
+without duplicating the active XP curve.
 
 `SpendLevelStatPoint(statId)` uses IDs `0` through `5` for Strength,
 Dexterity, Intelligence, maximum Health, maximum Stamina, and maximum Mana,

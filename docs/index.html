@@ -27,7 +27,7 @@
 </div>
 
 <div style="text-align: center; margin-top: 0; margin-bottom: 0">
-	<p style="margin:0"><small>Last Updated: 1. December, 2026</small></p>
+	<p style="margin:0"><small>Last Updated: 7. December, 2026</small></p>
 	<p style="margin:0"><small>Written for UOX3 Version: v0.99.7f</small></p>
 </div>
 
@@ -61,6 +61,16 @@
 					<input type="checkbox" id="spoiler_docs_updates"/>
 					<label for="spoiler_docs_updates">Latest Documentation Updates <i class="fas fa-angle-down"></i></label>
 					<div class="spoiler">
+						<h4>December 7th, 2026</h4>
+						<ul>
+							<li>Added optional learned Magery scrolls, bookless casting, mantra casting, and a persistent selectable spell bar.</li>
+						</ul>
+						<h4>December 6th, 2026</h4>
+						<ul>
+							<li>Moved level skill curves, XP thresholds, point awards, profession rewards, training rules, escort rewards, and kill distribution behind generic JavaScript events and cached skill overrides.</li>
+							<li>Documented extensible class, ability, and profession DFN properties so future mechanics can add script-readable data without new core tags.</li>
+							<li>Added optional global or per-class death XP penalties with fixed, total-percent, and level-percent modes; the default remains no penalty.</li>
+						</ul>
 						<h4>November 30th, 2026</h4>
 						<ul>
 							<li>Added a complete <a href="#levelSystem">Level and Class System</a> section covering configuration, classes, abilities, spell progression, professions, NPC levels, XP, loot, equipment, taming, pet control, and GM commands.</li>
@@ -9585,7 +9595,7 @@ PROFESSIONGAINRATE=1.0</code></pre>
 							<li><strong>PROFESSIONGAINRATE</strong> multiplies profession XP awards.</li>
 						</ul>
 						<p>The full implementation reference is also available in <a href="LevelSystem.md">LevelSystem.md</a>.</p>
-						<p>Level-only balance values are centralized in the <code>[LEVEL SYSTEM]</code> section of <span class="hl">data/dfndata/race/classes.dfn</span>. Shard owners can tune NPC fame scaling, profession and non-combat XP, and level-equipment tiers, chances, names, and slots without recompiling the server.</p>
+						<p>Level-only balance values are centralized in the <code>[LEVEL SYSTEM]</code> section of <span class="hl">data/dfndata/race/classes.dfn</span>. Shard owners can tune NPC fame scaling, profession and non-combat XP, learned Magery behavior, and level-equipment tiers, chances, names, and slots without recompiling the server.</p>
 					</div>
 				</div> <!-- cd-faq__content -->
 			</li>
@@ -9655,7 +9665,13 @@ NAME=Fireball
 SKILL=MAGERY
 LEVEL=10
 }</code></pre>
-						<p>The original 64 Magery spells unlock by circle at levels 1, 5, 10, 15, 20, 28, 36, and 44. Necromancy, Chivalry, Bushido, Ninjitsu, Spellweaving, and Mysticism also have class and level metadata. The progression gump's Spell Progression page shows known, unlocked-but-missing, and upcoming spells. Spellbooks, mana, reagents, skill ranges, and spell effects continue to use the existing magic system.</p>
+						<p>The original 64 Magery spells unlock by circle at levels 1, 5, 10, 15, 20, 28, 36, and 44. Necromancy, Chivalry, Bushido, Ninjitsu, Spellweaving, and Mysticism also have class and level metadata.</p>
+<pre><code class="language-javascript">[LEVEL SYSTEM]
+{
+SPELLPROGRESSION=1,1,1,1,16
+}</code></pre>
+						<p>The five values enable learning Magery spells by double-clicking and consuming a scroll, casting learned spells without a book, casting by speaking the exact mantra, enabling the separate movable spell bar, and setting its maximum selected spells. A spell cannot be learned before its class and level requirement. Locked, wrong-class, and duplicate scrolls are not consumed.</p>
+						<p>The Spell Progression page shows learned, available, and upcoming spells and lets a player add learned Magery spells to the spell bar. Bar clicks and mantras use the normal casting pipeline, including mana, reagents, targeting, recovery, skill ranges, and effects. Set the first four values to <code>0</code> to retain classic scroll and spellbook entry points; disabling the full level system always preserves classic UO casting.</p>
 					</div>
 				</div> <!-- cd-faq__content -->
 			</li>
@@ -9676,7 +9692,7 @@ STARTVALUE=0
 MAXVALUE=1000
 EXPERIENCEPERPOINT=100
 }</code></pre>
-						<p><strong>STARTVALUE</strong> and <strong>MAXVALUE</strong> use tenths. <strong>PRIMARY=1</strong> consumes a primary-profession slot; secondary professions do not. The supplied definitions cover Blacksmithing, Tailoring, Carpentry, Tinkering, Bowcraft, Alchemy, Inscription, Cartography, Cooking, Mining, Lumberjacking, and Fishing.</p>
+						<p><strong>STARTVALUE</strong> and <strong>MAXVALUE</strong> use tenths. <strong>PRIMARY=1</strong> consumes a primary-profession slot; secondary professions do not. The supplied definitions cover Blacksmithing, Tailoring, Carpentry, Tinkering, Bowcraft, Alchemy, Inscription, Cartography, Cooking, Mining, Lumberjacking, and Fishing. Class, ability, and profession loaders also retain unrecognized fields, so future JS mechanics can read custom DFN data without adding a new core tag.</p>
 						<p>A profession must be learned before using recipes owned by its skill. Existing recipes still control visibility, difficulty, resource consumption, quality, repairs, and maker's marks. Successful useful-difficulty crafts award profession progress. Successful Mining, Lumberjacking, and Fishing harvests do the same; failed actions and empty resource nodes award nothing. Shallow-water Fishing advances only to 75.0.</p>
 						<p>Turning off <strong>LEVELSYSTEMCRAFTING</strong> returns profession skills to their class-derived values. Turning off <strong>LEVELSYSTEMENABLED</strong> restores original UO skills and use-based skill gain. Neither setting deletes saved profession progress.</p>
 					</div>
@@ -9692,8 +9708,9 @@ EXPERIENCEPERPOINT=100
 <pre><code class="language-javascript">LEVELSYSTEM=35,1200</code></pre>
 						<p>The positions are level and base XP. Use <code>-1</code> to derive the normal value from fame or <strong>LEVELKILLXPPERLEVEL</strong>; use <code>0</code> to hide the level or prevent an XP reward. Parsed values are saved as native NPC state. <strong>LEVEL</strong>, <code>CUSTOMINTTAG=npcLevel</code>, and <code>CUSTOMINTTAG=levelXP</code> remain temporary migration aliases. Vendors, guards, quest NPCs, training dummies, tamed creatures, summons, and invulnerable NPCs keep their normal names.</p>
 						<h3>Experience</h3>
-						<p>Equal-level kill XP is <code>NPC level * LEVELKILLXPPERLEVEL</code> unless the second <strong>LEVELSYSTEM</strong> value overrides it. The supplied <strong>onKillExperience</strong> handler applies the 0%-150% difficulty multiplier and the 10% group bonus per additional eligible member, up to 50%. The core supplies party context and divides the final total, so shards can replace the reward formula in JS.</p>
+						<p>Equal-level kill XP is <code>NPC level * LEVELKILLXPPERLEVEL</code> unless the second <strong>LEVELSYSTEM</strong> value overrides it. The supplied <strong>onKillExperience</strong> handler performs eligibility, applies the 0%-150% difficulty multiplier and the 10% group bonus per additional eligible member up to 50%, and distributes the award in JS. A replacement handler may distribute rewards itself and return zero, or return a total award for the native fallback split.</p>
 						<p>Non-combat XP is awarded by JSON quest completion and objectives, legacy escorts, first-time region exploration, and useful profession advancement. JSON quests can use <strong>levelXP</strong>, <strong>levelXPPercent</strong>, <strong>objectiveXP</strong>, <strong>objectiveXPPercent</strong>, <strong>escortWaypointXP</strong>, and <strong>escortWaypointXPPercent</strong> to override defaults.</p>
+						<p>Death removes no XP by default. The global <code>DEATHPENALTY=mode,amount,allowLevelLoss</code> entry in <span class="hl">classes.dfn</span>, or an optional property with the same name in an individual class, supports <strong>NONE</strong>, <strong>XP_FIXED</strong>, <strong>XP_PERCENT</strong>, and <strong>LEVEL_PERCENT</strong>. When level loss is enabled, regained levels cannot award duplicate progression points.</p>
 						<h3>Loot and Equipment</h3>
 						<p>Magic-item generation uses NPC level bands instead of fame in level mode. Class equipment exists for all seven supplied classes at levels 5, 10, 20, 30, 40, and 50. Items use <code>LEVELSYSTEM=20,WARRIOR|CLERIC,3,CHEST</code>; the positions are required level, allowed classes, gear tier, and slot. Requirements appear in tooltips and are enforced by the level script through <strong>onEquipAttempt</strong>. The parsed native properties are available to scripts as <strong>requiredLevel</strong>, <strong>levelClassMask</strong>, <strong>gearTier</strong>, and <strong>gearSlot</strong>. The guaranteed global <strong>onCorpseCreated</strong> event routes level-equipment drops before normal death handlers. All level-specific loot and equip checks are bypassed in classic mode.</p>
 					</div>
@@ -9739,7 +9756,7 @@ EXPERIENCEPERPOINT=100
 							<li><strong>resetprofessions</strong> - remove all professions and profession progress.</li>
 						</ul>
 						<h3>JavaScript API</h3>
-						<p>Scripts can read character level state, grant typed XP, set class and level progress, allocate points, manage professions, enumerate class/ability/profession definitions, and read spell progression metadata. New generic hooks expose <strong>onExperienceGain</strong>, <strong>onLevelChange</strong>, <strong>onSpellAccess</strong>, <strong>onLoginComplete</strong>, and <strong>onCorpseCreated</strong>. Equipment policy uses the existing <strong>onEquipAttempt</strong> event plus <strong>CanLevelClassEquipItem</strong>. The complete signatures and return values are documented under <a href="jsdocs.html#functionsLevelSystem">Level System Functions</a>, <a href="jsdocs.html#methodsCharacter">Character Methods</a>, <a href="jsdocs.html#propCharacters">Character Properties</a>, and <a href="jsdocs.html#propSpells">Spell Properties</a>.</p>
+						<p>Scripts can read character level state, grant typed XP, set class and level progress, allocate points, manage professions, enumerate class/ability/profession definitions, read arbitrary custom definition properties, and cache effective skill values. Generic hooks expose XP thresholds and awards, level points, class/level/profession changes, skill checks and advancement, NPC training, kill distribution, escorts, spell access, equipment, login, and corpse creation. The supplied level scripts own those policies while the core provides persistence, validation, cached skill reads, and lifecycle notifications. The complete signatures and return values are documented under <a href="jsdocs.html#functionsLevelSystem">Level System Functions</a>, <a href="jsdocs.html#methodsCharacter">Character Methods</a>, <a href="jsdocs.html#propCharacters">Character Properties</a>, and <a href="jsdocs.html#propSpells">Spell Properties</a>.</p>
 					</div>
 				</div> <!-- cd-faq__content -->
 			</li>

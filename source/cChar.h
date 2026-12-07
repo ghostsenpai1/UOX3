@@ -198,6 +198,8 @@ private:
 		UI16		unspentStatPoints;	// Level-up points available for attributes or maximum resources
 		std::array<UI16, 6> levelStatAllocations;	// STR, DEX, INT, health, stamina and mana point spending
 		std::vector<ProfessionProgress_st> professions;	// Level-system crafting profession progress
+		std::array<SKILLVAL, ALLSKILLS> skillOverrides;	// Cached script-provided effective skill values
+		std::bitset<ALLSKILLS> activeSkillOverrides;
 
 		UI08		atrophy[INTELLECT+1];
 		SkillLock	lockState[INTELLECT+1];	// state of the skill locks
@@ -918,6 +920,7 @@ public:
 	auto		GetExperience() const -> UI64;
 	auto		SetExperience( UI64 newValue ) -> void;
 	auto		GetExperienceRequiredForLevel( UI16 targetLevel ) const -> UI64;
+	auto		GetLevelStatPointAward( UI16 oldLevel, UI16 newLevel ) const -> UI32;
 	auto		GetExperienceToNextLevel() const -> UI64;
 	auto		GetUnspentStatPoints() const -> UI16;
 	auto		SetUnspentStatPoints( UI16 newValue ) -> void;
@@ -925,10 +928,14 @@ public:
 	auto		SetLevelStatAllocation( UI08 statId, UI16 newValue ) -> bool;
 	auto		ResetLevelStatAllocations( bool refundPoints ) -> UI16;
 	auto		AddExperience( UI64 amount, UI08 sourceType = EXPERIENCESOURCE_GENERIC, CChar *source = nullptr ) -> UI16;
+	auto		RemoveExperience( UI64 amount, bool allowLevelLoss = false, UI08 sourceType = EXPERIENCESOURCE_GENERIC, CChar *source = nullptr ) -> UI64;
 	auto		SpendLevelStatPoint( UI08 statId ) -> bool;
 	auto		SetLevelProgress( UI16 newLevel ) -> bool;
 	auto		ResetLevelProgress( bool clearClass ) -> void;
-	auto		GetLevelSkillValue( UI08 skillToGet ) const -> SKILLVAL;
+	auto		HasSkillOverride( UI08 skillToGet ) const -> bool;
+	auto		GetSkillOverride( UI08 skillToGet ) const -> SKILLVAL;
+	auto		SetSkillOverride( UI08 skillToSet, SKILLVAL value ) -> bool;
+	auto		ClearSkillOverrides() -> void;
 	auto		GetProfessionCount() const -> UI08;
 	auto		GetPrimaryProfessionCount() const -> UI08;
 	auto		GetProfessionId( UI08 slot ) const -> UI08;
@@ -939,9 +946,9 @@ public:
 	auto		ResetProfessions() -> void;
 	auto		GetProfessionExperience( UI08 professionId ) const -> UI64;
 	auto		SetProfessionExperience( UI08 professionId, UI64 experience, bool forceLearn = false ) -> bool;
+	auto		NotifyProfessionChange( UI08 professionId, SKILLVAL oldValue, SKILLVAL newValue, UI64 amount ) -> void;
 	auto		GetProfessionProficiency( UI08 professionId ) const -> SKILLVAL;
 	auto		SetProfessionProficiency( UI08 professionId, SKILLVAL proficiency, bool forceLearn = false ) -> bool;
-	auto		GetProfessionSkillValue( UI08 skillToGet ) const -> SKILLVAL;
 	auto		AddProfessionExperience( UI08 skillId, UI16 minSkill, UI16 maxSkill ) -> UI64;
 	auto		AddProfessionCraftExperience( UI08 skillId, UI16 minSkill, UI16 maxSkill ) -> UI64;
 	auto		GetLevelHealthBonus() const -> UI16;

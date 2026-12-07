@@ -3,10 +3,13 @@
 
 const levelGumpScriptId = 2509;
 const abilityBarScriptId = 2510;
+const spellBarScriptId = 2518;
 const classesPerPage = 4;
 const abilitiesPerPage = 4;
 const professionsPerPage = 4;
 const spellsPerPage = 6;
+const levelRewardHighWaterTag = "levelRewardHighWater";
+const learnedSpellsTag = "levelLearnedSpells";
 
 function GetRangerClassId()
 {
@@ -70,12 +73,292 @@ function GetProfessionProfile( professionId )
 	};
 }
 
+function GetProfessionForSkill( skillId )
+{
+	const professionCount = GetLevelProfessionCount();
+	for( let professionId = 1; professionId <= professionCount; ++professionId )
+	{
+		if( Number( GetLevelProfessionProperty( professionId, "SKILLID" )) == skillId )
+			return professionId;
+	}
+	return 0;
+}
+
+/** Rebuild the fast native skill cache from script-owned class/profession policy. */
+function RefreshLevelSkillOverrides( pUser )
+{
+	if( !ValidateObject( pUser ) || pUser.npc )
+		return;
+	if( !GetServerSetting( "LevelSystemEnabled" ))
+	{
+		pUser.ClearSkillOverrides();
+		return;
+	}
+
+	const classId = Number( pUser.levelClass || 0 );
+	const level = Math.max( 1, Number( pUser.level || 1 ));
+	const configuredLevelCap = Number( GetServerSetting( "LevelCap" ));
+	const configuredSkillCap = Number( GetServerSetting( "SkillCapSingle" ));
+	const levelCap = Math.max( 1, isFinite( configuredLevelCap ) ? configuredLevelCap : 1 );
+	const skillCap = Math.max( 0, isFinite( configuredSkillCap ) ? configuredSkillCap : 1000 );
+	const professionsEnabled = Boolean( GetServerSetting( "LevelSystemCrafting" ));
+
+	pUser.ClearSkillOverrides();
+	for( let skillId = 0; skillId < GetSkillCount(); ++skillId )
+	{
+		let skillValue = 0;
+		const professionId = professionsEnabled ? GetProfessionForSkill( skillId ) : 0;
+		if( professionId > 0 )
+		{
+			skillValue = pUser.HasProfession( professionId ) ? pUser.GetProfessionProficiency( professionId ) : 0;
+		}
+		else if( classId > 0 )
+		{
+			const tier = Number( GetLevelClassProperty( classId, "SKILLTIER:" + skillId ) || 0 );
+			const startValue = Math.max( 0, Number( GetLevelClassProperty( classId, "TIERSTART:" + tier ) || 0 ));
+			const capPercent = Math.max( 0, Number( GetLevelClassProperty( classId, "TIERCAP:" + tier ) || 0 ));
+			const targetValue = Math.floor( skillCap * capPercent / 100 );
+			const clampedStart = Math.min( startValue, targetValue );
+			if( levelCap <= 1 || targetValue <= clampedStart )
+				skillValue = targetValue;
+			else
+				skillValue = clampedStart + Math.floor(( Math.min( level, levelCap ) - 1 ) *
+					( targetValue - clampedStart ) / ( levelCap - 1 ));
+		}
+		pUser.SetSkillOverride( skillId, Math.max( 0, Math.floor( skillValue )));
+	}
+}
+
+function GetLevelSystemNumber( propertyName, defaultValue )
+{
+	const rawValue = GetLevelSystemProperty( propertyName );
+	if( rawValue == null || rawValue === "" )
+		return defaultValue;
+	const configured = Number( rawValue );
+	return isFinite( configured ) && configured >= 0 ? configured : defaultValue;
+}
+
+function GetLevelSystemBoolean( value, defaultValue )
+{
+	if( value == null || String( value ).trim() == "" )
+		return defaultValue;
+	const normalized = String( value ).trim().toUpperCase();
+	return normalized == "1" || normalized == "TRUE" || normalized == "YES" || normalized == "ON";
+}
+
+/** Read the compact Magery learning and casting policy from classes.dfn. */
+function GetSpellProgressionSettings()
+{
+	const fields = String( GetLevelSystemProperty( "SPELLPROGRESSION" ) || "0,0,0,0,16" ).split( "," );
+	const configuredSlots = Number( fields.length > 4 ? fields[4] : 16 );
+	return {
+		learnScrolls: GetLevelSystemBoolean( fields[0], false ),
+		booklessCasting: GetLevelSystemBoolean( fields[1], false ),
+		mantraCasting: GetLevelSystemBoolean( fields[2], false ),
+		spellBar: GetLevelSystemBoolean( fields[3], false ),
+		maxBarSpells: isFinite( configuredSlots ) ? Math.max( 1, Math.min( 64, Math.floor( configuredSlots ))) : 16
+	};
+}
+
+function ParseSpellIdList( rawValue )
+{
+	const parsedIds = [];
+	const fields = String( rawValue || "" ).split( "," );
+	for( let fieldIndex = 0; fieldIndex < fields.length; ++fieldIndex )
+	{
+		const spellId = Number( fields[fieldIndex] );
+		if( spellId > 0 && spellId <= GetSpellCount() && parsedIds.indexOf( spellId ) < 0 )
+			parsedIds.push( spellId );
+	}
+	return parsedIds;
+}
+
+function GetLearnedLevelSpells( pUser )
+{
+	if( !ValidateObject( pUser ))
+		return [];
+	return ParseSpellIdList( pUser.GetTag( learnedSpellsTag ));
+}
+
+/** Return whether this character permanently learned a spell from level mode. */
+function HasLearnedLevelSpell( pUser, spellId )
+{
+	return ValidateObject( pUser ) && GetLearnedLevelSpells( pUser ).indexOf( Number( spellId )) >= 0;
+}
+
+/** Persist a learned spell. Custom spell systems may call this through TriggerEvent. */
+function LearnLevelSpell( pUser, spellId )
+{
+	spellId = Number( spellId );
+	if( !ValidateObject( pUser ) || spellId <= 0 || spellId > GetSpellCount() )
+		return false;
+	const learnedSpells = GetLearnedLevelSpells( pUser );
+	if( learnedSpells.indexOf( spellId ) >= 0 )
+		return false;
+	learnedSpells.push( spellId );
+	learnedSpells.sort( function( left, right ) { return left - right; } );
+	pUser.SetTag( learnedSpellsTag, learnedSpells.join( "," ));
+	TriggerEvent( spellBarScriptId, "RestoreSpellBar", pUser );
+	return true;
+}
+
+/** Remove one learned spell without touching any classic spellbook. */
+function ForgetLevelSpell( pUser, spellId )
+{
+	if( !ValidateObject( pUser ))
+		return false;
+	const learnedSpells = GetLearnedLevelSpells( pUser );
+	const learnedIndex = learnedSpells.indexOf( Number( spellId ));
+	if( learnedIndex < 0 )
+		return false;
+	learnedSpells.splice( learnedIndex, 1 );
+	pUser.SetTag( learnedSpellsTag, learnedSpells.length > 0 ? learnedSpells.join( "," ) : null );
+	TriggerEvent( spellBarScriptId, "RestoreSpellBar", pUser );
+	return true;
+}
+
+/** Replace the native fallback curve without making core code aware of shard policy. */
+function onExperienceRequired( pUser, targetLevel, currentAmount )
+{
+	if( !GetServerSetting( "LevelSystemEnabled" ))
+		return currentAmount;
+	const baseExperience = Math.max( 1, Number( GetServerSetting( "LevelBaseExperience" ) || 1000 ));
+	const completedLevels = Math.max( 0, Number( targetLevel ) - 1 );
+	return Math.floor( baseExperience * completedLevels * ( completedLevels + 1 ) / 2 );
+}
+
+function onLevelStatPoints( pUser, oldLevel, newLevel, currentPoints )
+{
+	if( !GetServerSetting( "LevelSystemEnabled" ))
+		return currentPoints;
+	let rewardedFromLevel = Number( oldLevel );
+	const rewardHighWater = Math.max( 0, Number( pUser.GetTag( levelRewardHighWaterTag ) || 0 ));
+	if( rewardHighWater > rewardedFromLevel )
+		rewardedFromLevel = Math.min( Number( newLevel ), rewardHighWater );
+	return Math.max( 0, Number( newLevel ) - rewardedFromLevel ) *
+		Math.max( 0, Number( GetServerSetting( "LevelStatPointsPerLevel" ) || 0 ));
+}
+
+function GetDeathPenaltyProfile( pUser )
+{
+	let rawPolicy = GetLevelClassProperty( pUser.levelClass, "DEATHPENALTY" );
+	if( rawPolicy == null || String( rawPolicy ).trim() == "" )
+		rawPolicy = GetLevelSystemProperty( "DEATHPENALTY" );
+	const fields = String( rawPolicy == null ? "NONE,0,0" : rawPolicy ).split( "," );
+	const mode = String( fields[0] || "NONE" ).trim().toUpperCase();
+	const configuredAmount = Number( fields.length > 1 ? fields[1] : 0 );
+	const amount = isFinite( configuredAmount ) ? Math.max( 0, configuredAmount ) : 0;
+	const levelLossValue = String( fields.length > 2 ? fields[2] : "0" ).trim().toUpperCase();
+	const allowLevelLoss = levelLossValue == "1" || levelLossValue == "TRUE" ||
+		levelLossValue == "YES" || levelLossValue == "ON";
+	return { mode: mode, amount: amount, allowLevelLoss: allowLevelLoss };
+}
+
+/** Apply the optional global or per-class death XP policy. */
+function ApplyDeathPenalty( pDead, iCorpse )
+{
+	if( !GetServerSetting( "LevelSystemEnabled" ) || !ValidateObject( pDead ) || pDead.npc || pDead.levelClass <= 0 )
+		return false;
+	const penalty = GetDeathPenaltyProfile( pDead );
+	if( penalty.mode == "NONE" || penalty.amount <= 0 )
+		return false;
+
+	let requestedLoss = 0;
+	if( penalty.mode == "XP_FIXED" )
+		requestedLoss = Math.floor( penalty.amount );
+	else if( penalty.mode == "XP_PERCENT" )
+		requestedLoss = Math.floor( pDead.experience * penalty.amount / 100 );
+	else if( penalty.mode == "LEVEL_PERCENT" )
+	{
+		const currentFloor = pDead.GetExperienceRequired( Math.max( 1, pDead.level ));
+		const nextThreshold = pDead.GetExperienceRequired( Math.min( 65535, Math.max( 1, pDead.level + 1 )));
+		requestedLoss = Math.floor( Math.max( 1, nextThreshold - currentFloor ) * penalty.amount / 100 );
+	}
+	else
+		return false;
+
+	if( requestedLoss <= 0 )
+		return false;
+	const oldLevel = pDead.level;
+	const removedExperience = pDead.RemoveExperience( requestedLoss, penalty.allowLevelLoss, EXPERIENCESOURCE_DEATH );
+	if( penalty.allowLevelLoss && pDead.level < oldLevel )
+	{
+		const existingHighWater = Math.max( 0, Number( pDead.GetTag( levelRewardHighWaterTag ) || 0 ));
+		pDead.SetTag( levelRewardHighWaterTag, Math.max( existingHighWater, oldLevel ));
+	}
+	if( removedExperience > 0 && pDead.socket != null )
+	{
+		pDead.socket.SysMessage( "Death costs you " + removedExperience + " experience." );
+		if( pDead.level < oldLevel )
+			pDead.socket.SysMessage( "You have fallen to level " + pDead.level + "." );
+	}
+	return false;
+}
+
+function onProfessionExperience( pUser, professionId, skillId, minimum, maximum, currentValue, currentAmount )
+{
+	if( !GetServerSetting( "LevelSystemEnabled" ) || !GetServerSetting( "LevelSystemCrafting" ))
+		return currentAmount;
+	if( currentValue < minimum || currentValue >= maximum ||
+		currentValue >= Number( GetLevelProfessionProperty( professionId, "MAXVALUE" ) || 1000 ))
+		return 0;
+
+	const range = Math.max( 1, maximum - minimum );
+	const progress = currentValue - minimum;
+	let baseExperience = GetLevelSystemNumber( "PROFESSIONXPGREEN", 100 );
+	if( progress * 3 < range )
+		baseExperience = GetLevelSystemNumber( "PROFESSIONXPORANGE", 300 );
+	else if( progress * 3 < range * 2 )
+		baseExperience = GetLevelSystemNumber( "PROFESSIONXPYELLOW", 200 );
+	const configuredGainRate = Number( GetServerSetting( "ProfessionGainRate" ));
+	const gainRate = isFinite( configuredGainRate ) ? Math.max( 0, configuredGainRate ) : 1;
+	return Math.max( 0, Math.round( baseExperience * gainRate ));
+}
+
+function onProfessionChange( pUser, professionId, oldValue, newValue, amount )
+{
+	RefreshLevelSkillOverrides( pUser );
+}
+
+function onLevelClassChange( pUser, oldClass, newClass )
+{
+	RefreshLevelSkillOverrides( pUser );
+}
+
+function onSkillCheckAttempt( pUser, skillId, minimum, maximum, isCraftSkill )
+{
+	if( !GetServerSetting( "LevelSystemEnabled" ) || !GetServerSetting( "LevelSystemCrafting" ) || pUser.npc )
+		return true;
+	const professionId = GetProfessionForSkill( skillId );
+	if( professionId == 0 || pUser.HasProfession( professionId ))
+		return true;
+	if( pUser.socket != null )
+		pUser.socket.SysMessage( "You must learn the " + String( GetLevelProfessionProperty( professionId, "NAME" ) || "required" ) + " profession first." );
+	return false;
+}
+
+function onSkillAdvanceAttempt( pUser, skillId, succeeded, amount )
+{
+	return !GetServerSetting( "LevelSystemEnabled" ) || pUser.npc;
+}
+
+function onSkillTrainAttempt( pUser, trainer, skillId, offeredGold )
+{
+	if( !GetServerSetting( "LevelSystemEnabled" ))
+		return true;
+	if( pUser.socket != null )
+		pUser.socket.SysMessage( "Skill training is disabled while level progression is active." );
+	return false;
+}
+
 /** Load progression metadata for one spell cached from spells.dfn. */
 function GetSpellProfile( spellId )
 {
+	const spellData = spellId > 0 && spellId <= GetSpellCount() ? Spells[spellId] : null;
 	return {
 		id: spellId,
 		name: String( GetSpellProperty( spellId, "NAME" ) || ( "Spell " + spellId )),
+		mantra: spellData == null ? "" : String( spellData.mantra || "" ),
 		skill: String( GetSpellProperty( spellId, "SKILL" ) || "MAGERY" ).toUpperCase(),
 		level: Number( GetSpellProperty( spellId, "LEVEL" ) || 0 ),
 		circle: Number( GetSpellProperty( spellId, "CIRCLE" ) || 0 ),
@@ -146,6 +429,138 @@ function FormatSpellSchoolName( school )
 	return school.charAt( 0 ) + school.slice( 1 ).toLowerCase();
 }
 
+function IsMageryProgressionSpell( spell )
+{
+	return spell != null && spell.skill == "MAGERY";
+}
+
+function IsSpellKnownForProgression( pUser, spell )
+{
+	if( !ValidateObject( pUser ) || spell == null )
+		return false;
+	if( pUser.isGM )
+		return true;
+	const settings = GetSpellProgressionSettings();
+	if( settings.learnScrolls && IsMageryProgressionSpell( spell ))
+	{
+		if( !HasLearnedLevelSpell( pUser, spell.id ))
+			return false;
+		return settings.booklessCasting || pUser.HasSpell( spell.id );
+	}
+	return pUser.HasSpell( spell.id );
+}
+
+function IsLevelSpellKnown( pUser, spellId )
+{
+	const spell = GetSpellProfile( Number( spellId ));
+	return spell.enabled && IsMageryProgressionSpell( spell ) && IsSpellKnownForProgression( pUser, spell );
+}
+
+function IsSpellBarFeatureEnabled()
+{
+	return GetServerSetting( "LevelSystemEnabled" ) && GetSpellProgressionSettings().spellBar;
+}
+
+function GetSpellBarSlotLimit()
+{
+	return GetSpellProgressionSettings().maxBarSpells;
+}
+
+/**
+ * Turn a Magery scroll into permanent level-mode knowledge. The scroll script
+ * remains responsible for consuming one item after a successful result.
+ */
+function TryLearnSpellScroll( pUser, spellId )
+{
+	const settings = GetSpellProgressionSettings();
+	if( !GetServerSetting( "LevelSystemEnabled" ) || !settings.learnScrolls )
+		return "CLASSIC";
+	if( !ValidateObject( pUser ) || pUser.socket == null )
+		return "HANDLED";
+
+	const spell = GetSpellProfile( Number( spellId ));
+	if( !spell.enabled || !IsMageryProgressionSpell( spell ))
+		return "CLASSIC";
+	if( !pUser.isGM && GetClassSkillNames( pUser.levelClass ).indexOf( spell.skill ) < 0 )
+	{
+		pUser.socket.SysMessage( "Your class cannot learn " + spell.name + "." );
+		return "HANDLED";
+	}
+	if( !pUser.isGM && pUser.level < Math.max( 1, spell.level ))
+	{
+		pUser.socket.SysMessage( spell.name + " unlocks at level " + Math.max( 1, spell.level ) + "." );
+		return "HANDLED";
+	}
+	if( HasLearnedLevelSpell( pUser, spell.id ))
+	{
+		pUser.socket.SysMessage( "You have already learned " + spell.name + "." );
+		return "HANDLED";
+	}
+	if( !LearnLevelSpell( pUser, spell.id ))
+		return "HANDLED";
+
+	pUser.socket.SysMessage( "You study the scroll and permanently learn " + spell.name + "." );
+	return "LEARNED";
+}
+
+/** Cast a known progression spell from a script-owned bar or spoken mantra. */
+function CastLearnedSpell( pUser, spellId )
+{
+	if( !GetServerSetting( "LevelSystemEnabled" ) || !ValidateObject( pUser ) || pUser.socket == null || pUser.dead )
+		return false;
+	const spell = GetSpellProfile( Number( spellId ));
+	if( !spell.enabled || !IsMageryProgressionSpell( spell ))
+		return false;
+	if( !pUser.isGM && GetClassSkillNames( pUser.levelClass ).indexOf( spell.skill ) < 0 )
+	{
+		pUser.socket.SysMessage( "Your class cannot cast " + spell.name + "." );
+		return false;
+	}
+	if( !pUser.isGM && pUser.level < Math.max( 1, spell.level ))
+	{
+		pUser.socket.SysMessage( spell.name + " unlocks at level " + Math.max( 1, spell.level ) + "." );
+		return false;
+	}
+	if( !IsSpellKnownForProgression( pUser, spell ))
+	{
+		const settings = GetSpellProgressionSettings();
+		pUser.socket.SysMessage( settings.learnScrolls && !HasLearnedLevelSpell( pUser, spell.id ) ?
+			"You must learn " + spell.name + " from a scroll first." :
+			"You must carry a spellbook containing " + spell.name + "." );
+		return false;
+	}
+	pUser.socket.currentSpellType = SPELLCAST_BOOK;
+	return pUser.CastSpell( spell.id ) !== false;
+}
+
+/** Use the existing self-speech hook to recognize exact Magery mantras. */
+function onTalk( pUser, spokenText )
+{
+	const settings = GetSpellProgressionSettings();
+	if( !GetServerSetting( "LevelSystemEnabled" ) || !settings.mantraCasting ||
+		!ValidateObject( pUser ) || pUser.npc || pUser.socket == null )
+		return true;
+
+	const normalizedSpeech = String( spokenText || "" ).trim().toLowerCase().replace( /\s+/g, " " );
+	if( normalizedSpeech.length == 0 )
+		return true;
+	const catalog = GetClassSpellCatalog( pUser.levelClass );
+	for( let spellIndex = 0; spellIndex < catalog.length; ++spellIndex )
+	{
+		const spell = catalog[spellIndex];
+		if( !IsMageryProgressionSpell( spell ) || spell.mantra.length == 0 )
+			continue;
+		const mantra = spell.mantra.trim().toLowerCase().replace( /\s+/g, " " );
+		const fieldMantra = spell.id <= GetSpellCount() && Spells[spell.id].fieldSpell ? "vas " + mantra : "";
+		if( normalizedSpeech == mantra || ( fieldMantra.length > 0 && normalizedSpeech == fieldMantra ))
+		{
+			CastLearnedSpell( pUser, spell.id );
+			return false;
+		}
+	}
+	return true;
+}
+
 function GetLevelDifficultyPercent( levelDifference )
 {
 	if( levelDifference <= -5 ) return 0;
@@ -179,11 +594,55 @@ function onKillExperience( killer, killed, currentAmount, partySize, highestPart
 	if( !GetServerSetting( "LevelSystemEnabled" ) || !ValidateObject( killer ) || !ValidateObject( killed ))
 		return null;
 
-	const npcLevel = killed.level;
-	const difficultyPercent = npcLevel > 0 ? GetLevelDifficultyPercent( npcLevel - highestPartyLevel ) : 100;
+	const eligiblePlayers = [];
+	function AddEligiblePlayer( player )
+	{
+		if( !ValidateObject( player ) || player.npc || player.socket == null || player.levelClass <= 0 ||
+			player.worldnumber != killed.worldnumber || player.instanceID != killed.instanceID || !player.InRange( killed, 18 ))
+			return;
+		for( let index = 0; index < eligiblePlayers.length; ++index )
+		{
+			if( eligiblePlayers[index].serial == player.serial )
+				return;
+		}
+		eligiblePlayers.push( player );
+	}
+
+	AddEligiblePlayer( killer );
+	const party = killer.party;
+	if( party != null )
+	{
+		for( let memberIndex = 0; memberIndex < party.memberCount; ++memberIndex )
+			AddEligiblePlayer( party.GetMember( memberIndex ));
+	}
+	if( eligiblePlayers.length == 0 )
+		return 0;
+
+	let effectivePlayerLevel = 1;
+	for( let index = 0; index < eligiblePlayers.length; ++index )
+		effectivePlayerLevel = Math.max( effectivePlayerLevel, Number( eligiblePlayers[index].level || 1 ));
+
+	const npcLevel = Number( killed.level || 0 );
+	const difficultyPercent = npcLevel > 0 ? GetLevelDifficultyPercent( npcLevel - effectivePlayerLevel ) : 100;
 	const difficultyAdjusted = Math.floor( currentAmount * difficultyPercent / 100 );
-	const groupBonusPercent = 100 + Math.min( Math.max( partySize - 1, 0 ), 5 ) * 10;
-	return Math.floor( difficultyAdjusted * groupBonusPercent / 100 );
+	const groupBonusPercent = 100 + Math.min( Math.max( eligiblePlayers.length - 1, 0 ), 5 ) * 10;
+	const groupExperience = Math.floor( difficultyAdjusted * groupBonusPercent / 100 );
+	const sharedExperience = Math.floor( groupExperience / eligiblePlayers.length );
+	let remainder = groupExperience % eligiblePlayers.length;
+	for( let index = 0; index < eligiblePlayers.length; ++index )
+	{
+		let playerExperience = sharedExperience;
+		if( eligiblePlayers[index].serial == killer.serial )
+		{
+			playerExperience += remainder;
+			remainder = 0;
+		}
+		if( playerExperience > 0 )
+			eligiblePlayers[index].AddExperience( playerExperience, EXPERIENCESOURCE_KILL, killed );
+	}
+
+	// The script performed distribution; zero suppresses the native fallback.
+	return 0;
 }
 
 /**
@@ -285,6 +744,16 @@ function onSpellAccess( caster, spellId, spellType )
 			caster.socket.SysMessage( "That spell unlocks at level " + spell.level + "." );
 		return false;
 	}
+
+	const settings = GetSpellProgressionSettings();
+	if( settings.learnScrolls && IsMageryProgressionSpell( spell ) &&
+		spellType == SPELLCAST_BOOK &&
+		!HasLearnedLevelSpell( caster, spell.id ))
+	{
+		if( caster.socket != null )
+			caster.socket.SysMessage( "You must learn " + spell.name + " from a scroll first." );
+		return false;
+	}
 	return true;
 }
 
@@ -293,7 +762,26 @@ function onLevelChange( pUser, oldLevel, newLevel, sourceType, source )
 {
 	if( !GetServerSetting( "LevelSystemEnabled" ) || !ValidateObject( pUser ) || newLevel == oldLevel )
 		return;
+	RefreshLevelSkillOverrides( pUser );
+	const rewardHighWater = Math.max( 0, Number( pUser.GetTag( levelRewardHighWaterTag ) || 0 ));
+	if(( sourceType == EXPERIENCESOURCE_GM && newLevel < oldLevel ) ||
+		( rewardHighWater > 0 && newLevel >= rewardHighWater ))
+	{
+		pUser.SetTag( levelRewardHighWaterTag, null );
+	}
+	if( pUser.socket != null && newLevel > oldLevel )
+	{
+		pUser.socket.SysMessage( "You have reached level " + newLevel + "." );
+		const abilityCount = GetLevelClassAbilityCount( pUser.levelClass );
+		for( let abilityIndex = 0; abilityIndex < abilityCount; ++abilityIndex )
+		{
+			const ability = GetClassAbilityProfile( pUser.levelClass, abilityIndex );
+			if( ability.level > oldLevel && ability.level <= newLevel )
+				pUser.socket.SysMessage( "New class ability unlocked: " + ability.name + "." );
+		}
+	}
 	TriggerEvent( abilityBarScriptId, "RestoreAbilityBar", pUser );
+	TriggerEvent( spellBarScriptId, "RestoreSpellBar", pUser );
 }
 
 /** Replace the OSI skill window with the level progression window. */
@@ -310,14 +798,17 @@ function ShowLevelSystemOnLogin( pUser )
 {
 	if( !GetServerSetting( "LevelSystemEnabled" ) || !ValidateObject( pUser ))
 		return;
+	RefreshLevelSkillOverrides( pUser );
 	if( pUser.levelClass == 0 )
 	{
 		TriggerEvent( abilityBarScriptId, "SuspendAbilityBar", pUser );
+		TriggerEvent( spellBarScriptId, "SuspendSpellBar", pUser );
 		DisplayClassSelectionGump( pUser, 0 );
 	}
 	else
 	{
 		TriggerEvent( abilityBarScriptId, "RestoreAbilityBar", pUser );
+		TriggerEvent( spellBarScriptId, "RestoreSpellBar", pUser );
 	}
 }
 
@@ -704,6 +1195,9 @@ function DisplaySpellProgressionGump( pUser, schoolIndex, page )
 
 	schoolIndex = Math.max( 0, Math.min( schoolIndex, schools.length - 1 ));
 	const school = schools[schoolIndex];
+	const spellSettings = GetSpellProgressionSettings();
+	const learnedMageryMode = school == "MAGERY" && spellSettings.learnScrolls;
+	const spellBarEnabled = school == "MAGERY" && spellSettings.spellBar;
 	const schoolSpells = [];
 	for( let spellIndex = 0; spellIndex < catalog.length; ++spellIndex )
 	{
@@ -723,8 +1217,15 @@ function DisplaySpellProgressionGump( pUser, schoolIndex, page )
 	spellGump.AddButton( 522, 12, 4017, 4018, 1, 0, 0 );
 	spellGump.AddHTMLGump( 20, 16, 510, 30, false, false,
 		"<CENTER><BASEFONT COLOR=#E8C96B>" + profile.name + " Spells - " + FormatSpellSchoolName( school ) + "</BASEFONT></CENTER>" );
-	spellGump.AddHTMLGump( 30, 45, 500, 24, false, false,
-		"<CENTER><BASEFONT COLOR=#C0C0C0>Known means the spell is present in a carried spellbook.</BASEFONT></CENTER>" );
+	spellGump.AddHTMLGump( 30, 45, spellBarEnabled ? 365 : 500, 24, false, false,
+		"<CENTER><BASEFONT COLOR=#C0C0C0>" + ( learnedMageryMode ?
+			( spellSettings.booklessCasting ? "Learned spells no longer require a spellbook." : "Learned spells also require a carried spellbook." ) :
+			"Known means the spell is present in a carried spellbook." ) + "</BASEFONT></CENTER>" );
+	if( spellBarEnabled )
+	{
+		spellGump.AddButton( 405, 43, 4005, 4007, 1, 0, 9320 );
+		spellGump.AddText( 437, 44, 1152, pUser.GetTag( "levelSpellBarEnabled" ) ? "Hide Bar" : "Show Bar" );
+	}
 
 	const firstSpell = page * spellsPerPage;
 	const lastSpell = Math.min( schoolSpells.length, firstSpell + spellsPerPage );
@@ -733,23 +1234,32 @@ function DisplaySpellProgressionGump( pUser, schoolIndex, page )
 	{
 		const spell = schoolSpells[spellIndex];
 		const unlocked = pUser.level >= spell.level;
-		const known = pUser.HasSpell( spell.id );
+		const learned = learnedMageryMode && HasLearnedLevelSpell( pUser, spell.id );
+		const known = IsSpellKnownForProgression( pUser, spell );
 		let status = "Unlocks at level " + spell.level;
 		let statusHue = 33;
 		if( unlocked && known )
 		{
-			status = "Known";
+			status = learnedMageryMode ? "Learned" : "Known";
 			statusHue = 68;
 		}
 		else if( unlocked )
 		{
-			status = "Unlocked - missing scroll";
+			status = learnedMageryMode ? ( learned ? "Learned - spellbook missing" : "Unlocked - study a scroll" ) : "Unlocked - missing scroll";
 			statusHue = 88;
 		}
 
 		spellGump.AddBackground( 25, y, 510, 56, 3000 );
 		spellGump.AddText( 40, y + 6, unlocked ? 68 : 33, spell.name );
-		spellGump.AddText( 335, y + 6, statusHue, status );
+		if( spellBarEnabled )
+			spellGump.AddCroppedText( 300, y + 6, statusHue, 195, 20, status );
+		else
+			spellGump.AddText( 335, y + 6, statusHue, status );
+		if( spellBarEnabled && known )
+		{
+			const onBar = TriggerEvent( spellBarScriptId, "IsSpellOnBar", pUser, spell.id ) === true;
+			spellGump.AddButton( 500, y + 5, onBar ? 4014 : 4005, onBar ? 4016 : 4007, 1, 0, 30000 + spell.id );
+		}
 		const skillRange = ( spell.lowSkill / 10 ).toFixed( 1 ) + "-" + ( spell.highSkill / 10 ).toFixed( 1 );
 		spellGump.AddText( 40, y + 31, 0, "Level " + spell.level + "  |  " + spell.mana + " mana  |  " + FormatSpellSchoolName( school ) + " " + skillRange );
 		y += 61;
@@ -977,6 +1487,14 @@ function onGumpPress( pSocket, buttonId, gumpData )
 		TriggerEvent( 2511, "DisplayAbilityBarConfig", pUser, 0 );
 		return;
 	}
+	if( buttonId == 9320 )
+	{
+		TriggerEvent( spellBarScriptId, "ToggleSpellBar", pUser );
+		DisplaySpellProgressionGump( pUser,
+			Number( pUser.GetTempTag( "levelSpellSchool" ) || 0 ),
+			Number( pUser.GetTempTag( "levelSpellPage" ) || 0 ));
+		return;
+	}
 	if( buttonId == 9101 || buttonId == 9102 )
 	{
 		const currentPage = Number( pUser.GetTempTag( "levelAbilityPage" ) || 0 );
@@ -1004,6 +1522,14 @@ function onGumpPress( pSocket, buttonId, gumpData )
 		if( schools.length > 0 )
 			schoolIndex = ( schoolIndex + ( buttonId == 9303 ? schools.length - 1 : 1 )) % schools.length;
 		DisplaySpellProgressionGump( pUser, schoolIndex, 0 );
+		return;
+	}
+	if( buttonId > 30000 && buttonId <= 30000 + GetSpellCount() )
+	{
+		TriggerEvent( spellBarScriptId, "ToggleSpellOnBar", pUser, buttonId - 30000 );
+		DisplaySpellProgressionGump( pUser,
+			Number( pUser.GetTempTag( "levelSpellSchool" ) || 0 ),
+			Number( pUser.GetTempTag( "levelSpellPage" ) || 0 ));
 		return;
 	}
 	if( buttonId >= 20001 && buttonId <= 20255 )
@@ -1040,6 +1566,7 @@ function onGumpPress( pSocket, buttonId, gumpData )
 		{
 			pSocket.SysMessage( "You are now a " + profile.name + "." );
 			TriggerEvent( abilityBarScriptId, "RestoreAbilityBar", pUser );
+			TriggerEvent( spellBarScriptId, "RestoreSpellBar", pUser );
 			DisplayLevelGump( pUser );
 		}
 		else

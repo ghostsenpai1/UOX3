@@ -40,6 +40,7 @@ bool CLevelProfession::Load( UI08 id )
 	{
 		const std::string upperTag = oldstrutil::upper( tag );
 		const std::string data = oldstrutil::trim( oldstrutil::removeTrailing( professionSection->GrabData(), "//" ));
+		properties[upperTag] = data;
 		if( upperTag == "NAME" )
 		{
 			professionName = data;
@@ -120,6 +121,13 @@ UI64 CLevelProfession::ExperienceForProficiency( SKILLVAL proficiency ) const
 	return static_cast<UI64>( clampedValue - startValue ) * experiencePerPoint;
 }
 
+const std::string &CLevelProfession::Property( const std::string &propertyName ) const
+{
+	static const std::string emptyValue;
+	const auto property = properties.find( oldstrutil::upper( oldstrutil::trim( propertyName )));
+	return ( property == properties.end() ? emptyValue : property->second );
+}
+
 CLevelClassAbility::CLevelClassAbility() : abilityId( 0 ), abilityName( "Unnamed Ability" ), action( "PASSIVE" ), value( 0 ), iconId( 0 ),
 	requiredLevel( 1 ), manaCost( 0 ), staminaCost( 0 ), cooldownSeconds( 0 ), scriptId( 0 ), functionName( "UseClassAbility" )
 {
@@ -137,6 +145,7 @@ bool CLevelClassAbility::Load( UI16 id )
 	{
 		const std::string upperTag = oldstrutil::upper( tag );
 		const std::string data = oldstrutil::trim( oldstrutil::removeTrailing( abilitySection->GrabData(), "//" ));
+		properties[upperTag] = data;
 		if( upperTag == "NAME" ) abilityName = data;
 		else if( upperTag == "DESCRIPTION" ) description = data;
 		else if( upperTag == "ACTION" ) action = oldstrutil::upper( data );
@@ -164,6 +173,12 @@ UI16 CLevelClassAbility::StaminaCost() const { return staminaCost; }
 UI16 CLevelClassAbility::CooldownSeconds() const { return cooldownSeconds; }
 UI16 CLevelClassAbility::ScriptId() const { return scriptId; }
 const std::string &CLevelClassAbility::FunctionName() const { return functionName; }
+const std::string &CLevelClassAbility::Property( const std::string &propertyName ) const
+{
+	static const std::string emptyValue;
+	const auto property = properties.find( oldstrutil::upper( oldstrutil::trim( propertyName )));
+	return ( property == properties.end() ? emptyValue : property->second );
+}
 
 CLevelClass::CLevelClass() : classId( 0 ), classKey( "UNSELECTED" ), className( "Unselected" ), description( "Choose a class to begin progression." ),
 	healthPerLevel( 0 ), manaPerLevel( 0 ), staminaPerLevel( 0 ), canTame( false )
@@ -246,6 +261,7 @@ void CLevelClass::Load( UI08 id )
 	{
 		const std::string upperTag = oldstrutil::upper( tag );
 		const std::string data = oldstrutil::trim( oldstrutil::removeTrailing( classSection->GrabData(), "//" ));
+		properties[upperTag] = data;
 		if( upperTag == "KEY" ) classKey = oldstrutil::upper( data );
 		else if( upperTag == "NAME" ) className = data;
 		else if( upperTag == "DESCRIPTION" ) description = data;
@@ -298,20 +314,6 @@ std::string CLevelClass::SkillList( UI08 tier ) const
 	return result;
 }
 
-SKILLVAL CLevelClass::SkillValue( UI08 skill, UI16 level, UI16 levelCap, SKILLVAL skillCap ) const
-{
-	if( skill >= ALLSKILLS )
-		return 0;
-	const SkillTier_st &tier = tierSettings[skillTiers[skill]];
-	const SKILLVAL targetValue = static_cast<SKILLVAL>( static_cast<UI32>( skillCap ) * tier.capPercent / 100 );
-	const SKILLVAL startingValue = std::min<SKILLVAL>( tier.startValue, targetValue );
-	if( levelCap <= 1 || targetValue <= startingValue )
-		return targetValue;
-	const UI16 currentLevel = std::clamp<UI16>( level, 1, levelCap );
-	const UI32 gainedValue = static_cast<UI32>( currentLevel - 1 ) * ( targetValue - startingValue ) / ( levelCap - 1 );
-	return static_cast<SKILLVAL>( startingValue + gainedValue );
-}
-
 bool CLevelClass::CanEquipItem( UI16 itemId ) const
 {
 	if( !allowedEquipment.empty() )
@@ -329,6 +331,13 @@ UI16 CLevelClass::AbilityCount() const
 const CLevelClassAbility *CLevelClass::Ability( UI16 abilityIndex ) const
 {
 	return ( abilityIndex < abilities.size() ? &abilities[abilityIndex] : nullptr );
+}
+
+const std::string &CLevelClass::Property( const std::string &propertyName ) const
+{
+	static const std::string emptyValue;
+	const auto property = properties.find( oldstrutil::upper( oldstrutil::trim( propertyName )));
+	return ( property == properties.end() ? emptyValue : property->second );
 }
 
 bool cRaces::InvalidRace( RACEID x ) const

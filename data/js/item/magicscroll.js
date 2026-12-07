@@ -1,5 +1,26 @@
 /// <reference path="../definitions.d.ts" />
 // @ts-check
+const levelSystemScriptId = 2509;
+
+function GetMagicScrollSpellId( scrollId )
+{
+	if( scrollId == 0x1F2D )
+		return 7; // Reactive Armor uses the first scroll graphic.
+	if( scrollId >= 0x1F2E && scrollId <= 0x1F34 )
+		return scrollId - 0x1F2D;
+	if( scrollId >= 0x1F35 && scrollId <= 0x1F6C )
+		return scrollId - 0x1F2D + 1;
+	return 0;
+}
+
+function ConsumeMagicScroll( iUsed )
+{
+	if( iUsed.amount > 1 )
+		iUsed.amount -= 1;
+	else
+		iUsed.Delete();
+}
+
 /** @type { ( user: Character, iUsing: Item ) => boolean } */
 function onUseChecked( pUser, iUsed ) // Handling for using a Magic Scroll
 {
@@ -28,33 +49,22 @@ function onUseChecked( pUser, iUsed ) // Handling for using a Magic Scroll
 		var usedID = iUsed.id;
 		if( usedID > 0x1F2C && usedID  < 0x1F6D )
 		{
+			var spellId = GetMagicScrollSpellId( usedID );
+			var learningResult = TriggerEvent( levelSystemScriptId, "TryLearnSpellScroll", pUser, spellId );
+			if( learningResult === "LEARNED" )
+			{
+				ConsumeMagicScroll( iUsed );
+				return false;
+			}
+			if( learningResult === "HANDLED" )
+				return false;
+
 			var success = false;
 			pSocket.currentSpellType = 1; // spell from scroll
-			if( usedID == 0x1F2D )	// Reactive Armor spell scrolls
-			{
-				success = pUser.CastSpell( 7 );
-			}
-			else if( usedID >= 0x1F2E && usedID <= 0x1F34 )  // first circle spell scrolls
-			{
-				success = pUser.CastSpell( usedID  - 0x1F2D );
-			}
-			else if( usedID >= 0x1F35 && usedID <= 0x1F6C )  // 2 to 8 circle spell scrolls
-			{
-				success = pUser.CastSpell( usedID - 0x1F2D + 1 );
-			}
+			success = pUser.CastSpell( spellId );
 
 			if( success )
-			{
-				var iAmount = iUsed.amount;
-				if( iAmount > 1 )
-				{
-					iUsed.amount = iAmount - 1;
-				}
-				else
-				{
-					iUsed.Delete();
-				}
-			}
+				ConsumeMagicScroll( iUsed );
 		}
 	}
 	return false;

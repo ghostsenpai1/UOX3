@@ -283,7 +283,7 @@ public:
 	void					SetHiDamage( SI16 newValue );
 	void					SetLoDamage( SI16 newValue );
 
-	std::vector<UI16>		GetScriptTriggers( void );
+	std::vector<UI16>		GetScriptTriggers( void ) const;
 	void					AddScriptTrigger( UI16 newValue );
 	bool					HasScriptTrigger( UI16 newValue );
 	void					RemoveScriptTrigger( UI16 newValue );

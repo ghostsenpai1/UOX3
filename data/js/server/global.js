@@ -145,7 +145,10 @@ function onLoginComplete( socket, pChar )
  */
 function onCorpseCreated( dead, corpse )
 {
-	if( levelSystemEnabled && ValidateObject( dead ) && dead.npc && ValidateObject( corpse ))
+	if( !levelSystemEnabled || !ValidateObject( dead ) || !ValidateObject( corpse ))
+		return;
+	TriggerEvent( levelSystemScriptId, "ApplyDeathPenalty", dead, corpse );
+	if( dead.npc )
 		TriggerEvent( levelEquipmentScriptId, "RollLevelEquipment", dead, corpse );
 }
 
@@ -154,6 +157,13 @@ function onCreatePlayer( pChar )
 {
 	const coreShardEra = EraStringToNum( GetServerSetting( "CoreShardEra" ));
 	const youngPlayerSystem = GetServerSetting( "YoungPlayerSystem" );
+	if( levelSystemEnabled )
+	{
+		// Character creation remains generic in core. Level mode clears the selected
+		// classic starting skills here before installing its cached skill provider.
+		for( let skillId = 0; skillId < GetSkillCount(); ++skillId )
+			pChar.SetBaseSkillValue( skillId, 0 );
+	}
 	// If player character is created on a Young account, give them Young-specific items
 	if( youngPlayerSystem && pChar.account.isYoung )
 	{
@@ -191,6 +201,7 @@ function ConfigurePlayerLevelSystem( pChar )
 			pChar.AddScriptTrigger( levelNonCombatXPScriptId );
 		}
 		pChar.noSkillTitles = true;
+		TriggerEvent( levelSystemScriptId, "RefreshLevelSkillOverrides", pChar );
 	}
 	else
 	{
@@ -207,6 +218,7 @@ function ConfigurePlayerLevelSystem( pChar )
 			pChar.RemoveScriptTrigger( levelNonCombatXPScriptId );
 		}
 		pChar.noSkillTitles = false;
+		pChar.ClearSkillOverrides();
 	}
 }
 

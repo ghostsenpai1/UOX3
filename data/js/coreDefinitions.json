@@ -751,6 +751,20 @@
       "returns": "number"
     },
     {
+      "name": "GetSkillCount",
+      "cppName": "SE_GetSkillCount",
+      "params": { "num": 0, "list": [] },
+      "returns": "number"
+    },
+    {
+      "name": "GetSkillName",
+      "cppName": "SE_GetSkillName",
+      "params": { "num": 1, "list": [
+        { "name": "skillId", "type": "number", "required": true }
+      ] },
+      "returns": "string | null"
+    },
+    {
       "name": "GetLevelClassId",
       "cppName": "SE_GetLevelClassId",
       "params": { "num": 1, "list": [
@@ -4359,6 +4373,8 @@
       "methods": [
         { "name": "AddAggressorFlag",              "cppName": "CChar_AddAggressorFlag",              "params": { "num":  1, "list": [ { "name": "target", "type": "Character", "required": true } ] }, "returns": "void" },
         { "name": "AddExperience",                 "cppName": "CChar_AddExperience",                 "params": { "num":  1, "max": 3, "list": [ { "name": "amount", "type": "number", "required": true }, { "name": "sourceType", "type": "ExperienceSourceType", "required": false }, { "name": "source", "type": "CharOrNull", "required": false } ] }, "returns": "number" },
+		{ "name": "RemoveExperience",              "cppName": "CChar_RemoveExperience",              "params": { "num":  1, "max": 4, "list": [ { "name": "amount", "type": "number", "required": true }, { "name": "allowLevelLoss", "type": "boolean", "required": false }, { "name": "sourceType", "type": "ExperienceSourceType", "required": false }, { "name": "source", "type": "CharOrNull", "required": false } ] }, "returns": "number" },
+		{ "name": "GetExperienceRequired",         "cppName": "CChar_GetExperienceRequired",         "params": { "num":  1, "list": [ { "name": "targetLevel", "type": "number", "required": true } ] }, "returns": "number" },
         { "name": "AddFollower",                   "cppName": "CChar_AddFollower",                   "params": { "num":  1, "list": [ { "name": "target", "type": "Character", "required": true } ] }, "returns": "boolean" },
         { "name": "AddFriend",                     "cppName": "CChar_AddFriend",                     "params": { "num":  1, "list": [ { "name": "target", "type": "Character", "required": true } ] }, "returns": "boolean" },
         { "name": "AddPermaGreyFlag",              "cppName": "CChar_AddPermaGreyFlag",              "params": { "num":  1, "list": [ { "name": "target", "type": "Character", "required": true } ] }, "returns": "void" },
@@ -4367,6 +4383,9 @@
           { "name": "skillAmt",     "type": "number", "required": true },
           { "name": "triggerEvent", "type": "boolean", "required": true }
         ] }, "returns": "void" },
+        { "name": "SetBaseSkillValue",             "cppName": "CChar_SetBaseSkillValue",             "params": { "num":  2, "list": [ { "name": "skillId", "type": "number", "required": true }, { "name": "value", "type": "number", "required": true } ] }, "returns": "boolean" },
+        { "name": "SetSkillOverride",              "cppName": "CChar_SetSkillOverride",              "params": { "num":  2, "list": [ { "name": "skillId", "type": "number", "required": true }, { "name": "value", "type": "number", "required": true } ] }, "returns": "boolean" },
+        { "name": "ClearSkillOverrides",           "cppName": "CChar_ClearSkillOverrides",           "params": { "num":  0, "list": [] }, "returns": "void" },
         { "name": "AddSpell",                      "cppName": "CChar_AddSpell",                      "params": { "num":  1, "list": [ { "name": "spellNum", "type": "number", "required": true } ] }, "returns": "void" },
         { "name": "ForgetProfession",              "cppName": "CChar_ForgetProfession",              "params": { "num":  1, "list": [ { "name": "professionId", "type": "number", "required": true } ] }, "returns": "boolean" },
         { "name": "CanUseProfessionSkill",         "cppName": "CChar_CanUseProfessionSkill",         "params": { "num":  1, "list": [ { "name": "skillId", "type": "number", "required": true } ] }, "returns": "boolean" },
@@ -6377,7 +6396,8 @@
         { "label": "EXPERIENCESOURCE_ESCORT", "value": 4 },
         { "label": "EXPERIENCESOURCE_EXPLORATION", "value": 5 },
         { "label": "EXPERIENCESOURCE_PROFESSION", "value": 6 },
-        { "label": "EXPERIENCESOURCE_GM", "value": 7 }
+        { "label": "EXPERIENCESOURCE_GM", "value": 7 },
+        { "label": "EXPERIENCESOURCE_DEATH", "value": 8 }
       ]
     },
     {
@@ -8806,6 +8826,27 @@
       "returns": "number | null | undefined"
     },
     {
+      "name": "onExperienceRequired",
+      "cppName": "OnExperienceRequired",
+      "params": { "list": [
+        { "name": "player", "type": "Character", "required": true },
+        { "name": "targetLevel", "type": "number", "required": true },
+        { "name": "currentAmount", "type": "number", "required": true }
+      ] },
+      "returns": "number | null | undefined"
+    },
+    {
+      "name": "onLevelStatPoints",
+      "cppName": "OnLevelStatPoints",
+      "params": { "list": [
+        { "name": "player", "type": "Character", "required": true },
+        { "name": "oldLevel", "type": "number", "required": true },
+        { "name": "newLevel", "type": "number", "required": true },
+        { "name": "currentPoints", "type": "number", "required": true }
+      ] },
+      "returns": "number | null | undefined"
+    },
+    {
       "name": "onKillExperience",
       "cppName": "OnKillExperience",
       "params": {
@@ -8831,6 +8872,16 @@
       "returns": "void"
     },
     {
+      "name": "onLevelClassChange",
+      "cppName": "OnLevelClassChange",
+      "params": { "list": [
+        { "name": "player", "type": "Character", "required": true },
+        { "name": "oldClass", "type": "number", "required": true },
+        { "name": "newClass", "type": "number", "required": true }
+      ] },
+      "returns": "void"
+    },
+    {
       "name": "onLevelChange",
       "cppName": "OnLevelChange",
       "params": {
@@ -8842,6 +8893,75 @@
           { "name": "source", "type": "CharOrNull", "required": true }
         ]
       },
+      "returns": "void"
+    },
+    {
+      "name": "onProfessionExperience",
+      "cppName": "OnProfessionExperience",
+      "params": { "list": [
+        { "name": "player", "type": "Character", "required": true },
+        { "name": "professionId", "type": "number", "required": true },
+        { "name": "skillId", "type": "number", "required": true },
+        { "name": "minimum", "type": "number", "required": true },
+        { "name": "maximum", "type": "number", "required": true },
+        { "name": "currentValue", "type": "number", "required": true },
+        { "name": "currentAmount", "type": "number", "required": true }
+      ] },
+      "returns": "number | null | undefined"
+    },
+    {
+      "name": "onProfessionChange",
+      "cppName": "OnProfessionChange",
+      "params": { "list": [
+        { "name": "player", "type": "Character", "required": true },
+        { "name": "professionId", "type": "number", "required": true },
+        { "name": "oldValue", "type": "number", "required": true },
+        { "name": "newValue", "type": "number", "required": true },
+        { "name": "amount", "type": "number", "required": true }
+      ] },
+      "returns": "void"
+    },
+    {
+      "name": "onSkillCheckAttempt",
+      "cppName": "OnSkillCheckAttempt",
+      "params": { "list": [
+        { "name": "player", "type": "Character", "required": true },
+        { "name": "skillId", "type": "number", "required": true },
+        { "name": "minimum", "type": "number", "required": true },
+        { "name": "maximum", "type": "number", "required": true },
+        { "name": "isCraftSkill", "type": "boolean", "required": true }
+      ] },
+      "returns": "boolean"
+    },
+    {
+      "name": "onSkillAdvanceAttempt",
+      "cppName": "OnSkillAdvanceAttempt",
+      "params": { "list": [
+        { "name": "player", "type": "Character", "required": true },
+        { "name": "skillId", "type": "number", "required": true },
+        { "name": "succeeded", "type": "boolean", "required": true },
+        { "name": "amount", "type": "number", "required": true }
+      ] },
+      "returns": "boolean"
+    },
+    {
+      "name": "onSkillTrainAttempt",
+      "cppName": "OnSkillTrainAttempt",
+      "params": { "list": [
+        { "name": "player", "type": "Character", "required": true },
+        { "name": "trainer", "type": "Character", "required": true },
+        { "name": "skillId", "type": "number", "required": true },
+        { "name": "offeredGold", "type": "number", "required": true }
+      ] },
+      "returns": "boolean"
+    },
+    {
+      "name": "onEscortComplete",
+      "cppName": "OnEscortComplete",
+      "params": { "list": [
+        { "name": "player", "type": "Character", "required": true },
+        { "name": "escortNpc", "type": "Character", "required": true }
+      ] },
       "returns": "void"
     },
     {

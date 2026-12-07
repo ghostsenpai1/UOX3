@@ -1649,7 +1649,7 @@ auto CBaseObject::SetOrigin( UI08 setting ) -> void
 //o------------------------------------------------------------------------------------------------o
 //|	Purpose		-	Gets list of script triggers on object
 //o------------------------------------------------------------------------------------------------o
-std::vector<UI16> CBaseObject::GetScriptTriggers( void )
+std::vector<UI16> CBaseObject::GetScriptTriggers( void ) const
 {
 	return scriptTriggers;
 }

@@ -392,6 +392,7 @@ declare global {
     ClearAggressorFlags(): void;
     ClearFriendList(): void;
     ClearPermaGreyFlags(): void;
+    ClearSkillOverrides(): void;
     CustomTarget( tNum: number, toSay?: string, cursor?: number ): void;
     Damage( damage: number, element?: WeatherType, attacker?: Character | null | undefined, doRepSys?: boolean ): void;
     Defense( hitLoc: number, resistType: boolean, doArmorDamage: WeatherType, ignoreMedable?: boolean, includeShield?: boolean ): number;
@@ -412,6 +413,7 @@ declare global {
     Gate( target: Item ): void;
     Gate( place: number ): void;
     Gate( x: number, y: number, z: number, world: number, instance?: number ): void;
+    GetExperienceRequired( targetLevel: number ): number;
     GetFollowerList(): Character[];
     GetFriendList(): Character[];
     GetLevelStatAllocation( statId: number ): number;
@@ -443,6 +445,7 @@ declare global {
     Recall( tablet: Item ): void;
     Release(): void;
     RemoveAggressorFlag( target: Character ): void;
+    RemoveExperience( amount: number, allowLevelLoss?: boolean, sourceType?: ExperienceSourceType, source?: CharOrNull ): number;
     RemoveFollower( target: Character ): void;
     RemoveFriend( target: Character ): void;
     RemovePermaGreyFlag( target: Character ): void;
@@ -454,6 +457,7 @@ declare global {
     RunTo( target: Item, maxSteps: number ): void;
     RunTo( x: number, y: number, maxSteps: number, allowPartial?: boolean, ignoreDoors?: boolean ): void;
     SellTo( target: Character ): boolean;
+    SetBaseSkillValue( skillId: number, value: number ): boolean;
     SetInvisible( value: VisibleTypes, timeout?: number ): void;
     SetLevelClass( classId: number, forceChange?: boolean ): boolean;
     SetLevelProgress( level: number ): boolean;
@@ -461,6 +465,7 @@ declare global {
     SetPoisoned( poisonLevel: number, wearOff?: number, poisoner?: Character ): void;
     SetProfessionProgress( professionId: number, proficiency: number, forceLearn?: boolean ): boolean;
     SetSkillByName( skill: string, value: number ): void;
+    SetSkillOverride( skillId: number, value: number ): boolean;
     SetTimer( timerID: SocketTimerID, value: number ): void;
     SoundEffect( soundId: number, allHear: boolean, monsterId?: number ): void;
     SpeechInput( speechId: number, talking?: Item ): void;
@@ -572,6 +577,7 @@ declare global {
     EXPERIENCESOURCE_EXPLORATION = 5,
     EXPERIENCESOURCE_PROFESSION = 6,
     EXPERIENCESOURCE_GM = 7,
+    EXPERIENCESOURCE_DEATH = 8,
   }
   enum FontType {
     FNT_NULL = -1,
@@ -1674,6 +1680,8 @@ declare global {
   function GetServerFeature( feature: ServerFeature ): boolean;
   function GetServerSetting( setting: string ): boolean | string | number;
   function GetServerVersionString(): string;
+  function GetSkillCount(): number;
+  function GetSkillName( skillId: number ): string | null;
   function GetSocketFromIndex( index: number ): Socket;
   function GetSpawnRegion( Index: number ): SpawnRegion;
   function GetSpawnRegionCount(): number;
@@ -1776,7 +1784,9 @@ declare global {
   function onEntrance( left: Multi, leaving: BaseObject ): boolean;
   function onEquip( equipper: Character, equipping: Item ): boolean;
   function onEquipAttempt( equipper: Character, equipping: Item ): boolean;
+  function onEscortComplete( player: Character, escortNpc: Character ): void;
   function onExperienceGain( player: Character, source: CharOrNull, sourceType: ExperienceSourceType, currentAmount: number ): number | null | undefined;
+  function onExperienceRequired( player: Character, targetLevel: number, currentAmount: number ): number | null | undefined;
   function onFacetChange( mChar: Character, oldFacet: number, newFacet: number ): boolean;
   function onFall( pFall: Character ): void;
   function onFlagChange( pChanging: Character, newStatus: number, oldStatus: number ): boolean;
@@ -1792,6 +1802,8 @@ declare global {
   function onLeaveRegion( entering: Character, region: number ): void;
   function onLeaving( left: Multi, leaving: BaseObject ): boolean;
   function onLevelChange( player: Character, oldLevel: number, newLevel: number, sourceType: ExperienceSourceType, source: CharOrNull ): void;
+  function onLevelClassChange( player: Character, oldClass: number, newClass: number ): void;
+  function onLevelStatPoints( player: Character, oldLevel: number, newLevel: number, currentPoints: number ): number | null | undefined;
   function onLightChange( tObject: BaseObject, lightLevel: number ): boolean;
   function onLogin( sockPlayer: Socket, pPlayer: Character ): boolean;
   function onLoginComplete( sockPlayer: Socket, pPlayer: Character ): void;
@@ -1809,6 +1821,8 @@ declare global {
   function onPetControlChance( controller: Character, pet: Character, commandType: PetCommandType, currentChance: number ): number | null | undefined;
   function onPetTransferAttempt( oldOwner: Character, newOwner: Character, pet: Character, isMount: boolean ): boolean | null | undefined;
   function onPickup( item: Item, pickerUpper: Character, objCont: BaseObject ): boolean;
+  function onProfessionChange( player: Character, professionId: number, oldValue: number, newValue: number, amount: number ): void;
+  function onProfessionExperience( player: Character, professionId: number, skillId: number, minimum: number, maximum: number, currentValue: number, currentAmount: number ): number | null | undefined;
   function onProfileRequest( myObj: Socket, profileOwner: Character ): string;
   function onProfileUpdate( myObj: Socket, profileText: string ): void;
   function onQuestGump( mChar: Character ): boolean;
@@ -1820,11 +1834,14 @@ declare global {
   function onSell( targSock: Socket, objVendor: Character ): boolean;
   function onSellToVendor( targSock: Socket, objVendor: Character, objItemSold: BaseObject, numItemsSelling: number ): boolean;
   function onSkill( skillUse: BaseObject, skillUsed: number, objType: 0 | 1 ): boolean;
+  function onSkillAdvanceAttempt( player: Character, skillId: number, succeeded: boolean, amount: number ): boolean;
   function onSkillChange( player: Character, skill: number, skillAmtChanged: number ): void;
   function onSkillCheck( myChar: Character, skill: number, lowSkill: number, highSkill: number, isCraftSkill: boolean ): boolean;
+  function onSkillCheckAttempt( player: Character, skillId: number, minimum: number, maximum: number, isCraftSkill: boolean ): boolean;
   function onSkillGain( player: Character, skill: number, skillAmtGained: number ): boolean;
   function onSkillGump( mChar: Character ): boolean;
   function onSkillLoss( player: Character, skill: number, skillAmtLost: number ): boolean;
+  function onSkillTrainAttempt( player: Character, trainer: Character, skillId: number, offeredGold: number ): boolean;
   function onSnoopAttempt( snooped: Character, pack: Item, snooper: Character ): boolean;
   function onSnooped( snooped: Character, snooper: Character, success: boolean ): void;
   function onSoldToVendor( targSock: Socket, objVendor: Character, objItemSold: BaseObject, numItemsSold: number ): boolean;

@@ -62,8 +62,8 @@ function ResolveNonCombatExperience( pUser, fixedAmount, percentAmount, defaultP
 	return Math.max( 1, Math.round( GetNextLevelExperienceStep( pUser ) * percentXP / 100 ));
 }
 
-/** @type { ( pUser: Character, amount: number, sourceType?: ExperienceSourceType ) => number } */
-function AwardNonCombatExperience( pUser, amount, sourceType )
+/** @type { ( pUser: Character, amount: number, sourceType?: ExperienceSourceType, source?: Character|null ) => number } */
+function AwardNonCombatExperience( pUser, amount, sourceType, source )
 {
 	if( !CanReceiveNonCombatExperience( pUser ))
 	{
@@ -76,7 +76,8 @@ function AwardNonCombatExperience( pUser, amount, sourceType )
 		return 0;
 	}
 
-	pUser.AddExperience( amount, sourceType == null ? EXPERIENCESOURCE_GENERIC : sourceType );
+	pUser.AddExperience( amount, sourceType == null ? EXPERIENCESOURCE_GENERIC : sourceType,
+		ValidateObject( source ) ? source : null );
 	return amount;
 }
 
@@ -137,6 +138,15 @@ function AwardEscortWaypointExperience( pUser, fixedAmount, percentAmount )
 
 	return AwardNonCombatExperience( pUser, ResolveNonCombatExperience(
 		pUser, fixedAmount, percentAmount, GetLevelXPSetting( "ESCORTWAYPOINTXPPERCENT", 3 )), EXPERIENCESOURCE_ESCORT );
+}
+
+/** Legacy message-board escort completion is now policy-owned by JS. */
+function onEscortComplete( pUser, escortNpc )
+{
+	if( !CanReceiveNonCombatExperience( pUser ))
+		return;
+	AwardNonCombatExperience( pUser, ResolveNonCombatExperience( pUser, null, null,
+		GetLevelXPSetting( "QUESTXPESCORT", 25 )), EXPERIENCESOURCE_ESCORT, escortNpc );
 }
 
 /** First entry to each region on each facet grants one persistent exploration reward. */

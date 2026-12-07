@@ -5240,6 +5240,85 @@ bool CChar_AddSkill( JSContext *cx, unsigned argc, JS::Value* vp )
 }
 
 //o------------------------------------------------------------------------------------------------o
+//|	Function	-	CChar_SetBaseSkillValue(), CChar_SetSkillOverride(), CChar_ClearSkillOverrides()
+//o------------------------------------------------------------------------------------------------o
+//|	Purpose		-	Provides generic stored-skill and cached effective-skill controls to scripts
+//o------------------------------------------------------------------------------------------------o
+bool CChar_SetBaseSkillValue( JSContext *cx, unsigned argc, JS::Value* vp )
+{
+	if( argc != 2 )
+	{
+		ScriptError( cx, "SetBaseSkillValue: Invalid number of arguments (takes 2)" );
+		return false;
+	}
+	auto args = JS::CallArgsFromVp( argc, vp );
+	auto obj = getThis( cx, args );
+	CChar *character = GetWrappedObject<CChar>( obj, &UOXChar_class );
+	if( !ValidateObject( character ) || !args.get( 0 ).isInt32() || !args.get( 1 ).isInt32() )
+	{
+		ScriptError( cx, "SetBaseSkillValue: expected a character, skill id and integer value" );
+		return false;
+	}
+	const SI32 skillId = args.get( 0 ).toInt32();
+	const SI32 value = args.get( 1 ).toInt32();
+	if( skillId < 0 || skillId >= ALLSKILLS || value < 0 || value > std::numeric_limits<SKILLVAL>::max() )
+	{
+		ScriptError( cx, "SetBaseSkillValue: skill id or value is outside its valid range" );
+		return false;
+	}
+	character->SetBaseSkill( static_cast<SKILLVAL>( value ), static_cast<UI08>( skillId ));
+	Skills->UpdateSkillLevel( character, static_cast<UI08>( skillId ));
+	args.rval().setBoolean( true );
+	return true;
+}
+
+bool CChar_SetSkillOverride( JSContext *cx, unsigned argc, JS::Value* vp )
+{
+	if( argc != 2 )
+	{
+		ScriptError( cx, "SetSkillOverride: Invalid number of arguments (takes 2)" );
+		return false;
+	}
+	auto args = JS::CallArgsFromVp( argc, vp );
+	auto obj = getThis( cx, args );
+	CChar *character = GetWrappedObject<CChar>( obj, &UOXChar_class );
+	if( !ValidateObject( character ) || !args.get( 0 ).isInt32() || !args.get( 1 ).isInt32() )
+	{
+		ScriptError( cx, "SetSkillOverride: expected a character, skill id and integer value" );
+		return false;
+	}
+	const SI32 skillId = args.get( 0 ).toInt32();
+	const SI32 value = args.get( 1 ).toInt32();
+	if( skillId < 0 || skillId >= ALLSKILLS || value < 0 || value > std::numeric_limits<SKILLVAL>::max() )
+	{
+		ScriptError( cx, "SetSkillOverride: skill id or value is outside its valid range" );
+		return false;
+	}
+	args.rval().setBoolean( character->SetSkillOverride( static_cast<UI08>( skillId ), static_cast<SKILLVAL>( value )));
+	return true;
+}
+
+bool CChar_ClearSkillOverrides( JSContext *cx, unsigned argc, JS::Value* vp )
+{
+	if( argc != 0 )
+	{
+		ScriptError( cx, "ClearSkillOverrides: Invalid number of arguments (takes 0)" );
+		return false;
+	}
+	auto args = JS::CallArgsFromVp( argc, vp );
+	auto obj = getThis( cx, args );
+	CChar *character = GetWrappedObject<CChar>( obj, &UOXChar_class );
+	if( !ValidateObject( character ))
+	{
+		ScriptError( cx, "ClearSkillOverrides: invalid character" );
+		return false;
+	}
+	character->ClearSkillOverrides();
+	args.rval().setUndefined();
+	return true;
+}
+
+//o------------------------------------------------------------------------------------------------o
 //|	Function	-	CChar_AddExperience()
 //|	Prototype	-	int AddExperience( amount[, sourceType[, source]] )
 //o------------------------------------------------------------------------------------------------o
@@ -5285,7 +5364,7 @@ bool CChar_AddExperience( JSContext *cx, unsigned argc, JS::Value* vp )
 			return false;
 		}
 		const SI32 requestedSourceType = args.get( 1 ).toInt32();
-		if( requestedSourceType < EXPERIENCESOURCE_GENERIC || requestedSourceType > EXPERIENCESOURCE_GM )
+		if( requestedSourceType < EXPERIENCESOURCE_GENERIC || requestedSourceType > EXPERIENCESOURCE_DEATH )
 		{
 			ScriptError( cx, "AddExperience: sourceType is outside the ExperienceSourceType range" );
 			return false;
@@ -5310,6 +5389,119 @@ bool CChar_AddExperience( JSContext *cx, unsigned argc, JS::Value* vp )
 	}
 
 	args.rval().setInt32( myChar->AddExperience( experienceAmount, sourceType, source ));
+	return true;
+}
+
+//o------------------------------------------------------------------------------------------------o
+//| Function    - CChar_RemoveExperience()
+//| Prototype   - number RemoveExperience( amount[, allowLevelLoss[, sourceType[, source]]] )
+//o------------------------------------------------------------------------------------------------o
+//| Purpose     - Removes level-system XP and optionally permits the cumulative total to lower level
+//o------------------------------------------------------------------------------------------------o
+bool CChar_RemoveExperience( JSContext *cx, unsigned argc, JS::Value* vp )
+{
+	if( argc < 1 || argc > 4 )
+	{
+		ScriptError( cx, "RemoveExperience: Invalid number of arguments (takes 1 to 4)" );
+		return false;
+	}
+
+	auto args = JS::CallArgsFromVp( argc, vp );
+	auto obj = getThis( cx, args );
+	CChar *myChar = GetWrappedObject<CChar>( obj, &UOXChar_class );
+	if( !ValidateObject( myChar ) )
+	{
+		ScriptError( cx, "Invalid Object assigned (RemoveExperience)" );
+		return false;
+	}
+
+	double amount = 0;
+	if( !JS::ToNumber( cx, args.get( 0 ), &amount ) || amount <= 0 || amount > 9007199254740991.0 )
+	{
+		ScriptError( cx, "RemoveExperience: amount must be a positive safe integer" );
+		return false;
+	}
+	const UI64 experienceAmount = static_cast<UI64>( amount );
+	if( static_cast<double>( experienceAmount ) != amount )
+	{
+		ScriptError( cx, "RemoveExperience: amount must be a positive safe integer" );
+		return false;
+	}
+
+	bool allowLevelLoss = false;
+	if( argc >= 2 )
+	{
+		if( !args.get( 1 ).isBoolean() )
+		{
+			ScriptError( cx, "RemoveExperience: allowLevelLoss must be boolean" );
+			return false;
+		}
+		allowLevelLoss = args.get( 1 ).toBoolean();
+	}
+
+	UI08 sourceType = EXPERIENCESOURCE_GENERIC;
+	if( argc >= 3 )
+	{
+		if( !args.get( 2 ).isInt32() )
+		{
+			ScriptError( cx, "RemoveExperience: sourceType must be an ExperienceSourceType integer" );
+			return false;
+		}
+		const SI32 requestedSourceType = args.get( 2 ).toInt32();
+		if( requestedSourceType < EXPERIENCESOURCE_GENERIC || requestedSourceType > EXPERIENCESOURCE_DEATH )
+		{
+			ScriptError( cx, "RemoveExperience: sourceType is outside the ExperienceSourceType range" );
+			return false;
+		}
+		sourceType = static_cast<UI08>( requestedSourceType );
+	}
+
+	CChar *source = nullptr;
+	if( argc >= 4 && !args.get( 3 ).isNullOrUndefined() )
+	{
+		if( !HasWrapperClass( args.get( 3 ), &UOXChar_class ))
+		{
+			ScriptError( cx, "RemoveExperience: source must be a Character or null" );
+			return false;
+		}
+		source = GetWrappedObject<CChar>( args.get( 3 ), &UOXChar_class );
+		if( !ValidateObject( source ))
+		{
+			ScriptError( cx, "RemoveExperience: source is not a valid Character" );
+			return false;
+		}
+	}
+
+	args.rval().setNumber( static_cast<double>( myChar->RemoveExperience( experienceAmount, allowLevelLoss, sourceType, source )));
+	return true;
+}
+
+//o------------------------------------------------------------------------------------------------o
+//| Function    - CChar_GetExperienceRequired()
+//| Prototype   - number GetExperienceRequired( targetLevel )
+//o------------------------------------------------------------------------------------------------o
+bool CChar_GetExperienceRequired( JSContext *cx, unsigned argc, JS::Value* vp )
+{
+	if( argc != 1 )
+	{
+		ScriptError( cx, "GetExperienceRequired: expected one integer target level" );
+		return false;
+	}
+	auto args = JS::CallArgsFromVp( argc, vp );
+	auto obj = getThis( cx, args );
+	CChar *myChar = GetWrappedObject<CChar>( obj, &UOXChar_class );
+	if( !args.get( 0 ).isInt32() )
+	{
+		ScriptError( cx, "GetExperienceRequired: expected one integer target level" );
+		return false;
+	}
+	const SI32 targetLevel = args.get( 0 ).toInt32();
+	if( !ValidateObject( myChar ) || targetLevel < 1 || targetLevel > std::numeric_limits<UI16>::max() )
+	{
+		ScriptError( cx, "GetExperienceRequired: invalid character or target level" );
+		return false;
+	}
+	args.rval().setNumber( static_cast<double>( myChar->GetExperienceRequiredForLevel( static_cast<UI16>( targetLevel ))));
 	return true;
 }
 

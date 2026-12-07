@@ -1189,19 +1189,19 @@ void CPICreateCharacter::SetNewCharSkillsStats( CChar *mChar )
 	for( i = 0; i < ALLSKILLS; ++i )
 	{
 		mChar->SetBaseSkill( 0, i );
-		if( !cwmWorldState->ServerData()->LevelSystemEnabled() && i == firstSkill )
+		if( i == firstSkill )
 		{
 			mChar->SetBaseSkill( static_cast<UI16>( skillValue[0] * 10 ), i );
 		}
-		else if( !cwmWorldState->ServerData()->LevelSystemEnabled() && i == secondSkill )
+		else if( i == secondSkill )
 		{
 			mChar->SetBaseSkill( static_cast<UI16>( skillValue[1] * 10 ), i );
 		}
-		else if( !cwmWorldState->ServerData()->LevelSystemEnabled() && i == thirdSkill )
+		else if( i == thirdSkill )
 		{
 			mChar->SetBaseSkill( static_cast<UI16>( skillValue[2] * 10 ), i );
 		}
-		else if( !cwmWorldState->ServerData()->LevelSystemEnabled() && i == fourthSkill )
+		else if( i == fourthSkill )
 		{
 			if( cwmWorldState->ServerData()->ExtendedStartingSkills() )
 			{

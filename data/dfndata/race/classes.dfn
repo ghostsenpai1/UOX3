@@ -38,6 +38,14 @@ QUESTXPSTANDARD=20
 QUESTXPESCORT=25
 QUESTXPMULTI=30
 
+// Optional death XP policy: mode, amount, allow level loss.
+// Modes are NONE, XP_FIXED, XP_PERCENT and LEVEL_PERCENT.
+DEATHPENALTY=NONE,0,0
+
+// Magery progression: learn scrolls, cast learned spells without a book,
+// cast by mantra, enable the learned-spell bar, maximum selected bar spells.
+SPELLPROGRESSION=1,1,1,1,16
+
 // Level-equipment DFN sections use levelgear_<class key>_<slot>_<level>.
 GEARSLOTS=WEAPON,CHEST,HEAD
 GEARTIERCOUNT=6

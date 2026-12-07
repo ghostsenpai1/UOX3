@@ -16,6 +16,7 @@ private:
 	SKILLVAL maxValue;
 	UI32 experiencePerPoint;
 	bool primaryProfession;
+	std::unordered_map<std::string, std::string> properties;
 
 public:
 	CLevelProfession();
@@ -33,6 +34,7 @@ public:
 	UI64 MaxExperience() const;
 	SKILLVAL ProficiencyFromExperience( UI64 experience ) const;
 	UI64 ExperienceForProficiency( SKILLVAL proficiency ) const;
+	const std::string &Property( const std::string &propertyName ) const;
 };
 
 class CLevelClassAbility
@@ -50,6 +52,7 @@ private:
 	UI16 cooldownSeconds;
 	UI16 scriptId;
 	std::string functionName;
+	std::unordered_map<std::string, std::string> properties;
 
 public:
 	CLevelClassAbility();
@@ -66,6 +69,7 @@ public:
 	UI16 CooldownSeconds() const;
 	UI16 ScriptId() const;
 	const std::string &FunctionName() const;
+	const std::string &Property( const std::string &propertyName ) const;
 };
 
 class CLevelClass
@@ -90,6 +94,7 @@ private:
 	std::unordered_set<UI16> allowedEquipment;
 	std::unordered_set<UI16> bannedEquipment;
 	std::vector<CLevelClassAbility> abilities;
+	std::unordered_map<std::string, std::string> properties;
 
 	void LoadSkillList( const std::string &data, UI08 tier );
 	void LoadEquipmentList( const std::string &sectionName, bool allowList );
@@ -110,10 +115,10 @@ public:
 	std::string SkillList( UI08 tier ) const;
 	UI16 TierStart( UI08 tier ) const;
 	UI16 TierCap( UI08 tier ) const;
-	SKILLVAL SkillValue( UI08 skill, UI16 level, UI16 levelCap, SKILLVAL skillCap ) const;
 	bool CanEquipItem( UI16 itemId ) const;
 	UI16 AbilityCount() const;
 	const CLevelClassAbility *Ability( UI16 abilityIndex ) const;
+	const std::string &Property( const std::string &propertyName ) const;
 };
 
 class CRace
